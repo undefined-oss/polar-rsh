@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/undefined-oss/polar-rsh/compare/polar-rsh-v0.4.0...polar-rsh-v0.5.0) - 2026-11-30
+
+### Added
+
+- *(sdk)* update generated Polar SDKs ([#15](https://github.com/undefined-oss/polar-rsh/pull/15))
+
 ## [0.4.0](https://github.com/undefined-oss/polar-rsh/compare/polar-rsh-v0.3.0...polar-rsh-v0.4.0) - 2026-11-18
 
 ### Added
