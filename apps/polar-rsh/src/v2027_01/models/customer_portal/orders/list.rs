@@ -14,6 +14,8 @@ pub struct CustomerPortalOrdersListParams {
     pub product_id: Vec<crate::v2027_01::models::common::ids::ProductId>,
     /// Search by product or organization name.
     pub query: Option<String>,
+    /// Filter by order status.
+    pub status: Vec<crate::v2027_01::models::common::enums::OrderStatus>,
     /// Filter by subscription ID.
     pub subscription_id: Vec<crate::v2027_01::models::common::ids::SubscriptionId>,
     /// Page number, defaults to 1.
@@ -41,6 +43,9 @@ impl crate::v2027_01::query::EncodeQuery for CustomerPortalOrdersListParams {
         }
         if let Some(value) = &self.query {
             params.push(("query", value.to_string()));
+        }
+        for value in &self.status {
+            params.push(("status", value.to_string()));
         }
         for value in &self.subscription_id {
             params.push(("subscription_id", value.to_string()));
