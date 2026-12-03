@@ -600,6 +600,38 @@ pub enum WebhookPayload {
         api_version: String,
         data: Box<crate::v2027_01::models::refunds::types::Refund>,
     },
+    /// Sent when a dispute is opened on a payment.
+    ///
+    /// **Discord & Slack support:** Basic
+    #[serde(rename = "dispute.created")]
+    DisputeCreated {
+        /// The ID of the event. Use it to discard duplicate deliveries.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+        )]
+        event_id: Option<crate::v2027_01::models::common::ids::EventId>,
+        timestamp: jiff::Timestamp,
+        api_version: String,
+        data: Box<crate::v2027_01::models::disputes::types::Dispute>,
+    },
+    /// Sent when the status of a dispute changes.
+    ///
+    /// **Discord & Slack support:** Basic
+    #[serde(rename = "dispute.updated")]
+    DisputeUpdated {
+        /// The ID of the event. Use it to discard duplicate deliveries.
+        #[serde(
+            default,
+            skip_serializing_if = "Option::is_none",
+            deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+        )]
+        event_id: Option<crate::v2027_01::models::common::ids::EventId>,
+        timestamp: jiff::Timestamp,
+        api_version: String,
+        data: Box<crate::v2027_01::models::disputes::types::Dispute>,
+    },
     /// Sent when a new product is created.
     ///
     /// **Discord & Slack support:** Basic

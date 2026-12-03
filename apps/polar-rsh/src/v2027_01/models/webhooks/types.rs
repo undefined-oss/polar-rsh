@@ -2287,6 +2287,94 @@ impl WebhookDiscountUpdatedPayload {
     }
 }
 #[derive(Debug, Clone)]
+pub struct WebhookDisputeCreatedPayloadRequired {
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2027_01::models::disputes::types::Dispute,
+}
+/// Sent when a dispute is opened on a payment.
+///
+/// **Discord & Slack support:** Basic
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct WebhookDisputeCreatedPayload {
+    /// The ID of the event. Use it to discard duplicate deliveries.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
+    pub r#type: monostate::MustBe!("dispute.created"),
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2027_01::models::disputes::types::Dispute,
+}
+#[allow(clippy::type_complexity)]
+impl WebhookDisputeCreatedPayload {
+    pub fn new(required: WebhookDisputeCreatedPayloadRequired) -> Self {
+        Self {
+            event_id: None,
+            r#type: Default::default(),
+            timestamp: required.timestamp,
+            api_version: required.api_version,
+            data: required.data,
+        }
+    }
+
+    /// The ID of the event. Use it to discard duplicate deliveries.
+    #[allow(clippy::should_implement_trait)]
+    pub fn event_id(mut self, value: crate::v2027_01::models::common::ids::EventId) -> Self {
+        self.event_id = Some(value);
+        self
+    }
+}
+#[derive(Debug, Clone)]
+pub struct WebhookDisputeUpdatedPayloadRequired {
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2027_01::models::disputes::types::Dispute,
+}
+/// Sent when the status of a dispute changes.
+///
+/// **Discord & Slack support:** Basic
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct WebhookDisputeUpdatedPayload {
+    /// The ID of the event. Use it to discard duplicate deliveries.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
+    pub r#type: monostate::MustBe!("dispute.updated"),
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2027_01::models::disputes::types::Dispute,
+}
+#[allow(clippy::type_complexity)]
+impl WebhookDisputeUpdatedPayload {
+    pub fn new(required: WebhookDisputeUpdatedPayloadRequired) -> Self {
+        Self {
+            event_id: None,
+            r#type: Default::default(),
+            timestamp: required.timestamp,
+            api_version: required.api_version,
+            data: required.data,
+        }
+    }
+
+    /// The ID of the event. Use it to discard duplicate deliveries.
+    #[allow(clippy::should_implement_trait)]
+    pub fn event_id(mut self, value: crate::v2027_01::models::common::ids::EventId) -> Self {
+        self.event_id = Some(value);
+        self
+    }
+}
+#[derive(Debug, Clone)]
 pub struct WebhookEndpointRequired {
     /// An ID from your own system to reference this resource. It must be unique
     /// within the organization for this type of resource.

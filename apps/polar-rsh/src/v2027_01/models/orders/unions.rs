@@ -7,6 +7,9 @@ pub enum CustomerOrderPay {
     CustomerOrderPayConfirmationToken(
         crate::v2027_01::models::orders::types::CustomerOrderPayConfirmationToken,
     ),
+    CustomerOrderPaySharedPaymentToken(
+        crate::v2027_01::models::orders::types::CustomerOrderPaySharedPaymentToken,
+    ),
     CustomerOrderPayWithoutCredentials(
         crate::v2027_01::models::orders::types::CustomerOrderPayWithoutCredentials,
     ),

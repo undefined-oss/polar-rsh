@@ -74,6 +74,32 @@ impl AsRef<str> for OAuth2ClientConfigurationGrantTypesItems {
         self.as_str()
     }
 }
+/// Signing algorithm for ID tokens. Defaults to RS256.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
+pub enum OAuth2ClientConfigurationIdTokenSignedResponseAlg {
+    #[serde(rename = "RS256")]
+    Rs256,
+    #[serde(rename = "ES256")]
+    Es256,
+}
+impl OAuth2ClientConfigurationIdTokenSignedResponseAlg {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Rs256 => "RS256",
+            Self::Es256 => "ES256",
+        }
+    }
+}
+impl ::std::fmt::Display for OAuth2ClientConfigurationIdTokenSignedResponseAlg {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for OAuth2ClientConfigurationIdTokenSignedResponseAlg {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize, Default,
 )]
@@ -126,6 +152,32 @@ impl ::std::fmt::Display for OAuth2ClientConfigurationUpdateGrantTypesItems {
     }
 }
 impl AsRef<str> for OAuth2ClientConfigurationUpdateGrantTypesItems {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+/// Signing algorithm for ID tokens. Defaults to RS256.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
+pub enum OAuth2ClientConfigurationUpdateIdTokenSignedResponseAlg {
+    #[serde(rename = "RS256")]
+    Rs256,
+    #[serde(rename = "ES256")]
+    Es256,
+}
+impl OAuth2ClientConfigurationUpdateIdTokenSignedResponseAlg {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Rs256 => "RS256",
+            Self::Es256 => "ES256",
+        }
+    }
+}
+impl ::std::fmt::Display for OAuth2ClientConfigurationUpdateIdTokenSignedResponseAlg {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for OAuth2ClientConfigurationUpdateIdTokenSignedResponseAlg {
     fn as_ref(&self) -> &str {
         self.as_str()
     }
@@ -234,6 +286,10 @@ pub enum Scope {
     BenefitsRead,
     #[serde(rename = "benefits:write")]
     BenefitsWrite,
+    #[serde(rename = "catalogs:read")]
+    CatalogsRead,
+    #[serde(rename = "catalogs:write")]
+    CatalogsWrite,
     #[serde(rename = "events:read")]
     EventsRead,
     #[serde(rename = "events:write")]
@@ -341,6 +397,8 @@ impl Scope {
             Self::ProductsWrite => "products:write",
             Self::BenefitsRead => "benefits:read",
             Self::BenefitsWrite => "benefits:write",
+            Self::CatalogsRead => "catalogs:read",
+            Self::CatalogsWrite => "catalogs:write",
             Self::EventsRead => "events:read",
             Self::EventsWrite => "events:write",
             Self::MetersRead => "meters:read",

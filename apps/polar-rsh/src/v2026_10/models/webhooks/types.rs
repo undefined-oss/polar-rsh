@@ -1874,6 +1874,64 @@ impl WebhookDiscountUpdatedPayload {
     }
 }
 #[derive(Debug, Clone)]
+pub struct WebhookDisputeCreatedPayloadRequired {
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2026_10::models::disputes::types::Dispute,
+}
+/// Sent when a dispute is opened on a payment.
+///
+/// **Discord & Slack support:** Basic
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct WebhookDisputeCreatedPayload {
+    pub r#type: monostate::MustBe!("dispute.created"),
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2026_10::models::disputes::types::Dispute,
+}
+#[allow(clippy::type_complexity)]
+impl WebhookDisputeCreatedPayload {
+    pub fn new(required: WebhookDisputeCreatedPayloadRequired) -> Self {
+        Self {
+            r#type: Default::default(),
+            timestamp: required.timestamp,
+            api_version: required.api_version,
+            data: required.data,
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct WebhookDisputeUpdatedPayloadRequired {
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2026_10::models::disputes::types::Dispute,
+}
+/// Sent when the status of a dispute changes.
+///
+/// **Discord & Slack support:** Basic
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct WebhookDisputeUpdatedPayload {
+    pub r#type: monostate::MustBe!("dispute.updated"),
+    pub timestamp: jiff::Timestamp,
+    pub api_version: String,
+    pub data: crate::v2026_10::models::disputes::types::Dispute,
+}
+#[allow(clippy::type_complexity)]
+impl WebhookDisputeUpdatedPayload {
+    pub fn new(required: WebhookDisputeUpdatedPayloadRequired) -> Self {
+        Self {
+            r#type: Default::default(),
+            timestamp: required.timestamp,
+            api_version: required.api_version,
+            data: required.data,
+        }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct WebhookEndpointRequired {
     /// Creation timestamp of the object.
     pub created_at: jiff::Timestamp,

@@ -2821,6 +2821,31 @@ impl AsRef<str> for SubscriptionStatus {
     }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
+pub enum TaxBehavior {
+    #[serde(rename = "inclusive")]
+    Inclusive,
+    #[serde(rename = "exclusive")]
+    Exclusive,
+}
+impl TaxBehavior {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Inclusive => "inclusive",
+            Self::Exclusive => "exclusive",
+        }
+    }
+}
+impl ::std::fmt::Display for TaxBehavior {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for TaxBehavior {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
 pub enum TaxBehaviorOption {
     #[serde(rename = "location")]
     Location,
