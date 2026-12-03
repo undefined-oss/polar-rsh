@@ -22,6 +22,7 @@ pub mod meters;
 pub mod metrics;
 pub mod oauth2;
 pub mod orders;
+pub mod organization_domains;
 pub mod organizations;
 pub mod pagination;
 pub mod payments;

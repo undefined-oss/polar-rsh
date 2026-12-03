@@ -324,6 +324,15 @@ pub struct OAuth2ClientConfiguration {
         deserialize_with = "crate::v2026_04::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub response_types: Option<Vec<monostate::MustBe!("code")>>,
+    /// Signing algorithm for ID tokens. Defaults to RS256.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2026_04::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub id_token_signed_response_alg: Option<
+        crate::v2026_04::models::oauth2::enums::OAuth2ClientConfigurationIdTokenSignedResponseAlg,
+    >,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -360,6 +369,7 @@ impl OAuth2ClientConfiguration {
             token_endpoint_auth_method: None,
             grant_types: None,
             response_types: None,
+            id_token_signed_response_alg: None,
             scope: None,
             client_name: required.client_name,
             client_uri: presence_rs::Presence::Absent,
@@ -393,6 +403,16 @@ impl OAuth2ClientConfiguration {
     #[allow(clippy::should_implement_trait)]
     pub fn response_types(mut self, value: Vec<monostate::MustBe!("code")>) -> Self {
         self.response_types = Some(value);
+        self
+    }
+
+    /// Signing algorithm for ID tokens. Defaults to RS256.
+    #[allow(clippy::should_implement_trait)]
+    pub fn id_token_signed_response_alg(
+        mut self,
+        value: crate::v2026_04::models::oauth2::enums::OAuth2ClientConfigurationIdTokenSignedResponseAlg,
+    ) -> Self {
+        self.id_token_signed_response_alg = Some(value);
         self
     }
 
@@ -482,6 +502,15 @@ pub struct OAuth2ClientConfigurationUpdate {
         deserialize_with = "crate::v2026_04::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub response_types: Option<Vec<monostate::MustBe!("code")>>,
+    ///Signing algorithm for ID tokens. Defaults to RS256.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2026_04::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub id_token_signed_response_alg: Option<
+        crate::v2026_04::models::oauth2::enums::OAuth2ClientConfigurationUpdateIdTokenSignedResponseAlg,
+    >,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -519,6 +548,7 @@ impl OAuth2ClientConfigurationUpdate {
             token_endpoint_auth_method: None,
             grant_types: None,
             response_types: None,
+            id_token_signed_response_alg: None,
             scope: None,
             client_name: required.client_name,
             client_uri: presence_rs::Presence::Absent,
@@ -553,6 +583,16 @@ impl OAuth2ClientConfigurationUpdate {
     #[allow(clippy::should_implement_trait)]
     pub fn response_types(mut self, value: Vec<monostate::MustBe!("code")>) -> Self {
         self.response_types = Some(value);
+        self
+    }
+
+    /// Signing algorithm for ID tokens. Defaults to RS256.
+    #[allow(clippy::should_implement_trait)]
+    pub fn id_token_signed_response_alg(
+        mut self,
+        value: crate::v2026_04::models::oauth2::enums::OAuth2ClientConfigurationUpdateIdTokenSignedResponseAlg,
+    ) -> Self {
+        self.id_token_signed_response_alg = Some(value);
         self
     }
 

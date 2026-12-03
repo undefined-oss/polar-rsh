@@ -390,6 +390,24 @@ pub enum WebhookPayload {
         api_version: String,
         data: Box<crate::v2026_10::models::refunds::types::Refund>,
     },
+    /// Sent when a dispute is opened on a payment.
+    ///
+    /// **Discord & Slack support:** Basic
+    #[serde(rename = "dispute.created")]
+    DisputeCreated {
+        timestamp: jiff::Timestamp,
+        api_version: String,
+        data: Box<crate::v2026_10::models::disputes::types::Dispute>,
+    },
+    /// Sent when the status of a dispute changes.
+    ///
+    /// **Discord & Slack support:** Basic
+    #[serde(rename = "dispute.updated")]
+    DisputeUpdated {
+        timestamp: jiff::Timestamp,
+        api_version: String,
+        data: Box<crate::v2026_10::models::disputes::types::Dispute>,
+    },
     /// Sent when a new product is created.
     ///
     /// **Discord & Slack support:** Basic

@@ -131,6 +131,9 @@ pub struct CardPaymentMetadataRequired {
     pub brand: String,
     /// The last 4 digits of the card number.
     pub last4: String,
+    /// The digital wallet the card was paid through, if any, e.g. Apple Pay or
+    /// Google Pay.
+    pub wallet: Option<String>,
 }
 /// Additional metadata for a card payment method.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -141,11 +144,17 @@ pub struct CardPaymentMetadata {
     pub brand: String,
     /// The last 4 digits of the card number.
     pub last4: String,
+    /// The digital wallet the card was paid through, if any, e.g. Apple Pay or
+    /// Google Pay.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub wallet: Option<String>,
 }
 #[allow(clippy::type_complexity)]
 impl CardPaymentMetadata {
     pub fn new(required: CardPaymentMetadataRequired) -> Self {
-        Self { brand: required.brand, last4: required.last4 }
+        Self { brand: required.brand, last4: required.last4, wallet: required.wallet }
     }
 }
 #[derive(Debug, Clone)]

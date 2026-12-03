@@ -180,6 +180,10 @@ pub enum WebhookEventType {
     RefundCreated,
     #[serde(rename = "refund.updated")]
     RefundUpdated,
+    #[serde(rename = "dispute.created")]
+    DisputeCreated,
+    #[serde(rename = "dispute.updated")]
+    DisputeUpdated,
     #[serde(rename = "product.created")]
     ProductCreated,
     #[serde(rename = "product.updated")]
@@ -238,6 +242,8 @@ impl WebhookEventType {
             Self::SubscriptionMigrated => "subscription.migrated",
             Self::RefundCreated => "refund.created",
             Self::RefundUpdated => "refund.updated",
+            Self::DisputeCreated => "dispute.created",
+            Self::DisputeUpdated => "dispute.updated",
             Self::ProductCreated => "product.created",
             Self::ProductUpdated => "product.updated",
             Self::DiscountCreated => "discount.created",

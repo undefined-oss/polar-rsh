@@ -658,6 +658,28 @@ impl ::std::default::Default for DisputeId {
         Self(uuid::Uuid::new_v4())
     }
 }
+/// The ID of the object.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Display,
+    Eq,
+    From,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    Deref,
+    Hash,
+    Deserialize,
+    Serialize,
+)]
+pub struct DomainId(uuid::Uuid);
+impl ::std::default::Default for DomainId {
+    fn default() -> Self {
+        Self(uuid::Uuid::new_v4())
+    }
+}
 #[derive(
     Debug,
     Clone,
