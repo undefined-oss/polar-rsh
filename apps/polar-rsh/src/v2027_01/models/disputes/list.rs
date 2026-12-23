@@ -108,6 +108,10 @@ impl<T> DisputesListError<T> {
 /// List disputes.
 ///
 /// **Scopes**: `disputes:read` `disputes:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct DisputesList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<DisputesListParams>,

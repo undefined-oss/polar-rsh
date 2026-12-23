@@ -75,6 +75,8 @@ impl<T> CustomersMembersCreateError<T> {
 /// customer's organization.
 ///
 /// **Scopes**: `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct CustomersMembersCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomerId,

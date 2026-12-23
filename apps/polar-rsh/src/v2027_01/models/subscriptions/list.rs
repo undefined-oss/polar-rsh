@@ -212,6 +212,10 @@ impl<T> SubscriptionsListError<T> {
 /// List subscriptions.
 ///
 /// **Scopes**: `subscriptions:read` `subscriptions:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct SubscriptionsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<SubscriptionsListParams>,

@@ -18,6 +18,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Create an organization.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `User`
     pub fn create(
         &self,
         payload: crate::v2026_04::models::organizations::types::OrganizationCreate,
@@ -32,6 +34,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Get an organization by ID.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_04::models::common::ids::OrganizationId,
@@ -46,6 +52,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// List organizations.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2026_04::models::organizations::OrganizationsList<'a, ClientService> {
@@ -59,6 +69,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Update an organization.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2026_04::models::common::ids::OrganizationId,

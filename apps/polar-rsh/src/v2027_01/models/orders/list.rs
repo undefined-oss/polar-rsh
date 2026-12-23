@@ -206,6 +206,10 @@ impl<T> OrdersListError<T> {
 /// List orders.
 ///
 /// **Scopes**: `orders:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct OrdersList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<OrdersListParams>,

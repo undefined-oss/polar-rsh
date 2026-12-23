@@ -107,6 +107,10 @@ impl<T> LicenseKeysListError<T> {
 /// Get license keys connected to the given organization & filters.
 ///
 /// **Scopes**: `license_keys:read` `license_keys:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct LicenseKeysList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<LicenseKeysListParams>,

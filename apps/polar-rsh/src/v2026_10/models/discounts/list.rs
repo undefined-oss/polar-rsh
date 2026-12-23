@@ -103,6 +103,10 @@ impl<T> DiscountsListError<T> {
 /// List discounts.
 ///
 /// **Scopes**: `discounts:read` `discounts:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct DiscountsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<DiscountsListParams>,

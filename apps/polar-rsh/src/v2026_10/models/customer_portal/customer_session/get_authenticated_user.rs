@@ -60,6 +60,8 @@ impl<T> CustomerPortalCustomerSessionGetAuthenticatedUserError<T> {
 /// Get information about the currently authenticated portal user.
 ///
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalCustomerSessionGetAuthenticatedUser<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) options: RequestOptions,

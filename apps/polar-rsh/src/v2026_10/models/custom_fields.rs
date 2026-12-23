@@ -21,6 +21,8 @@ impl<'a, ClientService> CustomFields<'a, ClientService> {
     /// Create a custom field.
     ///
     /// **Scopes**: `custom_fields:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2026_10::models::custom_fields::unions::CustomFieldCreate,
@@ -35,6 +37,10 @@ impl<'a, ClientService> CustomFields<'a, ClientService> {
     /// Delete a custom field.
     ///
     /// **Scopes**: `custom_fields:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete(
         &self,
         id: crate::v2026_10::models::common::ids::CustomFieldId,
@@ -49,6 +55,10 @@ impl<'a, ClientService> CustomFields<'a, ClientService> {
     /// Get a custom field by ID.
     ///
     /// **Scopes**: `custom_fields:read` `custom_fields:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_10::models::common::ids::CustomFieldId,
@@ -63,6 +73,10 @@ impl<'a, ClientService> CustomFields<'a, ClientService> {
     /// List custom fields.
     ///
     /// **Scopes**: `custom_fields:read` `custom_fields:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2026_10::models::custom_fields::CustomFieldsList<'a, ClientService> {
@@ -76,6 +90,8 @@ impl<'a, ClientService> CustomFields<'a, ClientService> {
     /// Update a custom field.
     ///
     /// **Scopes**: `custom_fields:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2026_10::models::common::ids::CustomFieldId,

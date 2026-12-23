@@ -12,6 +12,8 @@ impl<'a, ClientService> CustomerPortalCustomerMeters<'a, ClientService> {
     /// Get a meter by ID for the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn get(
         &self,
         id: crate::v2026_04::models::common::ids::MeterId,
@@ -29,6 +31,8 @@ impl<'a, ClientService> CustomerPortalCustomerMeters<'a, ClientService> {
     /// List meters of the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn list(
         &self,
     ) -> crate::v2026_04::models::customer_portal::customer_meters::CustomerPortalCustomerMetersList<

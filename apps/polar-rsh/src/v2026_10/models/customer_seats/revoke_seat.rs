@@ -61,6 +61,10 @@ impl<T> CustomerSeatsRevokeSeatError<T> {
 /// Revoke a customer seat.
 ///
 /// **Scopes**: `customer_seats:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct CustomerSeatsRevokeSeat<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) seat_id: crate::v2026_10::models::common::ids::SeatId,

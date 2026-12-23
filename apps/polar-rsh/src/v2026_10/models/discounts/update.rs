@@ -66,6 +66,8 @@ impl<T> DiscountsUpdateError<T> {
 /// Update a discount.
 ///
 /// **Scopes**: `discounts:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct DiscountsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::DiscountId,

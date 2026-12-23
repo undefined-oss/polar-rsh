@@ -103,6 +103,10 @@ impl<T> OrganizationsListError<T> {
 /// List organizations.
 ///
 /// **Scopes**: `organizations:read` `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct OrganizationsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<OrganizationsListParams>,

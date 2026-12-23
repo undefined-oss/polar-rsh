@@ -111,6 +111,8 @@ impl<T> CustomerPortalSubscriptionsListError<T> {
 /// List subscriptions of the authenticated customer.
 ///
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalSubscriptionsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<CustomerPortalSubscriptionsListParams>,

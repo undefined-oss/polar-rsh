@@ -18,6 +18,8 @@ impl<'a, ClientService> OrganizationDomains<'a, ClientService> {
     /// `verification_record_value`, then verify the domain.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn create(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -38,6 +40,10 @@ impl<'a, ClientService> OrganizationDomains<'a, ClientService> {
     /// embed hosts.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent, open-world
     pub fn delete(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -55,6 +61,10 @@ impl<'a, ClientService> OrganizationDomains<'a, ClientService> {
     /// List the domains of an organization, verified or pending.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -76,6 +86,10 @@ impl<'a, ClientService> OrganizationDomains<'a, ClientService> {
     /// Verifying a verified domain returns it unchanged.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn verify(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,

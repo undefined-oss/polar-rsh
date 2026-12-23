@@ -66,6 +66,10 @@ impl<T> DiscountsDeleteError<T> {
 /// Delete a discount.
 ///
 /// **Scopes**: `discounts:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct DiscountsDelete<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::DiscountId,

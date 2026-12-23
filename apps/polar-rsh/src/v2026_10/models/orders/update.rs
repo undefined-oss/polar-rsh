@@ -66,6 +66,8 @@ impl<T> OrdersUpdateError<T> {
 /// Update an order.
 ///
 /// **Scopes**: `orders:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct OrdersUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::OrderId,

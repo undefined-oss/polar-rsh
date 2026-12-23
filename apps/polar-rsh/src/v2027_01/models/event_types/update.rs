@@ -61,6 +61,8 @@ impl<T> EventTypesUpdateError<T> {
 /// Update an event type's label.
 ///
 /// **Scopes**: `events:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct EventTypesUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::EventTypeId,

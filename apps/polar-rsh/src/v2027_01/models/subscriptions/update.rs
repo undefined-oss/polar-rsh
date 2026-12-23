@@ -138,6 +138,10 @@ impl<T> SubscriptionsUpdateError<T> {
 /// Update a subscription.
 ///
 /// **Scopes**: `subscriptions:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct SubscriptionsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::SubscriptionId,

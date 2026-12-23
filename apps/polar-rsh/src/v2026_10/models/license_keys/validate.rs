@@ -83,6 +83,8 @@ impl<T> LicenseKeysValidateError<T> {
 /// Validate a license key.
 ///
 /// **Scopes**: `license_keys:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct LicenseKeysValidate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_10::models::license_keys::types::LicenseKeyValidate,

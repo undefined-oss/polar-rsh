@@ -80,6 +80,10 @@ impl<T> CustomerSeatsListSeatsError<T> {
 /// List seats for a subscription or order.
 ///
 /// **Scopes**: `customer_seats:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomerSeatsListSeats<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<CustomerSeatsListSeatsParams>,

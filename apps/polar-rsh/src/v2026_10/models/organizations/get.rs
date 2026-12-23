@@ -66,6 +66,10 @@ impl<T> OrganizationsGetError<T> {
 /// Get an organization by ID.
 ///
 /// **Scopes**: `organizations:read` `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct OrganizationsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::OrganizationId,

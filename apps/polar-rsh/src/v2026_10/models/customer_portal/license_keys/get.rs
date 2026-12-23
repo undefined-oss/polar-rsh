@@ -69,6 +69,8 @@ impl<T> CustomerPortalLicenseKeysGetError<T> {
 /// Get a license key.
 ///
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalLicenseKeysGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::LicenseKeyId,

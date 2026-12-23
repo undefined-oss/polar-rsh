@@ -66,6 +66,10 @@ impl<T> CheckoutLinksGetError<T> {
 /// Get a checkout link by ID.
 ///
 /// **Scopes**: `checkout_links:read` `checkout_links:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CheckoutLinksGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::CheckoutLinkId,

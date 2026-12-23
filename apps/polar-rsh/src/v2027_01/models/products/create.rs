@@ -66,6 +66,10 @@ impl<T> ProductsCreateError<T> {
 /// Create a product.
 ///
 /// **Scopes**: `products:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct ProductsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2027_01::models::products::unions::ProductCreate,

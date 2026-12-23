@@ -130,6 +130,8 @@ impl<T> CheckoutsUpdateError<T> {
 /// Update a checkout session.
 ///
 /// **Scopes**: `checkouts:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct CheckoutsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::CheckoutId,

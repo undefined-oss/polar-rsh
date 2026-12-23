@@ -88,6 +88,8 @@ impl<T> CustomerPortalLicenseKeysRotateError<T> {
 /// and activations are preserved.
 ///
 /// **Scopes**: `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalLicenseKeysRotate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::LicenseKeyId,

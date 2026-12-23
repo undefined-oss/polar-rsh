@@ -128,6 +128,10 @@ impl<T> RefundsListError<T> {
 /// List refunds.
 ///
 /// **Scopes**: `refunds:read` `refunds:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct RefundsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<RefundsListParams>,

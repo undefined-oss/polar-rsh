@@ -66,6 +66,10 @@ impl<T> CustomersUpdateExternalError<T> {
 /// Update a customer by external ID.
 ///
 /// **Scopes**: `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct CustomersUpdateExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

@@ -20,6 +20,8 @@ impl<'a, ClientService> Files<'a, ClientService> {
     /// Create a file.
     ///
     /// **Scopes**: `files:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2026_10::models::files::unions::FileCreate,
@@ -34,6 +36,10 @@ impl<'a, ClientService> Files<'a, ClientService> {
     /// Delete a file.
     ///
     /// **Scopes**: `files:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete(
         &self,
         id: crate::v2026_10::models::common::ids::FileId,
@@ -48,6 +54,10 @@ impl<'a, ClientService> Files<'a, ClientService> {
     /// List files.
     ///
     /// **Scopes**: `files:read` `files:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2026_10::models::files::FilesList<'a, ClientService> {
         crate::v2026_10::models::files::FilesList {
             client: self.client,
@@ -59,6 +69,8 @@ impl<'a, ClientService> Files<'a, ClientService> {
     /// Update a file.
     ///
     /// **Scopes**: `files:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2026_10::models::common::ids::FileId,
@@ -75,6 +87,8 @@ impl<'a, ClientService> Files<'a, ClientService> {
     /// Complete a file upload.
     ///
     /// **Scopes**: `files:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn uploaded(
         &self,
         id: crate::v2026_10::models::common::ids::FileId,

@@ -83,6 +83,10 @@ impl<T> BenefitGrantsUpdateError<T> {
 /// access.
 ///
 /// **Scopes**: `benefits:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct BenefitGrantsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::BenefitGrantId,

@@ -26,6 +26,8 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// access.
     ///
     /// **Scopes**: `benefits:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2027_01::models::benefits::unions::BenefitCreate,
@@ -44,6 +46,10 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// > Users will lose access to the benefit.
     ///
     /// **Scopes**: `benefits:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete(
         &self,
         id: crate::v2027_01::models::common::ids::BenefitId,
@@ -59,6 +65,10 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// statistics.
     ///
     /// **Scopes**: `benefits:read` `benefits:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn files(
         &self,
         id: crate::v2027_01::models::common::ids::BenefitId,
@@ -74,6 +84,10 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// Get a benefit by ID.
     ///
     /// **Scopes**: `benefits:read` `benefits:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::BenefitId,
@@ -88,6 +102,10 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// Get a benefit by external ID.
     ///
     /// **Scopes**: `benefits:read` `benefits:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_external(
         &self,
         external_id: String,
@@ -104,6 +122,10 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// It's especially useful to check if a user has been granted a benefit.
     ///
     /// **Scopes**: `benefits:read` `benefits:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn grants(
         &self,
         id: crate::v2027_01::models::common::ids::BenefitId,
@@ -119,6 +141,10 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// List benefits.
     ///
     /// **Scopes**: `benefits:read` `benefits:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2027_01::models::benefits::BenefitsList<'a, ClientService> {
         crate::v2027_01::models::benefits::BenefitsList {
             client: self.client,
@@ -130,6 +156,10 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
     /// Update a benefit.
     ///
     /// **Scopes**: `benefits:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::BenefitId,

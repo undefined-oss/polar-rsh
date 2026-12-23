@@ -74,6 +74,10 @@ impl<T> DisputesAcceptError<T> {
 /// the merchant's decision on the dispute's support case.
 ///
 /// **Scopes**: `disputes:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct DisputesAccept<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::DisputeId,

@@ -69,6 +69,8 @@ impl<T> PlatformWebhooksUpdateEndpointError<T> {
 /// Update a platform webhook endpoint.
 ///
 /// **Scopes**: `platform:webhooks:write`
+///
+/// **Token subjects**: `Platform`
 pub struct PlatformWebhooksUpdateEndpoint<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::EndpointId,

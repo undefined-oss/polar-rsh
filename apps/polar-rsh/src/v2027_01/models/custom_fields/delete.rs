@@ -66,6 +66,10 @@ impl<T> CustomFieldsDeleteError<T> {
 /// Delete a custom field.
 ///
 /// **Scopes**: `custom_fields:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct CustomFieldsDelete<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::CustomFieldId,

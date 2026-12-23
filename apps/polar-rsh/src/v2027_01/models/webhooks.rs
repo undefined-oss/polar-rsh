@@ -32,6 +32,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// endpoint or rotating the secret.
     ///
     /// **Scopes**: `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn create_webhook_endpoint(
         &self,
         payload: crate::v2027_01::models::webhooks::types::WebhookEndpointCreate,
@@ -46,6 +50,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// Delete a webhook endpoint.
     ///
     /// **Scopes**: `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete_webhook_endpoint(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,
@@ -60,6 +68,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// Get a webhook endpoint by ID.
     ///
     /// **Scopes**: `webhooks:read` `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_webhook_endpoint(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,
@@ -77,6 +89,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// endpoint.
     ///
     /// **Scopes**: `webhooks:read` `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_webhook_deliveries(
         &self,
     ) -> crate::v2027_01::models::webhooks::WebhooksListWebhookDeliveries<'a, ClientService> {
@@ -90,6 +106,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// List webhook endpoints.
     ///
     /// **Scopes**: `webhooks:read` `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_webhook_endpoints(
         &self,
     ) -> crate::v2027_01::models::webhooks::WebhooksListWebhookEndpoints<'a, ClientService> {
@@ -103,6 +123,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// Schedule the re-delivery of a webhook event.
     ///
     /// **Scopes**: `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn redeliver_webhook_event(
         &self,
         id: crate::v2027_01::models::common::ids::EventId,
@@ -119,6 +143,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// Save the new signing secret now. You cannot retrieve it again.
     ///
     /// **Scopes**: `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn reset_webhook_endpoint_secret(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,
@@ -134,6 +162,10 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     /// Update a webhook endpoint.
     ///
     /// **Scopes**: `webhooks:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, open-world
     pub fn update_webhook_endpoint(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,

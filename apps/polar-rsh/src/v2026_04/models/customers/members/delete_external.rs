@@ -80,6 +80,10 @@ impl<T> CustomersMembersDeleteExternalError<T> {
 /// Delete a member by external ID for a customer identified by its external ID.
 ///
 /// **Scopes**: `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct CustomersMembersDeleteExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

@@ -21,6 +21,17 @@ impl<'a, ClientService> CheckoutLinks<'a, ClientService> {
     /// Create a checkout link.
     ///
     /// **Scopes**: `checkout_links:write`
+    ///
+    /// > **Warning**: Looking to create a single use checkout session? Checkout
+    /// > Links are probably **not** what you're looking for.
+    /// >
+    /// > Checkout Links are shareable links that generate checkout sessions
+    /// > when opened. They are very handy to start a purchase from your website
+    /// > or social media.
+    /// >
+    /// > However, if you want to start a checkout for one of your user **inside** your product, you should use the [Checkout Sessions API](https://docs.polar.sh/api-reference/checkouts/create-checkout-session).
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2026_10::models::checkout_links::unions::CheckoutLinkCreate,
@@ -35,6 +46,10 @@ impl<'a, ClientService> CheckoutLinks<'a, ClientService> {
     /// Delete a checkout link.
     ///
     /// **Scopes**: `checkout_links:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete(
         &self,
         id: crate::v2026_10::models::common::ids::CheckoutLinkId,
@@ -49,6 +64,10 @@ impl<'a, ClientService> CheckoutLinks<'a, ClientService> {
     /// Get a checkout link by ID.
     ///
     /// **Scopes**: `checkout_links:read` `checkout_links:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_10::models::common::ids::CheckoutLinkId,
@@ -63,6 +82,10 @@ impl<'a, ClientService> CheckoutLinks<'a, ClientService> {
     /// List checkout links.
     ///
     /// **Scopes**: `checkout_links:read` `checkout_links:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2026_10::models::checkout_links::CheckoutLinksList<'a, ClientService> {
@@ -76,6 +99,8 @@ impl<'a, ClientService> CheckoutLinks<'a, ClientService> {
     /// Update a checkout link.
     ///
     /// **Scopes**: `checkout_links:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2026_10::models::common::ids::CheckoutLinkId,

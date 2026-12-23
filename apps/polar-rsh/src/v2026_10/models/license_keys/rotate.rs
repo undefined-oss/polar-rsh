@@ -85,6 +85,10 @@ impl<T> LicenseKeysRotateError<T> {
 /// and activations are preserved.
 ///
 /// **Scopes**: `license_keys:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct LicenseKeysRotate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::LicenseKeyId,

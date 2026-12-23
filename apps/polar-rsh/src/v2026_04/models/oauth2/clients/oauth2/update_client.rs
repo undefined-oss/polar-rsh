@@ -62,6 +62,8 @@ impl<T> Oauth2ClientsOauth2UpdateClientError<T> {
     }
 }
 /// Update an OAuth2 client.
+///
+/// **Token subjects**: `Anonymous` `User`
 pub struct Oauth2ClientsOauth2UpdateClient<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) client_id: String,

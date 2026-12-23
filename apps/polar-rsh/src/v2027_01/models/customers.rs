@@ -34,6 +34,8 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// that ID.
     ///
     /// **Scopes**: `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2027_01::models::customers::unions::CustomerCreate,
@@ -62,6 +64,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Set `anonymize=true` to also anonymize PII for GDPR compliance.
     ///
     /// **Scopes**: `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -82,6 +88,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Set `anonymize=true` to also anonymize PII for GDPR compliance.
     ///
     /// **Scopes**: `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete_external(
         &self,
         external_id: String,
@@ -97,6 +107,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Get a customer by ID.
     ///
     /// **Scopes**: `customers:read` `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -111,6 +125,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Get a customer by external ID.
     ///
     /// **Scopes**: `customers:read` `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_external(
         &self,
         external_id: String,
@@ -131,6 +149,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// of a customer's status.
     ///
     /// **Scopes**: `customers:read` `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_state(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -151,6 +173,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// of a customer's status.
     ///
     /// **Scopes**: `customers:read` `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_state_external(
         &self,
         external_id: String,
@@ -165,6 +191,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// List customers.
     ///
     /// **Scopes**: `customers:read` `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2027_01::models::customers::CustomersList<'a, ClientService> {
         crate::v2027_01::models::customers::CustomersList {
             client: self.client,
@@ -176,6 +206,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Get saved payment methods of a customer.
     ///
     /// **Scopes**: `customers:read` `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_payment_methods(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -191,6 +225,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Get saved payment methods of a customer by external ID.
     ///
     /// **Scopes**: `customers:read` `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_payment_methods_external(
         &self,
         external_id: String,
@@ -207,6 +245,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Update a customer.
     ///
     /// **Scopes**: `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -223,6 +265,10 @@ impl<'a, ClientService> Customers<'a, ClientService> {
     /// Update a customer by external ID.
     ///
     /// **Scopes**: `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update_external(
         &self,
         external_id: String,

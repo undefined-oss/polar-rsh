@@ -71,6 +71,10 @@ impl<T> ProductsUpdateError<T> {
 /// Update a product.
 ///
 /// **Scopes**: `products:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, open-world
 pub struct ProductsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::ProductId,

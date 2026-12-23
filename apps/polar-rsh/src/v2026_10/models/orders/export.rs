@@ -108,6 +108,8 @@ impl<T> OrdersExportError<T> {
 /// Export orders as a CSV file.
 ///
 /// **Scopes**: `orders:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct OrdersExport<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<OrdersExportParams>,

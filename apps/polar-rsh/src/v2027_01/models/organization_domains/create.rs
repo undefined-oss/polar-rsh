@@ -87,6 +87,8 @@ impl<T> OrganizationDomainsCreateError<T> {
 /// `verification_record_value`, then verify the domain.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct OrganizationDomainsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrganizationId,

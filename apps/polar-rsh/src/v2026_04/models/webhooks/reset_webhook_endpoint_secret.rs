@@ -69,6 +69,10 @@ impl<T> WebhooksResetWebhookEndpointSecretError<T> {
 /// Regenerate a webhook endpoint secret.
 ///
 /// **Scopes**: `webhooks:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct WebhooksResetWebhookEndpointSecret<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::EndpointId,

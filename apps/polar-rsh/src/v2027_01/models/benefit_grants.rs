@@ -24,6 +24,10 @@ impl<'a, ClientService> BenefitGrants<'a, ClientService> {
     /// be granted. Meter-credit benefits cannot be granted manually.
     ///
     /// **Scopes**: `benefits:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn create(
         &self,
         payload: crate::v2027_01::models::benefit_grants::unions::BenefitGrantsCreateRequestUnion,
@@ -39,6 +43,10 @@ impl<'a, ClientService> BenefitGrants<'a, ClientService> {
     /// subject.
     ///
     /// **Scopes**: `benefits:read` `benefits:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2027_01::models::benefit_grants::BenefitGrantsList<'a, ClientService> {
@@ -57,6 +65,10 @@ impl<'a, ClientService> BenefitGrants<'a, ClientService> {
     /// grant. Repeating this request is safe.
     ///
     /// **Scopes**: `benefits:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent, open-world
     pub fn revoke(
         &self,
         id: crate::v2027_01::models::common::ids::BenefitGrantId,
@@ -76,6 +88,10 @@ impl<'a, ClientService> BenefitGrants<'a, ClientService> {
     /// access.
     ///
     /// **Scopes**: `benefits:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::BenefitGrantId,

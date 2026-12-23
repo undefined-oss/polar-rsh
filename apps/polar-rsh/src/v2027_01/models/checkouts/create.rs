@@ -61,6 +61,8 @@ impl<T> CheckoutsCreateError<T> {
 /// Create a checkout session.
 ///
 /// **Scopes**: `checkouts:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct CheckoutsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2027_01::models::checkouts::unions::CheckoutCreate,

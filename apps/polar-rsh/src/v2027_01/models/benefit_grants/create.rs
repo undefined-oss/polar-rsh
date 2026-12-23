@@ -72,6 +72,10 @@ impl<T> BenefitGrantsCreateError<T> {
 /// granted. Meter-credit benefits cannot be granted manually.
 ///
 /// **Scopes**: `benefits:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct BenefitGrantsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload:

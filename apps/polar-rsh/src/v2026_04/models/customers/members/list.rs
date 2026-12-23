@@ -103,6 +103,10 @@ impl<T> CustomersMembersListError<T> {
 /// List the members of a customer.
 ///
 /// **Scopes**: `members:read` `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomersMembersList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::CustomerId,

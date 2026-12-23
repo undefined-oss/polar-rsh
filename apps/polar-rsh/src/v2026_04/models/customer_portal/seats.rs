@@ -36,6 +36,8 @@ impl<'a, ClientService> CustomerPortalSeats<'a, ClientService> {
     /// seat.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn list_claimed_subscriptions(
         &self,
     ) -> crate::v2026_04::models::customer_portal::seats::CustomerPortalSeatsListClaimedSubscriptions<
@@ -50,6 +52,8 @@ impl<'a, ClientService> CustomerPortalSeats<'a, ClientService> {
     }
 
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn list_seats(
         &self,
     ) -> crate::v2026_04::models::customer_portal::seats::CustomerPortalSeatsListSeats<

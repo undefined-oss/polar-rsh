@@ -71,6 +71,10 @@ impl<T> WebhooksResetWebhookEndpointSecretError<T> {
 /// Save the new signing secret now. You cannot retrieve it again.
 ///
 /// **Scopes**: `webhooks:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct WebhooksResetWebhookEndpointSecret<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::EndpointId,

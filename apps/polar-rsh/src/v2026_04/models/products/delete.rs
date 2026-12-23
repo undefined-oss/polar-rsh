@@ -79,6 +79,10 @@ impl<T> ProductsDeleteError<T> {
 /// deleted. Products that are in use can only be archived.
 ///
 /// **Scopes**: `products:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct ProductsDelete<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::ProductId,

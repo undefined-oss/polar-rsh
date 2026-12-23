@@ -78,6 +78,8 @@ impl<T> LicenseKeysActivateError<T> {
 /// Activate a license key instance.
 ///
 /// **Scopes**: `license_keys:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct LicenseKeysActivate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_04::models::license_keys::types::LicenseKeyActivate,

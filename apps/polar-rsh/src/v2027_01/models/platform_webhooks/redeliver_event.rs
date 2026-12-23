@@ -69,6 +69,8 @@ impl<T> PlatformWebhooksRedeliverEventError<T> {
 /// Schedule a platform webhook event for redelivery.
 ///
 /// **Scopes**: `platform:webhooks:write`
+///
+/// **Token subjects**: `Platform`
 pub struct PlatformWebhooksRedeliverEvent<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::EventId,

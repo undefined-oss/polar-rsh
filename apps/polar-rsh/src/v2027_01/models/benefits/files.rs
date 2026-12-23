@@ -87,6 +87,10 @@ impl<T> BenefitsFilesError<T> {
 /// List the downloadable files for a benefit with their download statistics.
 ///
 /// **Scopes**: `benefits:read` `benefits:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct BenefitsFiles<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::BenefitId,

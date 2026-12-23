@@ -66,6 +66,10 @@ impl<T> PaymentsGetError<T> {
 /// Get a payment by ID.
 ///
 /// **Scopes**: `payments:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct PaymentsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::PaymentId,

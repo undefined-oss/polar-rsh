@@ -66,6 +66,10 @@ impl<T> BenefitsUpdateError<T> {
 /// Update a benefit.
 ///
 /// **Scopes**: `benefits:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct BenefitsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::BenefitId,

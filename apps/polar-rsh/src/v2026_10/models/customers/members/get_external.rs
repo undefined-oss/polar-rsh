@@ -80,6 +80,10 @@ impl<T> CustomersMembersGetExternalError<T> {
 /// Get a member by external ID for a customer identified by its external ID.
 ///
 /// **Scopes**: `members:read` `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomersMembersGetExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

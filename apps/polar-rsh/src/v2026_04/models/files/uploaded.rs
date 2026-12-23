@@ -71,6 +71,8 @@ impl<T> FilesUploadedError<T> {
 /// Complete a file upload.
 ///
 /// **Scopes**: `files:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct FilesUploaded<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::FileId,

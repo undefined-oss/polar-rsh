@@ -141,6 +141,10 @@ impl<T> MetricsGetError<T> {
 /// Currency values are output in cents.
 ///
 /// **Scopes**: `metrics:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct MetricsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: MetricsGetParams,

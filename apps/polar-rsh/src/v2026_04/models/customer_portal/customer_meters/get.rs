@@ -69,6 +69,8 @@ impl<T> CustomerPortalCustomerMetersGetError<T> {
 /// Get a meter by ID for the authenticated customer.
 ///
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalCustomerMetersGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::MeterId,

@@ -83,6 +83,8 @@ impl<T> CustomerPortalSeatsListSeatsError<T> {
     }
 }
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalSeatsListSeats<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<CustomerPortalSeatsListSeatsParams>,

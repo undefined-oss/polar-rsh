@@ -66,6 +66,10 @@ impl<T> CustomersUpdateError<T> {
 /// Update a customer.
 ///
 /// **Scopes**: `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct CustomersUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomerId,

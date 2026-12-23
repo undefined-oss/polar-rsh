@@ -191,6 +191,8 @@ impl<T> EventsListError<T> {
 /// List events.
 ///
 /// **Scopes**: `events:read` `events:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct EventsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<EventsListParams>,

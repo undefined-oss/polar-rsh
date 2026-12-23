@@ -15,6 +15,10 @@ impl<'a, ClientService> BenefitGrants<'a, ClientService> {
     /// subject.
     ///
     /// **Scopes**: `benefits:read` `benefits:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2026_04::models::benefit_grants::BenefitGrantsList<'a, ClientService> {

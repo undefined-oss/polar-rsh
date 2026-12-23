@@ -27,6 +27,8 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// customer's organization.
     ///
     /// **Scopes**: `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn create(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -44,6 +46,8 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// Create a new member for a customer identified by its external ID.
     ///
     /// **Scopes**: `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn create_external(
         &self,
         external_id: String,
@@ -63,6 +67,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// Delete a member of a customer.
     ///
     /// **Scopes**: `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -81,6 +89,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// ID.
     ///
     /// **Scopes**: `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete_external(
         &self,
         external_id: String,
@@ -100,6 +112,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// Get a member of a customer by its ID.
     ///
     /// **Scopes**: `members:read` `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -117,6 +133,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// ID.
     ///
     /// **Scopes**: `members:read` `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_external(
         &self,
         external_id: String,
@@ -134,6 +154,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// List the members of a customer.
     ///
     /// **Scopes**: `members:read` `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -149,6 +173,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// List the members of a customer identified by its external ID.
     ///
     /// **Scopes**: `members:read` `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_external(
         &self,
         external_id: String,
@@ -167,6 +195,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// Only name, email and role can be updated.
     ///
     /// **Scopes**: `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerId,
@@ -187,6 +219,10 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// ID.
     ///
     /// **Scopes**: `members:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update_external(
         &self,
         external_id: String,

@@ -71,6 +71,8 @@ impl<T> LicenseKeysDeactivateError<T> {
 /// Deactivate a license key instance.
 ///
 /// **Scopes**: `license_keys:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct LicenseKeysDeactivate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2027_01::models::license_keys::types::LicenseKeyDeactivate,

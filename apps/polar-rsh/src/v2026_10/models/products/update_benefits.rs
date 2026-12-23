@@ -71,6 +71,10 @@ impl<T> ProductsUpdateBenefitsError<T> {
 /// Update benefits granted by a product.
 ///
 /// **Scopes**: `products:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, open-world
 pub struct ProductsUpdateBenefits<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::ProductId,

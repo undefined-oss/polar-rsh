@@ -90,6 +90,10 @@ impl<T> WebhooksListWebhookEndpointsError<T> {
 /// List webhook endpoints.
 ///
 /// **Scopes**: `webhooks:read` `webhooks:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct WebhooksListWebhookEndpoints<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<WebhooksListWebhookEndpointsParams>,

@@ -25,6 +25,8 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// Activate a license key instance.
     ///
     /// **Scopes**: `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn activate(
         &self,
         payload: crate::v2026_10::models::license_keys::types::LicenseKeyActivate,
@@ -39,6 +41,8 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// Deactivate a license key instance.
     ///
     /// **Scopes**: `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn deactivate(
         &self,
         payload: crate::v2026_10::models::license_keys::types::LicenseKeyDeactivate,
@@ -53,6 +57,10 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// Get a license key.
     ///
     /// **Scopes**: `license_keys:read` `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_10::models::common::ids::LicenseKeyId,
@@ -67,6 +75,10 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// Get a license key activation.
     ///
     /// **Scopes**: `license_keys:read` `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_activation(
         &self,
         id: crate::v2026_10::models::common::ids::LicenseKeyId,
@@ -83,6 +95,10 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// Get license keys connected to the given organization & filters.
     ///
     /// **Scopes**: `license_keys:read` `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2026_10::models::license_keys::LicenseKeysList<'a, ClientService> {
@@ -100,6 +116,10 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// and activations are preserved.
     ///
     /// **Scopes**: `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn rotate(
         &self,
         id: crate::v2026_10::models::common::ids::LicenseKeyId,
@@ -114,6 +134,10 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// Update a license key.
     ///
     /// **Scopes**: `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update(
         &self,
         id: crate::v2026_10::models::common::ids::LicenseKeyId,
@@ -130,6 +154,8 @@ impl<'a, ClientService> LicenseKeys<'a, ClientService> {
     /// Validate a license key.
     ///
     /// **Scopes**: `license_keys:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn validate(
         &self,
         payload: crate::v2026_10::models::license_keys::types::LicenseKeyValidate,

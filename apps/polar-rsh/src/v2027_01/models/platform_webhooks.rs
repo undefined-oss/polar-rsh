@@ -28,6 +28,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// endpoint or rotating the secret.
     ///
     /// **Scopes**: `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn create_endpoint(
         &self,
         payload: crate::v2027_01::models::platform_webhooks::types::PlatformWebhookEndpointCreate,
@@ -43,6 +45,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// Delete a platform webhook endpoint.
     ///
     /// **Scopes**: `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn delete_endpoint(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,
@@ -58,6 +62,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// Get a platform webhook endpoint by ID.
     ///
     /// **Scopes**: `platform:webhooks:read` `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn get_endpoint(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,
@@ -73,6 +79,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// List delivery attempts to platform-owned endpoints.
     ///
     /// **Scopes**: `platform:webhooks:read` `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn list_deliveries(
         &self,
     ) -> crate::v2027_01::models::platform_webhooks::PlatformWebhooksListDeliveries<'a, ClientService>
@@ -87,6 +95,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// List webhook endpoints owned by the platform.
     ///
     /// **Scopes**: `platform:webhooks:read` `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn list_endpoints(
         &self,
     ) -> crate::v2027_01::models::platform_webhooks::PlatformWebhooksListEndpoints<'a, ClientService>
@@ -101,6 +111,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// Schedule a platform webhook event for redelivery.
     ///
     /// **Scopes**: `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn redeliver_event(
         &self,
         id: crate::v2027_01::models::common::ids::EventId,
@@ -116,6 +128,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// Rotate the signing secret for a platform webhook endpoint.
     ///
     /// **Scopes**: `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn reset_endpoint_secret(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,
@@ -133,6 +147,8 @@ impl<'a, ClientService> PlatformWebhooks<'a, ClientService> {
     /// Update a platform webhook endpoint.
     ///
     /// **Scopes**: `platform:webhooks:write`
+    ///
+    /// **Token subjects**: `Platform`
     pub fn update_endpoint(
         &self,
         id: crate::v2027_01::models::common::ids::EndpointId,

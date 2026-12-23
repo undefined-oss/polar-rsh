@@ -143,6 +143,10 @@ impl<T> MetersListError<T> {
 /// List meters.
 ///
 /// **Scopes**: `meters:read` `meters:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct MetersList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<MetersListParams>,

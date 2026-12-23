@@ -66,6 +66,10 @@ impl<T> CustomersMembersGetError<T> {
 /// Get a member of a customer by its ID.
 ///
 /// **Scopes**: `members:read` `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomersMembersGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomerId,

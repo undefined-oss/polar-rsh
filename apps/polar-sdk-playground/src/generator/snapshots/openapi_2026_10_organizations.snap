@@ -31,6 +31,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///Create an organization.
     ///
     ///**Scopes**: `organizations:write`
+    ///
+    ///**Token subjects**: `Agent` `User`
     pub fn create(
         &self,
         payload: crate::models::organizations::types::OrganizationCreate,
@@ -44,6 +46,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///Get an organization by ID.
     ///
     ///**Scopes**: `organizations:read` `organizations:write`
+    ///
+    ///**Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    ///**Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::models::common::ids::OrganizationId,
@@ -57,6 +63,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///List organizations.
     ///
     ///**Scopes**: `organizations:read` `organizations:write`
+    ///
+    ///**Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    ///**Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::models::organizations::OrganizationsList<'a, ClientService> {
@@ -69,6 +79,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///Update an organization.
     ///
     ///**Scopes**: `organizations:write`
+    ///
+    ///**Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::models::common::ids::OrganizationId,

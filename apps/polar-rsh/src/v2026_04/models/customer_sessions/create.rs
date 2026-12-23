@@ -75,6 +75,8 @@ impl<T> CustomerSessionsCreateError<T> {
 /// of the customer.
 ///
 /// **Scopes**: `customer_sessions:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct CustomerSessionsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload:

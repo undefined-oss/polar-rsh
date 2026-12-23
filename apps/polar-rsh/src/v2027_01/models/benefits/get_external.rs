@@ -76,6 +76,10 @@ impl<T> BenefitsGetExternalError<T> {
 /// Get a benefit by external ID.
 ///
 /// **Scopes**: `benefits:read` `benefits:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct BenefitsGetExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

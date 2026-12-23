@@ -17,6 +17,10 @@ impl<'a, ClientService> MetricsResource<'a, ClientService> {
     /// Currency values are output in cents.
     ///
     /// **Scopes**: `metrics:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         params: crate::v2026_04::models::metrics::MetricsGetParams,
@@ -31,6 +35,10 @@ impl<'a, ClientService> MetricsResource<'a, ClientService> {
     /// Get the interval limits for the metrics endpoint.
     ///
     /// **Scopes**: `metrics:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn limits(
         &self,
     ) -> crate::v2026_04::models::metrics::MetricsLimitsOperation<'a, ClientService> {

@@ -105,6 +105,10 @@ impl<T> BenefitsGrantsError<T> {
 /// It's especially useful to check if a user has been granted a benefit.
 ///
 /// **Scopes**: `benefits:read` `benefits:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct BenefitsGrants<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::BenefitId,

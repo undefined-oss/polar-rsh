@@ -21,6 +21,8 @@ impl<'a, ClientService> Oauth2<'a, ClientService> {
     }
 
     /// Authorize
+    ///
+    /// **Token subjects**: `Anonymous` `User`
     pub fn authorize(&self) -> crate::v2026_10::models::oauth2::Oauth2Authorize<'a, ClientService> {
         crate::v2026_10::models::oauth2::Oauth2Authorize {
             client: self.client,

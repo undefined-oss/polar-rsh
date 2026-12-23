@@ -20,6 +20,10 @@ impl<'a, ClientService> Events<'a, ClientService> {
     /// Get an event by ID.
     ///
     /// **Scopes**: `events:read` `events:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::EventId,
@@ -34,6 +38,8 @@ impl<'a, ClientService> Events<'a, ClientService> {
     /// Ingest batch of events.
     ///
     /// **Scopes**: `events:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn ingest(
         &self,
         payload: crate::v2027_01::models::events::types::EventsIngest,
@@ -48,6 +54,8 @@ impl<'a, ClientService> Events<'a, ClientService> {
     /// List events.
     ///
     /// **Scopes**: `events:read` `events:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn list(&self) -> crate::v2027_01::models::events::EventsList<'a, ClientService> {
         crate::v2027_01::models::events::EventsList {
             client: self.client,
@@ -59,6 +67,10 @@ impl<'a, ClientService> Events<'a, ClientService> {
     /// List event names.
     ///
     /// **Scopes**: `events:read` `events:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_names(
         &self,
     ) -> crate::v2027_01::models::events::EventsListNames<'a, ClientService> {

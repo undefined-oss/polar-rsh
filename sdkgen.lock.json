@@ -9,8 +9,8 @@
       "status": "validated",
       "generated_hash": "23af71e916bc35a236f03f8cb7e7258b2972908842cc9a637ad5998f0fb1c74a",
       "validated_hash": "23af71e916bc35a236f03f8cb7e7258b2972908842cc9a637ad5998f0fb1c74a",
-      "generator_fingerprint": "550b38ea1603d75f4956f89206edaa26f286ad2fc61060f08bdfca1c4b04fa8d",
-      "validation_fingerprint": "23c795706db4ae4463ffef4624eaa0e711d5b04b5d11e0a2aa333c1784483334"
+      "generator_fingerprint": "a099a7df72a9baaf9416920800d5d8d0b4ef36e3a18e2c49eeb88b1a5a0c7e5c",
+      "validation_fingerprint": "20c5811cd2c24b710813c02fb38684596abdef22bc56fc35b913cb72ebf780bc"
     },
     "2026-10": {
       "source": "vendor/polar/docs/openapi/2026-10.openapi.json",
@@ -19,8 +19,8 @@
       "status": "validated",
       "generated_hash": "27d7f120cfbe1abdfc26672f1602faf98a2252e358ca3eb1631310d9261a6a68",
       "validated_hash": "27d7f120cfbe1abdfc26672f1602faf98a2252e358ca3eb1631310d9261a6a68",
-      "generator_fingerprint": "550b38ea1603d75f4956f89206edaa26f286ad2fc61060f08bdfca1c4b04fa8d",
-      "validation_fingerprint": "23c795706db4ae4463ffef4624eaa0e711d5b04b5d11e0a2aa333c1784483334"
+      "generator_fingerprint": "a099a7df72a9baaf9416920800d5d8d0b4ef36e3a18e2c49eeb88b1a5a0c7e5c",
+      "validation_fingerprint": "20c5811cd2c24b710813c02fb38684596abdef22bc56fc35b913cb72ebf780bc"
     },
     "2027-01": {
       "source": "vendor/polar/docs/openapi/2027-01.openapi.json",
@@ -29,8 +29,8 @@
       "status": "validated",
       "generated_hash": "804b36ed721022f7d5ef519e76e2018f4f2701545043c4bc68e1f24bfbdc7a8e",
       "validated_hash": "804b36ed721022f7d5ef519e76e2018f4f2701545043c4bc68e1f24bfbdc7a8e",
-      "generator_fingerprint": "550b38ea1603d75f4956f89206edaa26f286ad2fc61060f08bdfca1c4b04fa8d",
-      "validation_fingerprint": "23c795706db4ae4463ffef4624eaa0e711d5b04b5d11e0a2aa333c1784483334"
+      "generator_fingerprint": "a099a7df72a9baaf9416920800d5d8d0b4ef36e3a18e2c49eeb88b1a5a0c7e5c",
+      "validation_fingerprint": "20c5811cd2c24b710813c02fb38684596abdef22bc56fc35b913cb72ebf780bc"
     }
   }
 }

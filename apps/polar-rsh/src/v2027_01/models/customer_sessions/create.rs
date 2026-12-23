@@ -83,6 +83,8 @@ impl<T> CustomerSessionsCreateError<T> {
 /// session for the customer's owner.
 ///
 /// **Scopes**: `customer_sessions:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct CustomerSessionsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload:

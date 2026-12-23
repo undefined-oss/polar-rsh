@@ -64,6 +64,8 @@ impl<T> CustomersCreateError<T> {
 /// ID.
 ///
 /// **Scopes**: `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct CustomersCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_04::models::customers::unions::CustomerCreate,

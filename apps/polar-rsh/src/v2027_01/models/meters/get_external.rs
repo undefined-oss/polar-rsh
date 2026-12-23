@@ -76,6 +76,10 @@ impl<T> MetersGetExternalError<T> {
 /// Get a meter by external ID.
 ///
 /// **Scopes**: `meters:read` `meters:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct MetersGetExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

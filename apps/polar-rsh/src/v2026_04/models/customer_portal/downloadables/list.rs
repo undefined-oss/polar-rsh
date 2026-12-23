@@ -88,6 +88,8 @@ impl<T> CustomerPortalDownloadablesListError<T> {
     }
 }
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalDownloadablesList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<CustomerPortalDownloadablesListParams>,

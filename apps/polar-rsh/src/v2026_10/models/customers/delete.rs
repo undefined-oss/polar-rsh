@@ -99,6 +99,10 @@ impl<T> CustomersDeleteError<T> {
 /// Set `anonymize=true` to also anonymize PII for GDPR compliance.
 ///
 /// **Scopes**: `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct CustomersDelete<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomerId,

@@ -66,6 +66,10 @@ impl<T> SubscriptionsCreateError<T> {
 /// No initial order will be created and no confirmation email will be sent.
 ///
 /// **Scopes**: `subscriptions:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct SubscriptionsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload:

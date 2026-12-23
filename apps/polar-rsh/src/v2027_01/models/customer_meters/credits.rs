@@ -95,6 +95,10 @@ impl<T> CustomerMetersCreditsError<T> {
 /// concurrently, in which case it catches up shortly after.
 ///
 /// **Scopes**: `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct CustomerMetersCredits<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload:

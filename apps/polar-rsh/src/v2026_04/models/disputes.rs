@@ -18,6 +18,10 @@ impl<'a, ClientService> Disputes<'a, ClientService> {
     /// records the merchant's decision on the dispute's support case.
     ///
     /// **Scopes**: `disputes:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn accept(
         &self,
         id: crate::v2026_04::models::common::ids::DisputeId,
@@ -32,6 +36,10 @@ impl<'a, ClientService> Disputes<'a, ClientService> {
     /// Get a dispute by ID.
     ///
     /// **Scopes**: `disputes:read` `disputes:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_04::models::common::ids::DisputeId,
@@ -46,6 +54,10 @@ impl<'a, ClientService> Disputes<'a, ClientService> {
     /// List disputes.
     ///
     /// **Scopes**: `disputes:read` `disputes:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2026_04::models::disputes::DisputesList<'a, ClientService> {
         crate::v2026_04::models::disputes::DisputesList {
             client: self.client,

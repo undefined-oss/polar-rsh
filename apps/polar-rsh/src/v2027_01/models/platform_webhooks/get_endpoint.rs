@@ -69,6 +69,8 @@ impl<T> PlatformWebhooksGetEndpointError<T> {
 /// Get a platform webhook endpoint by ID.
 ///
 /// **Scopes**: `platform:webhooks:read` `platform:webhooks:write`
+///
+/// **Token subjects**: `Platform`
 pub struct PlatformWebhooksGetEndpoint<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::EndpointId,

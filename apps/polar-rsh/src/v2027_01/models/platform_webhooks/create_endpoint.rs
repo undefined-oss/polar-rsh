@@ -67,6 +67,8 @@ impl<T> PlatformWebhooksCreateEndpointError<T> {
 /// or rotating the secret.
 ///
 /// **Scopes**: `platform:webhooks:write`
+///
+/// **Token subjects**: `Platform`
 pub struct PlatformWebhooksCreateEndpoint<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload:

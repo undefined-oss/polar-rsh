@@ -78,6 +78,10 @@ impl<T> LicenseKeysGetActivationError<T> {
 /// Get a license key activation.
 ///
 /// **Scopes**: `license_keys:read` `license_keys:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct LicenseKeysGetActivation<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::LicenseKeyId,

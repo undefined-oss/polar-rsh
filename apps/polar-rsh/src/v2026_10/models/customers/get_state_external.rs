@@ -74,6 +74,10 @@ impl<T> CustomersGetStateExternalError<T> {
 /// of a customer's status.
 ///
 /// **Scopes**: `customers:read` `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomersGetStateExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

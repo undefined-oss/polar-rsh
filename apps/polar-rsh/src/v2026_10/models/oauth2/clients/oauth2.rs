@@ -12,6 +12,8 @@ impl<'a, ClientService> Oauth2ClientsOauth2<'a, ClientService> {
     }
 
     /// Create an OAuth2 client.
+    ///
+    /// **Token subjects**: `Anonymous` `User`
     pub fn create_client(
         &self,
         payload: crate::v2026_10::models::oauth2::types::OAuth2ClientConfiguration,
@@ -27,6 +29,8 @@ impl<'a, ClientService> Oauth2ClientsOauth2<'a, ClientService> {
     }
 
     /// Delete an OAuth2 client.
+    ///
+    /// **Token subjects**: `Anonymous` `User`
     pub fn delete_client(
         &self,
         client_id: String,
@@ -42,6 +46,8 @@ impl<'a, ClientService> Oauth2ClientsOauth2<'a, ClientService> {
     }
 
     /// Get an OAuth2 client by Client ID.
+    ///
+    /// **Token subjects**: `Anonymous` `User`
     pub fn get_client(
         &self,
         client_id: String,
@@ -57,6 +63,8 @@ impl<'a, ClientService> Oauth2ClientsOauth2<'a, ClientService> {
     }
 
     /// Update an OAuth2 client.
+    ///
+    /// **Token subjects**: `Anonymous` `User`
     pub fn update_client(
         &self,
         client_id: String,

@@ -54,6 +54,10 @@ impl<T> MetricsLimitsOperationError<T> {
 /// Get the interval limits for the metrics endpoint.
 ///
 /// **Scopes**: `metrics:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct MetricsLimitsOperation<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) options: RequestOptions,

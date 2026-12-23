@@ -9,6 +9,8 @@ impl<'a, ClientService> CustomerPortalDownloadables<'a, ClientService> {
     }
 
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn list(
         &self,
     ) -> crate::v2026_04::models::customer_portal::downloadables::CustomerPortalDownloadablesList<

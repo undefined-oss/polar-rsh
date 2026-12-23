@@ -89,6 +89,8 @@ impl<'a, ClientService> CustomerPortalCustomers<'a, ClientService> {
     /// Get authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn get(
         &self,
     ) -> crate::v2026_10::models::customer_portal::customers::CustomerPortalCustomersGet<
@@ -104,6 +106,9 @@ impl<'a, ClientService> CustomerPortalCustomers<'a, ClientService> {
     /// Get saved payment methods of the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// > **Note**: To change the default payment method, call the [`PATCH /v1/customer-portal/customers/me`](https://docs.polar.sh/api-reference/customer_portal/update-customer)
+    /// > endpoint with the desired `default_payment_method_id`.
     pub fn list_payment_methods(
         &self,
     ) -> crate::v2026_10::models::customer_portal::customers::CustomerPortalCustomersListPaymentMethods<

@@ -168,6 +168,10 @@ impl<T> BenefitsListError<T> {
 /// List benefits.
 ///
 /// **Scopes**: `benefits:read` `benefits:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct BenefitsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<BenefitsListParams>,

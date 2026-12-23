@@ -62,6 +62,8 @@ impl<T> Oauth2ClientsOauth2CreateClientError<T> {
     }
 }
 /// Create an OAuth2 client.
+///
+/// **Token subjects**: `Anonymous` `User`
 pub struct Oauth2ClientsOauth2CreateClient<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_10::models::oauth2::types::OAuth2ClientConfiguration,

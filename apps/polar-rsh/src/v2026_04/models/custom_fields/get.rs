@@ -66,6 +66,10 @@ impl<T> CustomFieldsGetError<T> {
 /// Get a custom field by ID.
 ///
 /// **Scopes**: `custom_fields:read` `custom_fields:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomFieldsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::CustomFieldId,

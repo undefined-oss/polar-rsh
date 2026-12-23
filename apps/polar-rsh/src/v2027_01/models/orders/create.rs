@@ -78,6 +78,8 @@ impl<T> OrdersCreateError<T> {
 /// The organization must have the `off_session_charges_enabled` feature flag.
 ///
 /// **Scopes**: `orders:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct OrdersCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2027_01::models::orders::unions::OrdersCreateRequestUnion,

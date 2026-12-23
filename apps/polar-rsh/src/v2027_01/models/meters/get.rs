@@ -66,6 +66,10 @@ impl<T> MetersGetError<T> {
 /// Get a meter by ID.
 ///
 /// **Scopes**: `meters:read` `meters:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct MetersGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::MeterId,

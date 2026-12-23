@@ -61,6 +61,10 @@ impl<T> CustomerSeatsAssignSeatError<T> {
 /// Assign a seat for a subscription or order.
 ///
 /// **Scopes**: `customer_seats:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct CustomerSeatsAssignSeat<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_04::models::customer_seats::types::SeatAssign,

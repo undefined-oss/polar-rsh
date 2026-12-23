@@ -90,6 +90,10 @@ impl<T> CustomersListPaymentMethodsExternalError<T> {
 /// Get saved payment methods of a customer by external ID.
 ///
 /// **Scopes**: `customers:read` `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomersListPaymentMethodsExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

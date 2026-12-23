@@ -21,6 +21,11 @@ impl<'a, ClientService> CustomerPortalLicenseKeys<'a, ClientService> {
     /// > If you plan to validate a license key on a server, use the
     /// > `/v1/license-keys/activate`
     /// > endpoint instead.
+    ///
+    /// > **Tip**: You only need to use this endpoint if you have device **activations** enabled on the license key benefit. You then use this endpoint to reserve an allocation for a specific device. Store the unique activation ID from the response on the device and use it as extra validation in the [/validate](https://docs.polar.sh/api-reference/customer_portal/validate-license-key) endpoint.
+    /// >
+    /// > Not using **activations**? Just use the [/validate](https://docs.polar.sh/api-reference/customer_portal/validate-license-key)
+    /// > endpoint directly instead.
     pub fn activate(
         &self,
         payload: crate::v2027_01::models::license_keys::types::LicenseKeyActivate,
@@ -60,6 +65,8 @@ impl<'a, ClientService> CustomerPortalLicenseKeys<'a, ClientService> {
     /// Get a license key.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::LicenseKeyId,
@@ -75,6 +82,8 @@ impl<'a, ClientService> CustomerPortalLicenseKeys<'a, ClientService> {
     }
 
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn list(
         &self,
     ) -> crate::v2027_01::models::customer_portal::license_keys::CustomerPortalLicenseKeysList<
@@ -95,6 +104,8 @@ impl<'a, ClientService> CustomerPortalLicenseKeys<'a, ClientService> {
     /// and activations are preserved.
     ///
     /// **Scopes**: `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn rotate(
         &self,
         id: crate::v2027_01::models::common::ids::LicenseKeyId,

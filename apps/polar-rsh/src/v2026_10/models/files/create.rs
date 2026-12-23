@@ -61,6 +61,8 @@ impl<T> FilesCreateError<T> {
 /// Create a file.
 ///
 /// **Scopes**: `files:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct FilesCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_10::models::files::unions::FileCreate,

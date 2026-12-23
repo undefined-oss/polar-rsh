@@ -28,6 +28,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Hosts already on the list are left as they are.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn add_embed_hosts(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -44,6 +46,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Create an organization.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2027_01::models::organizations::types::OrganizationCreate,
@@ -58,6 +62,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Get an organization by ID.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -72,6 +80,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Get an organization by external ID.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn get_external(
         &self,
         external_id: String,
@@ -86,6 +96,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// List organizations.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2027_01::models::organizations::OrganizationsList<'a, ClientService> {
@@ -99,6 +113,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// List the hosts allowed to embed an organization's checkout.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_embed_hosts(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -116,6 +134,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Embeds on that host stop working at once.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn remove_embed_host(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -133,6 +155,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Update an organization.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::OrganizationId,
@@ -149,6 +173,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// Update an organization by external ID.
     ///
     /// **Scopes**: `organizations:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update_external(
         &self,
         external_id: String,

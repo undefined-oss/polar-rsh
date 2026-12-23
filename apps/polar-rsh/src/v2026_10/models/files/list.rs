@@ -92,6 +92,10 @@ impl<T> FilesListError<T> {
 /// List files.
 ///
 /// **Scopes**: `files:read` `files:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct FilesList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<FilesListParams>,

@@ -127,6 +127,8 @@ impl<T> OrganizationsUpdateExternalError<T> {
 /// Update an organization by external ID.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct OrganizationsUpdateExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

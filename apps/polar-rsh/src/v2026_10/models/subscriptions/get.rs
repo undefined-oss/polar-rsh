@@ -66,6 +66,10 @@ impl<T> SubscriptionsGetError<T> {
 /// Get a subscription by ID.
 ///
 /// **Scopes**: `subscriptions:read` `subscriptions:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct SubscriptionsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::SubscriptionId,

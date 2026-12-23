@@ -12,6 +12,8 @@ impl<'a, ClientService> CustomerPortalCustomerSession<'a, ClientService> {
     /// Get information about the currently authenticated portal user.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn get_authenticated_user(
         &self,
     ) -> crate::v2026_10::models::customer_portal::customer_session::CustomerPortalCustomerSessionGetAuthenticatedUser<
@@ -27,6 +29,8 @@ impl<'a, ClientService> CustomerPortalCustomerSession<'a, ClientService> {
     /// Introspect the current session and return its information.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn introspect(
         &self,
     ) -> crate::v2026_10::models::customer_portal::customer_session::CustomerPortalCustomerSessionIntrospect<

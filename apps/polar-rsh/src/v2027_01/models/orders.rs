@@ -34,6 +34,8 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// flag.
     ///
     /// **Scopes**: `orders:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2027_01::models::orders::unions::OrdersCreateRequestUnion,
@@ -48,6 +50,8 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// Export orders as a CSV file.
     ///
     /// **Scopes**: `orders:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn export(&self) -> crate::v2027_01::models::orders::OrdersExport<'a, ClientService> {
         crate::v2027_01::models::orders::OrdersExport {
             client: self.client,
@@ -71,6 +75,10 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// The request fails with 412 if the order is not in `draft` status.
     ///
     /// **Scopes**: `orders:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, open-world
     pub fn finalize(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,
@@ -86,6 +94,8 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// Trigger generation of an order's invoice.
     ///
     /// **Scopes**: `orders:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn generate_invoice(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,
@@ -100,6 +110,10 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// Get an order by ID.
     ///
     /// **Scopes**: `orders:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,
@@ -114,6 +128,14 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// Get an order's invoice data.
     ///
     /// **Scopes**: `orders:read`
+    ///
+    /// > **Note**: The invoice must be generated first before it can be retrieved. You should call the [`POST /v1/orders/{id}/invoice`](https://docs.polar.sh/api-reference/orders/generate-order-invoice) endpoint to generate the invoice.
+    /// >
+    /// > If the invoice is not generated, you will receive a `404` error.
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn invoice(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,
@@ -128,6 +150,10 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// List orders.
     ///
     /// **Scopes**: `orders:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2027_01::models::orders::OrdersList<'a, ClientService> {
         crate::v2027_01::models::orders::OrdersList {
             client: self.client,
@@ -139,6 +165,10 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// Get a presigned URL to download an order's receipt PDF.
     ///
     /// **Scopes**: `orders:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn receipt(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,
@@ -153,6 +183,8 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     /// Update an order.
     ///
     /// **Scopes**: `orders:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,

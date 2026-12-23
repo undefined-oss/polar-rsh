@@ -21,6 +21,8 @@ impl<'a, ClientService> Discounts<'a, ClientService> {
     /// Create a discount.
     ///
     /// **Scopes**: `discounts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2027_01::models::discounts::unions::DiscountCreate,
@@ -35,6 +37,10 @@ impl<'a, ClientService> Discounts<'a, ClientService> {
     /// Delete a discount.
     ///
     /// **Scopes**: `discounts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn delete(
         &self,
         id: crate::v2027_01::models::common::ids::DiscountId,
@@ -49,6 +55,10 @@ impl<'a, ClientService> Discounts<'a, ClientService> {
     /// Get a discount by ID.
     ///
     /// **Scopes**: `discounts:read` `discounts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::DiscountId,
@@ -63,6 +73,10 @@ impl<'a, ClientService> Discounts<'a, ClientService> {
     /// List discounts.
     ///
     /// **Scopes**: `discounts:read` `discounts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2027_01::models::discounts::DiscountsList<'a, ClientService> {
         crate::v2027_01::models::discounts::DiscountsList {
             client: self.client,
@@ -74,6 +88,8 @@ impl<'a, ClientService> Discounts<'a, ClientService> {
     /// Update a discount.
     ///
     /// **Scopes**: `discounts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::DiscountId,

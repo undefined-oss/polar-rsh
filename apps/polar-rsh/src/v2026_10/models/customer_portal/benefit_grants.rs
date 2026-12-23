@@ -13,6 +13,8 @@ impl<'a, ClientService> CustomerPortalBenefitGrants<'a, ClientService> {
     /// Get a benefit grant by ID for the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn get(
         &self,
         id: crate::v2026_10::models::common::ids::BenefitGrantId,
@@ -30,6 +32,8 @@ impl<'a, ClientService> CustomerPortalBenefitGrants<'a, ClientService> {
     /// List benefits grants of the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn list(
         &self,
     ) -> crate::v2026_10::models::customer_portal::benefit_grants::CustomerPortalBenefitGrantsList<
@@ -46,6 +50,8 @@ impl<'a, ClientService> CustomerPortalBenefitGrants<'a, ClientService> {
     /// Update a benefit grant for the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn update(
         &self,
         id: crate::v2026_10::models::common::ids::BenefitGrantId,

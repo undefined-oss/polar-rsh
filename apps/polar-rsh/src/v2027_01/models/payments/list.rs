@@ -128,6 +128,10 @@ impl<T> PaymentsListError<T> {
 /// List payments.
 ///
 /// **Scopes**: `payments:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct PaymentsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<PaymentsListParams>,

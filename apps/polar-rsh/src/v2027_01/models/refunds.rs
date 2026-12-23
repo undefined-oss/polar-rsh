@@ -16,6 +16,10 @@ impl<'a, ClientService> Refunds<'a, ClientService> {
     /// Create a refund.
     ///
     /// **Scopes**: `refunds:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn create(
         &self,
         payload: crate::v2027_01::models::refunds::types::RefundCreate,
@@ -30,6 +34,10 @@ impl<'a, ClientService> Refunds<'a, ClientService> {
     /// List refunds.
     ///
     /// **Scopes**: `refunds:read` `refunds:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2027_01::models::refunds::RefundsList<'a, ClientService> {
         crate::v2027_01::models::refunds::RefundsList {
             client: self.client,

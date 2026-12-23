@@ -128,6 +128,10 @@ impl<T> EventTypesListError<T> {
 /// List event types with aggregated statistics.
 ///
 /// **Scopes**: `events:read` `events:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct EventTypesList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<EventTypesListParams>,

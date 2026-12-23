@@ -122,6 +122,8 @@ impl<T> PlatformWebhooksListDeliveriesError<T> {
 /// List delivery attempts to platform-owned endpoints.
 ///
 /// **Scopes**: `platform:webhooks:read` `platform:webhooks:write`
+///
+/// **Token subjects**: `Platform`
 pub struct PlatformWebhooksListDeliveries<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<PlatformWebhooksListDeliveriesParams>,

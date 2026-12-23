@@ -25,6 +25,8 @@ impl<'a, ClientService> Checkouts<'a, ClientService> {
     /// Confirm a checkout session by client secret.
     ///
     /// Orders and subscriptions will be processed.
+    ///
+    /// **Token subjects**: `Anonymous` `User`
     pub fn client_confirm(
         &self,
         client_secret: String,
@@ -67,6 +69,8 @@ impl<'a, ClientService> Checkouts<'a, ClientService> {
     /// Create a checkout session.
     ///
     /// **Scopes**: `checkouts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2026_10::models::checkouts::aliases::CheckoutCreate,
@@ -81,6 +85,10 @@ impl<'a, ClientService> Checkouts<'a, ClientService> {
     /// Get a checkout session by ID.
     ///
     /// **Scopes**: `checkouts:read` `checkouts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_10::models::common::ids::CheckoutId,
@@ -95,6 +103,10 @@ impl<'a, ClientService> Checkouts<'a, ClientService> {
     /// List checkout sessions.
     ///
     /// **Scopes**: `checkouts:read` `checkouts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2026_10::models::checkouts::CheckoutsList<'a, ClientService> {
         crate::v2026_10::models::checkouts::CheckoutsList {
             client: self.client,
@@ -106,6 +118,8 @@ impl<'a, ClientService> Checkouts<'a, ClientService> {
     /// Update a checkout session.
     ///
     /// **Scopes**: `checkouts:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2026_10::models::common::ids::CheckoutId,

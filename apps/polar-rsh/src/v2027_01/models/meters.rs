@@ -23,6 +23,8 @@ impl<'a, ClientService> Meters<'a, ClientService> {
     /// Create a meter.
     ///
     /// **Scopes**: `meters:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2027_01::models::meters::types::MeterCreate,
@@ -37,6 +39,10 @@ impl<'a, ClientService> Meters<'a, ClientService> {
     /// Get a meter by ID.
     ///
     /// **Scopes**: `meters:read` `meters:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::MeterId,
@@ -51,6 +57,10 @@ impl<'a, ClientService> Meters<'a, ClientService> {
     /// Get a meter by external ID.
     ///
     /// **Scopes**: `meters:read` `meters:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_external(
         &self,
         external_id: String,
@@ -65,6 +75,10 @@ impl<'a, ClientService> Meters<'a, ClientService> {
     /// List meters.
     ///
     /// **Scopes**: `meters:read` `meters:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2027_01::models::meters::MetersList<'a, ClientService> {
         crate::v2027_01::models::meters::MetersList {
             client: self.client,
@@ -76,6 +90,10 @@ impl<'a, ClientService> Meters<'a, ClientService> {
     /// Get quantities of a meter over a time period.
     ///
     /// **Scopes**: `meters:read` `meters:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn quantities(
         &self,
         id: crate::v2027_01::models::common::ids::MeterId,
@@ -92,6 +110,10 @@ impl<'a, ClientService> Meters<'a, ClientService> {
     /// Update a meter.
     ///
     /// **Scopes**: `meters:write`
+    ///
+    /// **Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update(
         &self,
         id: crate::v2027_01::models::common::ids::MeterId,

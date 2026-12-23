@@ -103,6 +103,10 @@ impl<T> CheckoutLinksListError<T> {
 /// List checkout links.
 ///
 /// **Scopes**: `checkout_links:read` `checkout_links:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CheckoutLinksList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<CheckoutLinksListParams>,

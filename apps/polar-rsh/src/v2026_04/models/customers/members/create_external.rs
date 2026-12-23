@@ -85,6 +85,8 @@ impl<T> CustomersMembersCreateExternalError<T> {
 /// Create a new member for a customer identified by its external ID.
 ///
 /// **Scopes**: `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
 pub struct CustomersMembersCreateExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

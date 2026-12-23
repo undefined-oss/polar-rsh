@@ -69,6 +69,10 @@ impl<T> OrganizationsListEmbedHostsError<T> {
 /// List the hosts allowed to embed an organization's checkout.
 ///
 /// **Scopes**: `organizations:read` `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct OrganizationsListEmbedHosts<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrganizationId,

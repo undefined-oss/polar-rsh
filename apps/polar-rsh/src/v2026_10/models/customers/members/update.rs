@@ -68,6 +68,10 @@ impl<T> CustomersMembersUpdateError<T> {
 /// Only name, email and role can be updated.
 ///
 /// **Scopes**: `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct CustomersMembersUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomerId,

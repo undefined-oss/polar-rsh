@@ -164,6 +164,10 @@ impl<T> ProductsListError<T> {
 /// List products.
 ///
 /// **Scopes**: `products:read` `products:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct ProductsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<ProductsListParams>,

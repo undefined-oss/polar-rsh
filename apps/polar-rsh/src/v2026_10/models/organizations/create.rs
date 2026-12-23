@@ -68,6 +68,8 @@ impl<T> OrganizationsCreateError<T> {
 /// Create an organization.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Agent` `User`
 pub struct OrganizationsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_10::models::organizations::types::OrganizationCreate,

@@ -71,6 +71,10 @@ impl<T> BenefitGrantsRevokeError<T> {
 /// grant. Repeating this request is safe.
 ///
 /// **Scopes**: `benefits:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent, open-world
 pub struct BenefitGrantsRevoke<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::BenefitGrantId,

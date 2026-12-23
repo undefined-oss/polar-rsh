@@ -85,6 +85,8 @@ impl<T> PlatformWebhooksListEndpointsError<T> {
 /// List webhook endpoints owned by the platform.
 ///
 /// **Scopes**: `platform:webhooks:read` `platform:webhooks:write`
+///
+/// **Token subjects**: `Platform`
 pub struct PlatformWebhooksListEndpoints<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<PlatformWebhooksListEndpointsParams>,

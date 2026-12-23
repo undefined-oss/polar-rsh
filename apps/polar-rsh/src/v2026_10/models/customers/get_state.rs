@@ -72,6 +72,10 @@ impl<T> CustomersGetStateError<T> {
 /// of a customer's status.
 ///
 /// **Scopes**: `customers:read` `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomersGetState<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomerId,

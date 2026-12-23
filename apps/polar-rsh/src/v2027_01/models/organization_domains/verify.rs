@@ -97,6 +97,10 @@ impl<T> OrganizationDomainsVerifyError<T> {
 /// returns it unchanged.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct OrganizationDomainsVerify<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrganizationId,

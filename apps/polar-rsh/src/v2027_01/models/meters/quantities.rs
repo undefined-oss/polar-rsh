@@ -167,6 +167,10 @@ impl<T> MetersQuantitiesError<T> {
 /// Get quantities of a meter over a time period.
 ///
 /// **Scopes**: `meters:read` `meters:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct MetersQuantities<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::MeterId,

@@ -118,6 +118,10 @@ impl<T> EventsListNamesError<T> {
 /// List event names.
 ///
 /// **Scopes**: `events:read` `events:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct EventsListNames<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<EventsListNamesParams>,

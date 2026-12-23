@@ -124,6 +124,10 @@ impl<T> WebhooksListWebhookDeliveriesError<T> {
 /// Deliveries are all the attempts to deliver a webhook event to an endpoint.
 ///
 /// **Scopes**: `webhooks:read` `webhooks:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct WebhooksListWebhookDeliveries<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) params: Option<WebhooksListWebhookDeliveriesParams>,

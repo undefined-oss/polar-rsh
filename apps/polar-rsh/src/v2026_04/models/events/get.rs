@@ -66,6 +66,10 @@ impl<T> EventsGetError<T> {
 /// Get an event by ID.
 ///
 /// **Scopes**: `events:read` `events:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct EventsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::EventId,

@@ -61,6 +61,8 @@ impl<T> CustomerSeatsGetClaimInfoError<T> {
     }
 }
 /// Get claim information for a customer seat invitation.
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomerSeatsGetClaimInfo<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) invitation_token: String,

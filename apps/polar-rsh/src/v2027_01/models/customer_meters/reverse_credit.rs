@@ -90,6 +90,10 @@ impl<T> CustomerMetersReverseCreditError<T> {
 /// `parent_id` set to the reversed credit.
 ///
 /// **Scopes**: `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct CustomerMetersReverseCredit<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::CreditId,

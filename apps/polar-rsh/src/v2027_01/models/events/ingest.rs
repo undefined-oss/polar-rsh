@@ -66,6 +66,8 @@ impl<T> EventsIngestOperationError<T> {
 /// Ingest batch of events.
 ///
 /// **Scopes**: `events:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct EventsIngestOperation<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2027_01::models::events::types::EventsIngest,

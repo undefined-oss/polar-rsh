@@ -76,6 +76,10 @@ impl<T> ProductsGetExternalError<T> {
 /// Get a product by external ID.
 ///
 /// **Scopes**: `products:read` `products:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct ProductsGetExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

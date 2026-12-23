@@ -66,6 +66,10 @@ impl<T> DiscountsGetError<T> {
 /// Get a discount by ID.
 ///
 /// **Scopes**: `discounts:read` `discounts:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct DiscountsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::DiscountId,

@@ -95,6 +95,10 @@ impl<T> OrganizationsRemoveEmbedHostError<T> {
 /// Embeds on that host stop working at once.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct OrganizationsRemoveEmbedHost<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrganizationId,

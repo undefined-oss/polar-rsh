@@ -31,6 +31,8 @@ impl<'a, ClientService> CustomerPortalSubscriptions<'a, ClientService> {
     /// Get a subscription for the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::SubscriptionId,
@@ -48,6 +50,8 @@ impl<'a, ClientService> CustomerPortalSubscriptions<'a, ClientService> {
     /// List subscriptions of the authenticated customer.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    ///
+    /// **Token subjects**: `Customer` `Member`
     pub fn list(
         &self,
     ) -> crate::v2027_01::models::customer_portal::subscriptions::CustomerPortalSubscriptionsList<

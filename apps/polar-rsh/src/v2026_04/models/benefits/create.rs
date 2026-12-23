@@ -62,6 +62,8 @@ impl<T> BenefitsCreateError<T> {
 /// access.
 ///
 /// **Scopes**: `benefits:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct BenefitsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_04::models::benefits::unions::BenefitCreate,

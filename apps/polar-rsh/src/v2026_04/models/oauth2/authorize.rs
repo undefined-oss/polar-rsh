@@ -52,6 +52,8 @@ impl<T> Oauth2AuthorizeError<T> {
     }
 }
 /// Authorize
+///
+/// **Token subjects**: `Anonymous` `User`
 pub struct Oauth2Authorize<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) options: RequestOptions,

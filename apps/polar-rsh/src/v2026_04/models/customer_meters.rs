@@ -14,6 +14,10 @@ impl<'a, ClientService> CustomerMeters<'a, ClientService> {
     /// Get a customer meter by ID.
     ///
     /// **Scopes**: `customer_meters:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_04::models::common::ids::CustomerMeterId,
@@ -28,6 +32,10 @@ impl<'a, ClientService> CustomerMeters<'a, ClientService> {
     /// List customer meters.
     ///
     /// **Scopes**: `customer_meters:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2026_04::models::customer_meters::CustomerMetersList<'a, ClientService> {

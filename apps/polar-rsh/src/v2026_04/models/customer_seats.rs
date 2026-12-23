@@ -20,6 +20,10 @@ impl<'a, ClientService> CustomerSeats<'a, ClientService> {
     /// Assign a seat for a subscription or order.
     ///
     /// **Scopes**: `customer_seats:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn assign_seat(
         &self,
         payload: crate::v2026_04::models::customer_seats::types::SeatAssign,
@@ -44,6 +48,8 @@ impl<'a, ClientService> CustomerSeats<'a, ClientService> {
     }
 
     /// Get claim information for a customer seat invitation.
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get_claim_info(
         &self,
         invitation_token: String,
@@ -58,6 +64,10 @@ impl<'a, ClientService> CustomerSeats<'a, ClientService> {
     /// List seats for a subscription or order.
     ///
     /// **Scopes**: `customer_seats:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list_seats(
         &self,
     ) -> crate::v2026_04::models::customer_seats::CustomerSeatsListSeats<'a, ClientService> {
@@ -71,6 +81,10 @@ impl<'a, ClientService> CustomerSeats<'a, ClientService> {
     /// Resend an invitation for a pending customer seat.
     ///
     /// **Scopes**: `customer_seats:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn resend_invitation(
         &self,
         seat_id: crate::v2026_04::models::common::ids::SeatId,
@@ -86,6 +100,10 @@ impl<'a, ClientService> CustomerSeats<'a, ClientService> {
     /// Revoke a customer seat.
     ///
     /// **Scopes**: `customer_seats:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn revoke_seat(
         &self,
         seat_id: crate::v2026_04::models::common::ids::SeatId,

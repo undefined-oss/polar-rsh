@@ -66,6 +66,10 @@ impl<T> DisputesGetError<T> {
 /// Get a dispute by ID.
 ///
 /// **Scopes**: `disputes:read` `disputes:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct DisputesGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::DisputeId,

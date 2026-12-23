@@ -95,6 +95,10 @@ impl<T> OrganizationDomainsListError<T> {
 /// List the domains of an organization, verified or pending.
 ///
 /// **Scopes**: `organizations:read` `organizations:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct OrganizationDomainsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrganizationId,

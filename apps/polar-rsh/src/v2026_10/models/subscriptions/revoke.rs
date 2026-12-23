@@ -78,6 +78,10 @@ impl<T> SubscriptionsRevokeError<T> {
 /// Revoke a subscription, i.e cancel immediately.
 ///
 /// **Scopes**: `subscriptions:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct SubscriptionsRevoke<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::SubscriptionId,

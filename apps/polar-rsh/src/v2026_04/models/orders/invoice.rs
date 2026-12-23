@@ -66,6 +66,14 @@ impl<T> OrdersInvoiceError<T> {
 /// Get an order's invoice data.
 ///
 /// **Scopes**: `orders:read`
+///
+/// > **Note**: The invoice must be generated first before it can be retrieved. You should call the [`POST /v1/orders/{id}/invoice`](https://docs.polar.sh/api-reference/orders/generate-order-invoice) endpoint to generate the invoice.
+/// >
+/// > If the invoice is not generated, you will receive a `404` error.
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct OrdersInvoice<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::OrderId,

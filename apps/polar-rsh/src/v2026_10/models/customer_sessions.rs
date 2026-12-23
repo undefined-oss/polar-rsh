@@ -17,6 +17,8 @@ impl<'a, ClientService> CustomerSessions<'a, ClientService> {
     /// of the customer.
     ///
     /// **Scopes**: `customer_sessions:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn create(
         &self,
         payload: crate::v2026_10::models::customer_sessions::unions::CustomerSessionsCreateRequestUnion,

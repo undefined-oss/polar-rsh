@@ -66,6 +66,10 @@ impl<T> CustomersMembersDeleteError<T> {
 /// Delete a member of a customer.
 ///
 /// **Scopes**: `members:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct CustomersMembersDelete<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomerId,

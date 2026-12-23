@@ -64,6 +64,10 @@ impl<T> WebhooksCreateWebhookEndpointError<T> {
 /// Create a webhook endpoint.
 ///
 /// **Scopes**: `webhooks:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct WebhooksCreateWebhookEndpoint<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_10::models::webhooks::types::WebhookEndpointCreate,

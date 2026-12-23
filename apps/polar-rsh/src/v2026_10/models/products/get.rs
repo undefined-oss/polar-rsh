@@ -66,6 +66,10 @@ impl<T> ProductsGetError<T> {
 /// Get a product by ID.
 ///
 /// **Scopes**: `products:read` `products:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct ProductsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::ProductId,

@@ -90,6 +90,10 @@ impl<T> OrganizationDomainsDeleteError<T> {
 /// hosts.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent, open-world
 pub struct OrganizationDomainsDelete<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrganizationId,

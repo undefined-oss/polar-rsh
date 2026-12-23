@@ -26,6 +26,10 @@ impl<'a, ClientService> Subscriptions<'a, ClientService> {
     /// No initial order will be created and no confirmation email will be sent.
     ///
     /// **Scopes**: `subscriptions:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: open-world
     pub fn create(
         &self,
         payload: crate::v2026_04::models::subscriptions::unions::SubscriptionsCreateRequestUnion,
@@ -40,6 +44,10 @@ impl<'a, ClientService> Subscriptions<'a, ClientService> {
     /// Get a subscription by ID.
     ///
     /// **Scopes**: `subscriptions:read` `subscriptions:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_04::models::common::ids::SubscriptionId,
@@ -54,6 +62,10 @@ impl<'a, ClientService> Subscriptions<'a, ClientService> {
     /// List subscriptions.
     ///
     /// **Scopes**: `subscriptions:read` `subscriptions:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2026_04::models::subscriptions::SubscriptionsList<'a, ClientService> {
@@ -67,6 +79,10 @@ impl<'a, ClientService> Subscriptions<'a, ClientService> {
     /// Revoke a subscription, i.e cancel immediately.
     ///
     /// **Scopes**: `subscriptions:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive, idempotent
     pub fn revoke(
         &self,
         id: crate::v2026_04::models::common::ids::SubscriptionId,
@@ -81,6 +97,10 @@ impl<'a, ClientService> Subscriptions<'a, ClientService> {
     /// Update a subscription.
     ///
     /// **Scopes**: `subscriptions:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn update(
         &self,
         id: crate::v2026_04::models::common::ids::SubscriptionId,

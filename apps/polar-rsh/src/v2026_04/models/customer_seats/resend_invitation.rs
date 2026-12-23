@@ -64,6 +64,10 @@ impl<T> CustomerSeatsResendInvitationError<T> {
 /// Resend an invitation for a pending customer seat.
 ///
 /// **Scopes**: `customer_seats:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: open-world
 pub struct CustomerSeatsResendInvitation<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) seat_id: crate::v2026_04::models::common::ids::SeatId,

@@ -69,6 +69,8 @@ impl<T> CustomerPortalSubscriptionsGetError<T> {
 /// Get a subscription for the authenticated customer.
 ///
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalSubscriptionsGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::SubscriptionId,

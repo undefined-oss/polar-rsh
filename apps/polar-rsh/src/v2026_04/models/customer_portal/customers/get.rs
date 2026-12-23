@@ -57,6 +57,8 @@ impl<T> CustomerPortalCustomersGetError<T> {
 /// Get authenticated customer.
 ///
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+///
+/// **Token subjects**: `Customer` `Member`
 pub struct CustomerPortalCustomersGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) options: RequestOptions,

@@ -90,6 +90,10 @@ impl<T> CustomersListPaymentMethodsError<T> {
 /// Get saved payment methods of a customer.
 ///
 /// **Scopes**: `customers:read` `customers:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct CustomersListPaymentMethods<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::CustomerId,

@@ -61,6 +61,8 @@ impl<T> DiscountsCreateError<T> {
 /// Create a discount.
 ///
 /// **Scopes**: `discounts:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct DiscountsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2027_01::models::discounts::unions::DiscountCreate,

@@ -66,6 +66,10 @@ impl<T> OrdersGetError<T> {
 /// Get an order by ID.
 ///
 /// **Scopes**: `orders:read`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: idempotent, read-only
 pub struct OrdersGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::OrderId,

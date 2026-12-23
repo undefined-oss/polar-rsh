@@ -126,6 +126,10 @@ impl<T> OrdersFinalizeError<T> {
 /// The request fails with 412 if the order is not in `draft` status.
 ///
 /// **Scopes**: `orders:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, open-world
 pub struct OrdersFinalize<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrderId,

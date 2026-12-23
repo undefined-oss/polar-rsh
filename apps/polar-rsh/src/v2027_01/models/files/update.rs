@@ -71,6 +71,8 @@ impl<T> FilesUpdateError<T> {
 /// Update a file.
 ///
 /// **Scopes**: `files:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct FilesUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::FileId,

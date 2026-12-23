@@ -145,6 +145,8 @@ impl<T> CheckoutsClientConfirmError<T> {
 /// Confirm a checkout session by client secret.
 ///
 /// Orders and subscriptions will be processed.
+///
+/// **Token subjects**: `Anonymous` `User`
 pub struct CheckoutsClientConfirm<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) client_secret: String,

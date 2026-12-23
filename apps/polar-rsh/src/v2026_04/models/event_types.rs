@@ -15,6 +15,10 @@ impl<'a, ClientService> EventTypes<'a, ClientService> {
     /// List event types with aggregated statistics.
     ///
     /// **Scopes**: `events:read` `events:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2026_04::models::event_types::EventTypesList<'a, ClientService> {
         crate::v2026_04::models::event_types::EventTypesList {
             client: self.client,
@@ -26,6 +30,8 @@ impl<'a, ClientService> EventTypes<'a, ClientService> {
     /// Update an event type's label.
     ///
     /// **Scopes**: `events:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
     pub fn update(
         &self,
         id: crate::v2026_04::models::common::ids::EventTypeId,

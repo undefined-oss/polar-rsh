@@ -69,6 +69,10 @@ impl<T> WebhooksDeleteWebhookEndpointError<T> {
 /// Delete a webhook endpoint.
 ///
 /// **Scopes**: `webhooks:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive, idempotent
 pub struct WebhooksDeleteWebhookEndpoint<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::EndpointId,

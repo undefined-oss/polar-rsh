@@ -75,6 +75,8 @@ impl<T> OrganizationsGetExternalError<T> {
 /// Get an organization by external ID.
 ///
 /// **Scopes**: `organizations:read` `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct OrganizationsGetExternal<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) external_id: String,

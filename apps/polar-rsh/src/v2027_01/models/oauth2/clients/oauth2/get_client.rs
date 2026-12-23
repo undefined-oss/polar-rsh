@@ -62,6 +62,8 @@ impl<T> Oauth2ClientsOauth2GetClientError<T> {
     }
 }
 /// Get an OAuth2 client by Client ID.
+///
+/// **Token subjects**: `Anonymous` `User`
 pub struct Oauth2ClientsOauth2GetClient<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) client_id: String,

@@ -73,6 +73,10 @@ impl<T> RefundsCreateError<T> {
 /// Create a refund.
 ///
 /// **Scopes**: `refunds:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct RefundsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2027_01::models::refunds::types::RefundCreate,

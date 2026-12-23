@@ -61,6 +61,8 @@ impl<T> MetersCreateError<T> {
 /// Create a meter.
 ///
 /// **Scopes**: `meters:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct MetersCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_04::models::meters::types::MeterCreate,

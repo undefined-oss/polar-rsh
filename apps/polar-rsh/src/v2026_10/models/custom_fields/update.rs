@@ -66,6 +66,8 @@ impl<T> CustomFieldsUpdateError<T> {
 /// Update a custom field.
 ///
 /// **Scopes**: `custom_fields:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct CustomFieldsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_10::models::common::ids::CustomFieldId,

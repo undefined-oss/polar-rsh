@@ -24,6 +24,10 @@ impl<'a, ClientService> CustomerMeters<'a, ClientService> {
     /// updated concurrently, in which case it catches up shortly after.
     ///
     /// **Scopes**: `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn credits(
         &self,
         payload: crate::v2027_01::models::customer_meters::unions::CustomerMetersCreditsRequestUnion,
@@ -38,6 +42,10 @@ impl<'a, ClientService> CustomerMeters<'a, ClientService> {
     /// Get a customer meter by ID.
     ///
     /// **Scopes**: `customer_meters:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::CustomerMeterId,
@@ -52,6 +60,10 @@ impl<'a, ClientService> CustomerMeters<'a, ClientService> {
     /// List customer meters.
     ///
     /// **Scopes**: `customer_meters:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(
         &self,
     ) -> crate::v2027_01::models::customer_meters::CustomerMetersList<'a, ClientService> {
@@ -70,6 +82,10 @@ impl<'a, ClientService> CustomerMeters<'a, ClientService> {
     /// `parent_id` set to the reversed credit.
     ///
     /// **Scopes**: `customers:write`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: destructive
     pub fn reverse_credit(
         &self,
         id: crate::v2027_01::models::common::ids::CreditId,

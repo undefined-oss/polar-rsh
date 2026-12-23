@@ -95,6 +95,8 @@ impl<T> OrganizationsUpdateError<T> {
 /// Update an organization.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct OrganizationsUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2026_04::models::common::ids::OrganizationId,

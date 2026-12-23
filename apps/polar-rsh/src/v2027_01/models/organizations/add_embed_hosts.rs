@@ -71,6 +71,8 @@ impl<T> OrganizationsAddEmbedHostsError<T> {
 /// Hosts already on the list are left as they are.
 ///
 /// **Scopes**: `organizations:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct OrganizationsAddEmbedHosts<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrganizationId,

@@ -79,6 +79,10 @@ impl<T> LicenseKeysUpdateError<T> {
 /// Update a license key.
 ///
 /// **Scopes**: `license_keys:write`
+///
+/// **Token subjects**: `Organization` `Platform` `User`
+///
+/// **Attributes**: destructive
 pub struct LicenseKeysUpdate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::LicenseKeyId,

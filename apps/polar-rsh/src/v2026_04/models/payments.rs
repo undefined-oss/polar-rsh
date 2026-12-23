@@ -15,6 +15,10 @@ impl<'a, ClientService> Payments<'a, ClientService> {
     /// Get a payment by ID.
     ///
     /// **Scopes**: `payments:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn get(
         &self,
         id: crate::v2026_04::models::common::ids::PaymentId,
@@ -29,6 +33,10 @@ impl<'a, ClientService> Payments<'a, ClientService> {
     /// List payments.
     ///
     /// **Scopes**: `payments:read`
+    ///
+    /// **Token subjects**: `Organization` `Platform` `User`
+    ///
+    /// **Attributes**: idempotent, read-only
     pub fn list(&self) -> crate::v2026_04::models::payments::PaymentsList<'a, ClientService> {
         crate::v2026_04::models::payments::PaymentsList {
             client: self.client,

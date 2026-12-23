@@ -61,6 +61,8 @@ impl<T> CustomFieldsCreateError<T> {
 /// Create a custom field.
 ///
 /// **Scopes**: `custom_fields:write`
+///
+/// **Token subjects**: `Agent` `Organization` `Platform` `User`
 pub struct CustomFieldsCreate<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) payload: crate::v2026_04::models::custom_fields::unions::CustomFieldCreate,
