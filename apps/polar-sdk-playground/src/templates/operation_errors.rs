@@ -6,6 +6,9 @@ use quote::ToTokens;
 
 mod fragments;
 
+// Rendered only by the test facade below; live generation composes these
+// declarations through `operation` instead.
+#[cfg_attr(not(test), allow(dead_code))]
 const TEMPLATE: &str = include_str!("../../templates/operation_errors.rs.tera");
 
 pub struct OperationErrors {
@@ -31,6 +34,7 @@ pub(super) fn error_tokens(
     Ok(fragments::OperationErrorsFragment::try_from(definition)?.into_token_stream())
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn generate_operation_errors(
     staging_dir: &Path,
     module_path: &str,

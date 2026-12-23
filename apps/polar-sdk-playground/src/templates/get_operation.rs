@@ -2,8 +2,13 @@
 
 use std::path::Path;
 
-pub use super::operation::{ErrorResponse, OperationDefinition as GetOperation, PathParameter};
+pub use super::operation::OperationDefinition as GetOperation;
+// Re-exported for the snapshot tests below; the generator dispatches GET
+// operations through `bodyless_operation`, so this facade is test-only.
+#[cfg(test)]
+use super::operation::{ErrorResponse, PathParameter};
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn generate_get_operation(
     staging_dir: &Path,
     module_path: &str,

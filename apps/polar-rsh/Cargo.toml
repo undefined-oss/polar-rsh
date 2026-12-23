@@ -9,8 +9,11 @@ license.workspace = true
 readme = "../../README.md"
 
 # Cargo normalizes the shared README path to README.md when packaging.
+# `jiff` is intentionally unconditional but only referenced by version-gated
+# modules, so builds without an API version feature would flag it as unused.
 [lints.cargo]
 manual_readme = "allow"
+unused_dependencies = "allow"
 
 [features]
 default = []
