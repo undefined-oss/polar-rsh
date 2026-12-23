@@ -1340,8 +1340,6 @@ pub struct OrganizationUpdate {
     pub dispute_settings: presence_rs::Presence<
         crate::v2026_04::models::organizations::types::OrganizationDisputeSettingsUpdate,
     >,
-    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-    pub embed_hosts: presence_rs::Presence<Vec<String>>,
     /// Default presentment currency for the organization
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub default_presentment_currency:
@@ -1355,6 +1353,8 @@ pub struct OrganizationUpdate {
     /// organization and at least one enabled SSO connection.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub sso_enforced: presence_rs::Presence<bool>,
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub embed_hosts: presence_rs::Presence<Vec<String>>,
 }
 #[allow(clippy::type_complexity)]
 impl OrganizationUpdate {
@@ -1473,12 +1473,6 @@ impl OrganizationUpdate {
         self
     }
 
-    #[allow(clippy::should_implement_trait)]
-    pub fn embed_hosts(mut self, value: Vec<String>) -> Self {
-        self.embed_hosts = presence_rs::Presence::Some(value);
-        self
-    }
-
     /// Default presentment currency for the organization
     #[allow(clippy::should_implement_trait)]
     pub fn default_presentment_currency(
@@ -1505,6 +1499,12 @@ impl OrganizationUpdate {
     #[allow(clippy::should_implement_trait)]
     pub fn sso_enforced(mut self, value: bool) -> Self {
         self.sso_enforced = presence_rs::Presence::Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn embed_hosts(mut self, value: Vec<String>) -> Self {
+        self.embed_hosts = presence_rs::Presence::Some(value);
         self
     }
 }

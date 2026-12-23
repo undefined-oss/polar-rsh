@@ -90,26 +90,54 @@ impl AsRef<str> for CheckoutStatus {
     }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
-pub enum TaxBehavior {
-    #[serde(rename = "inclusive")]
-    Inclusive,
-    #[serde(rename = "exclusive")]
-    Exclusive,
+pub enum OrganizationPaymentUnavailableReason {
+    #[serde(rename = "test_mode")]
+    TestMode,
+    #[serde(rename = "denied")]
+    Denied,
+    #[serde(rename = "unavailable")]
+    Unavailable,
 }
-impl TaxBehavior {
+impl OrganizationPaymentUnavailableReason {
     pub fn as_str(&self) -> &'static str {
         match self {
-            Self::Inclusive => "inclusive",
-            Self::Exclusive => "exclusive",
+            Self::TestMode => "test_mode",
+            Self::Denied => "denied",
+            Self::Unavailable => "unavailable",
         }
     }
 }
-impl ::std::fmt::Display for TaxBehavior {
+impl ::std::fmt::Display for OrganizationPaymentUnavailableReason {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for TaxBehavior {
+impl AsRef<str> for OrganizationPaymentUnavailableReason {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
+pub enum UcpStripePaymentHandlerConfigEnvironment {
+    #[serde(rename = "testmode")]
+    Testmode,
+    #[serde(rename = "livemode")]
+    Livemode,
+}
+impl UcpStripePaymentHandlerConfigEnvironment {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Testmode => "testmode",
+            Self::Livemode => "livemode",
+        }
+    }
+}
+impl ::std::fmt::Display for UcpStripePaymentHandlerConfigEnvironment {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for UcpStripePaymentHandlerConfigEnvironment {
     fn as_ref(&self) -> &str {
         self.as_str()
     }

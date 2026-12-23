@@ -308,6 +308,13 @@ impl<ClientService> PolarClient<ClientService> {
         crate::v2027_01::models::orders::Orders::new(self)
     }
 
+    /// Access organization_domains operations borrowing this client.
+    pub fn organization_domains(
+        &self,
+    ) -> crate::v2027_01::models::organization_domains::OrganizationDomains<'_, ClientService> {
+        crate::v2027_01::models::organization_domains::OrganizationDomains::new(self)
+    }
+
     /// Access organizations operations borrowing this client.
     pub fn organizations(
         &self,

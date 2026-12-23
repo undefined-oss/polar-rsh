@@ -155,20 +155,6 @@ impl CustomerSubscriptionPause {
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
 #[derive(Default)]
-pub struct CustomerSubscriptionReactivate {
-    /// Reactivate a subscription whose trial ended.
-    pub reactivate: monostate::MustBe!(true),
-}
-#[allow(clippy::type_complexity)]
-impl CustomerSubscriptionReactivate {
-    pub fn new() -> Self {
-        Self::default()
-    }
-}
-#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
-#[allow(clippy::type_complexity)]
-#[serde(deny_unknown_fields)]
-#[derive(Default)]
 pub struct CustomerSubscriptionResume {
     /// Resume a paused subscription immediately, starting a new billing period
     /// and charging the customer.
@@ -272,44 +258,6 @@ pub struct InactiveSubscription {
 #[allow(clippy::type_complexity)]
 impl InactiveSubscription {
     pub fn new(required: InactiveSubscriptionRequired) -> Self {
-        Self { error: Default::default(), detail: required.detail }
-    }
-}
-#[derive(Debug, Clone)]
-pub struct MissingBillingDetailsRequired {
-    pub detail: String,
-}
-#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
-#[allow(clippy::type_complexity)]
-#[serde(deny_unknown_fields)]
-#[derive(thiserror::Error)]
-#[error("{self:?}")]
-pub struct MissingBillingDetails {
-    pub error: monostate::MustBe!("MissingBillingDetails"),
-    pub detail: String,
-}
-#[allow(clippy::type_complexity)]
-impl MissingBillingDetails {
-    pub fn new(required: MissingBillingDetailsRequired) -> Self {
-        Self { error: Default::default(), detail: required.detail }
-    }
-}
-#[derive(Debug, Clone)]
-pub struct NotTrialEndedSubscriptionRequired {
-    pub detail: String,
-}
-#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
-#[allow(clippy::type_complexity)]
-#[serde(deny_unknown_fields)]
-#[derive(thiserror::Error)]
-#[error("{self:?}")]
-pub struct NotTrialEndedSubscription {
-    pub error: monostate::MustBe!("NotTrialEndedSubscription"),
-    pub detail: String,
-}
-#[allow(clippy::type_complexity)]
-impl NotTrialEndedSubscription {
-    pub fn new(required: NotTrialEndedSubscriptionRequired) -> Self {
         Self { error: Default::default(), detail: required.detail }
     }
 }

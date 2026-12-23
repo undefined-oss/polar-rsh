@@ -19,9 +19,6 @@ pub enum CustomerSubscriptionUpdate {
     CustomerSubscriptionResume(
         crate::v2027_01::models::subscriptions::types::CustomerSubscriptionResume,
     ),
-    CustomerSubscriptionReactivate(
-        crate::v2027_01::models::subscriptions::types::CustomerSubscriptionReactivate,
-    ),
     CustomerSubscriptionUpdateClear(
         crate::v2027_01::models::subscriptions::types::CustomerSubscriptionUpdateClear,
     ),

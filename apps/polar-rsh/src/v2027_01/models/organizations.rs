@@ -1,13 +1,17 @@
+pub mod add_embed_hosts;
 pub mod create;
 pub mod enums;
 pub mod get;
+pub mod list_embed_hosts;
 pub mod list_organizations;
 pub mod newtypes;
+pub mod remove_embed_host;
 pub mod types;
 pub mod unions;
 pub mod update;
 pub use self::{
-    create::*, enums::*, get::*, list_organizations::*, newtypes::*, types::*, unions::*, update::*,
+    add_embed_hosts::*, create::*, enums::*, get::*, list_embed_hosts::*, list_organizations::*,
+    newtypes::*, remove_embed_host::*, types::*, unions::*, update::*,
 };
 pub struct Organizations<'a, ClientService> {
     client: &'a crate::v2027_01::client::PolarClient<ClientService>,
@@ -15,6 +19,24 @@ pub struct Organizations<'a, ClientService> {
 impl<'a, ClientService> Organizations<'a, ClientService> {
     pub(crate) fn new(client: &'a crate::v2027_01::client::PolarClient<ClientService>) -> Self {
         Self { client }
+    }
+
+    /// Allow hosts to embed an organization's checkout.
+    ///
+    /// Hosts already on the list are left as they are.
+    ///
+    /// **Scopes**: `organizations:write`
+    pub fn add_embed_hosts(
+        &self,
+        id: crate::v2027_01::models::common::ids::OrganizationId,
+        payload: crate::v2027_01::models::organizations::types::OrganizationEmbedHostsAdd,
+    ) -> crate::v2027_01::models::organizations::OrganizationsAddEmbedHosts<'a, ClientService> {
+        crate::v2027_01::models::organizations::OrganizationsAddEmbedHosts {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            id,
+            payload,
+        }
     }
 
     /// Create an organization.
@@ -45,6 +67,21 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
         }
     }
 
+    /// List the hosts allowed to embed an organization's checkout.
+    ///
+    /// **Scopes**: `organizations:read` `organizations:write`
+    pub fn list_embed_hosts(
+        &self,
+        id: crate::v2027_01::models::common::ids::OrganizationId,
+    ) -> crate::v2027_01::models::organizations::OrganizationsListEmbedHosts<'a, ClientService>
+    {
+        crate::v2027_01::models::organizations::OrganizationsListEmbedHosts {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            id,
+        }
+    }
+
     /// List organizations.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
@@ -56,6 +93,25 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
             client: self.client,
             options: crate::v2027_01::client::RequestOptions::default(),
             params: None,
+        }
+    }
+
+    /// Stop a host from embedding an organization's checkout.
+    ///
+    /// Embeds on that host stop working at once.
+    ///
+    /// **Scopes**: `organizations:write`
+    pub fn remove_embed_host(
+        &self,
+        id: crate::v2027_01::models::common::ids::OrganizationId,
+        params: crate::v2027_01::models::organizations::OrganizationsRemoveEmbedHostParams,
+    ) -> crate::v2027_01::models::organizations::OrganizationsRemoveEmbedHost<'a, ClientService>
+    {
+        crate::v2027_01::models::organizations::OrganizationsRemoveEmbedHost {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            id,
+            params,
         }
     }
 

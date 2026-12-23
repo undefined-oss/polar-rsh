@@ -1618,3 +1618,9 @@ pub enum CheckoutUpdatePublicCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum UcpPaymentHandlerAvailableInstrumentsItemsUnion {
+    UcpCardInstrument(crate::v2027_01::models::checkouts::types::UcpCardInstrument),
+    UcpLinkInstrument(crate::v2027_01::models::checkouts::types::UcpLinkInstrument),
+}

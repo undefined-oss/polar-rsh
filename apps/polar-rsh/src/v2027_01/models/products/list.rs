@@ -27,6 +27,8 @@ pub struct ProductsListParams {
         String,
         crate::v2027_01::models::common::unions::MetadataQueryAnyOf0AdditionalPropertiesUnion,
     >,
+    /// Filter products with a metered price on one of these meters.
+    pub meter_id: Vec<crate::v2027_01::models::common::ids::MeterId>,
     /// Filter by organization ID.
     pub organization_id: Vec<crate::v2027_01::models::common::ids::OrganizationId>,
     /// Filter by product name.
@@ -70,6 +72,9 @@ impl crate::v2027_01::query::EncodeQuery for ProductsListParams {
         }
         if let Some(value) = &self.is_recurring {
             params.push(("is_recurring", value.to_string()));
+        }
+        for value in &self.meter_id {
+            params.push(("meter_id", value.to_string()));
         }
         for value in &self.organization_id {
             params.push(("organization_id", value.to_string()));

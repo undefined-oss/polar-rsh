@@ -17,6 +17,9 @@ pub struct CustomerOrderRequired {
     pub net_amount: i64,
     /// Sales tax amount in cents.
     pub tax_amount: i64,
+    /// Tax behavior of the order. `inclusive` means the price includes tax,
+    /// `exclusive` means tax is added on top. `null` if tax was not calculated.
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     /// Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     /// Customer's balance amount applied to this invoice. Can increase the
@@ -34,6 +37,7 @@ pub struct CustomerOrderRequired {
     /// The name of the customer that should appear on the invoice.
     pub billing_name: Option<String>,
     pub billing_address: Option<crate::v2027_01::models::common::types::Address>,
+    pub tax_id: Option<(String, crate::v2027_01::models::common::enums::TaxIDFormat)>,
     /// The invoice number associated with this order. `null` while the order is
     /// in `draft` status; assigned at finalize.
     pub invoice_number: Option<String>,
@@ -50,7 +54,6 @@ pub struct CustomerOrderRequired {
     pub discount_id: Option<crate::v2027_01::models::common::ids::DiscountId>,
     pub subscription_id: Option<crate::v2027_01::models::common::ids::SubscriptionId>,
     pub checkout_id: Option<crate::v2027_01::models::common::ids::CheckoutId>,
-    pub tax_id: Option<(String, crate::v2027_01::models::common::enums::TaxIDFormat)>,
     pub product: Option<crate::v2027_01::models::orders::types::CustomerOrderProduct>,
     pub subscription: Option<crate::v2027_01::models::orders::types::CustomerOrderSubscription>,
     /// Line items composing the order.
@@ -95,6 +98,12 @@ pub struct CustomerOrder {
     pub net_amount: i64,
     /// Sales tax amount in cents.
     pub tax_amount: i64,
+    /// Tax behavior of the order. `inclusive` means the price includes tax,
+    /// `exclusive` means tax is added on top. `null` if tax was not calculated.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     /// Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     /// Customer's balance amount applied to this invoice. Can increase the
@@ -118,6 +127,10 @@ pub struct CustomerOrder {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
     pub billing_address: Option<crate::v2027_01::models::common::types::Address>,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub tax_id: Option<(String, crate::v2027_01::models::common::enums::TaxIDFormat)>,
     /// The invoice number associated with this order. `null` while the order is
     /// in `draft` status; assigned at finalize.
     #[serde(
@@ -165,10 +178,6 @@ pub struct CustomerOrder {
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
-    pub tax_id: Option<(String, crate::v2027_01::models::common::enums::TaxIDFormat)>,
-    #[serde(
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
-    )]
     pub product: Option<crate::v2027_01::models::orders::types::CustomerOrderProduct>,
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
@@ -205,6 +214,7 @@ impl CustomerOrder {
             discount_amount: required.discount_amount,
             net_amount: required.net_amount,
             tax_amount: required.tax_amount,
+            tax_behavior: required.tax_behavior,
             total_amount: required.total_amount,
             applied_balance_amount: required.applied_balance_amount,
             due_amount: required.due_amount,
@@ -214,6 +224,7 @@ impl CustomerOrder {
             billing_reason: required.billing_reason,
             billing_name: required.billing_name,
             billing_address: required.billing_address,
+            tax_id: required.tax_id,
             invoice_number: required.invoice_number,
             is_invoice_generated: required.is_invoice_generated,
             receipt_number: required.receipt_number,
@@ -225,7 +236,6 @@ impl CustomerOrder {
             subscription_id: required.subscription_id,
             checkout_id: required.checkout_id,
             next_payment_attempt_at: presence_rs::Presence::Absent,
-            tax_id: required.tax_id,
             product: required.product,
             subscription: required.subscription,
             items: required.items,
@@ -403,6 +413,82 @@ impl CustomerOrderPayPaymentMethod {
             tax_id: presence_rs::Presence::Absent,
             discount_code: presence_rs::Presence::Absent,
             payment_method_id: required.payment_method_id,
+        }
+    }
+
+    /// The name of the customer that should appear on the invoice.
+    #[allow(clippy::should_implement_trait)]
+    pub fn billing_name(mut self, value: impl Into<String>) -> Self {
+        self.billing_name = presence_rs::Presence::Some(value.into());
+        self
+    }
+
+    /// The address of the customer that should appear on the invoice. Address
+    /// fields used for tax calculation can only be updated on draft orders.
+    #[allow(clippy::should_implement_trait)]
+    pub fn billing_address(
+        mut self,
+        value: crate::v2027_01::models::common::types::AddressInput,
+    ) -> Self {
+        self.billing_address = Some(value);
+        self
+    }
+
+    /// Tax ID for the billing address on a draft order. Set to null to remove
+    /// it.
+    #[allow(clippy::should_implement_trait)]
+    pub fn tax_id(mut self, value: impl Into<String>) -> Self {
+        self.tax_id = presence_rs::Presence::Some(value.into());
+        self
+    }
+
+    /// Discount code to apply to the draft order. Set to null to remove it.
+    #[allow(clippy::should_implement_trait)]
+    pub fn discount_code(mut self, value: impl Into<String>) -> Self {
+        self.discount_code = presence_rs::Presence::Some(value.into());
+        self
+    }
+}
+#[derive(Debug, Clone)]
+pub struct CustomerOrderPaySharedPaymentTokenRequired {
+    /// ID of the Stripe shared payment token (`spt_...`).
+    pub shared_payment_token_id: String,
+}
+/// Pay an order with a Stripe shared payment token granted by an agent.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct CustomerOrderPaySharedPaymentToken {
+    /// The name of the customer that should appear on the invoice.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub billing_name: presence_rs::Presence<String>,
+    /// The address of the customer that should appear on the invoice. Address
+    /// fields used for tax calculation can only be updated on draft orders.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub billing_address: Option<crate::v2027_01::models::common::types::AddressInput>,
+    /// Tax ID for the billing address on a draft order. Set to null to remove
+    /// it.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub tax_id: presence_rs::Presence<String>,
+    /// Discount code to apply to the draft order. Set to null to remove it.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub discount_code: presence_rs::Presence<String>,
+    /// ID of the Stripe shared payment token (`spt_...`).
+    pub shared_payment_token_id: String,
+}
+#[allow(clippy::type_complexity)]
+impl CustomerOrderPaySharedPaymentToken {
+    pub fn new(required: CustomerOrderPaySharedPaymentTokenRequired) -> Self {
+        Self {
+            billing_name: presence_rs::Presence::Absent,
+            billing_address: None,
+            tax_id: presence_rs::Presence::Absent,
+            discount_code: presence_rs::Presence::Absent,
+            shared_payment_token_id: required.shared_payment_token_id,
         }
     }
 
@@ -1047,6 +1133,9 @@ pub struct OrderRequired {
     pub net_amount: i64,
     /// Sales tax amount in cents.
     pub tax_amount: i64,
+    /// Tax behavior of the order. `inclusive` means the price includes tax,
+    /// `exclusive` means tax is added on top. `null` if tax was not calculated.
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     /// Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     /// Customer's balance amount applied to this invoice. Can increase the
@@ -1064,6 +1153,7 @@ pub struct OrderRequired {
     /// The name of the customer that should appear on the invoice.
     pub billing_name: Option<String>,
     pub billing_address: Option<crate::v2027_01::models::common::types::Address>,
+    pub tax_id: Option<(String, crate::v2027_01::models::common::enums::TaxIDFormat)>,
     /// The invoice number associated with this order. `null` while the order is
     /// in `draft` status; assigned at finalize.
     pub invoice_number: Option<String>,
@@ -1124,6 +1214,11 @@ pub struct Order {
     pub net_amount: i64,
     ///Sales tax amount in cents.
     pub tax_amount: i64,
+    ///Tax behavior of the order. `inclusive` means the price includes tax, `exclusive` means tax is added on top. `null` if tax was not calculated.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     ///Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     ///Customer's balance amount applied to this invoice. Can increase the total amount paid, if the customer has a negative balance,  or decrease it, if the customer has a positive balance.Amount in cents.
@@ -1145,6 +1240,10 @@ pub struct Order {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
     pub billing_address: Option<crate::v2027_01::models::common::types::Address>,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub tax_id: Option<(String, crate::v2027_01::models::common::enums::TaxIDFormat)>,
     ///The invoice number associated with this order. `null` while the order is in `draft` status; assigned at finalize.
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
@@ -1244,6 +1343,7 @@ impl Order {
             discount_amount: required.discount_amount,
             net_amount: required.net_amount,
             tax_amount: required.tax_amount,
+            tax_behavior: required.tax_behavior,
             total_amount: required.total_amount,
             applied_balance_amount: required.applied_balance_amount,
             due_amount: required.due_amount,
@@ -1253,6 +1353,7 @@ impl Order {
             billing_reason: required.billing_reason,
             billing_name: required.billing_name,
             billing_address: required.billing_address,
+            tax_id: required.tax_id,
             invoice_number: required.invoice_number,
             is_invoice_generated: required.is_invoice_generated,
             receipt_number: required.receipt_number,

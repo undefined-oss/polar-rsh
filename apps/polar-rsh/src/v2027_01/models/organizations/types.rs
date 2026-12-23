@@ -251,14 +251,6 @@ pub struct OrganizationRequired {
     /// Settings related to disputes
     pub dispute_settings:
         crate::v2027_01::models::organizations::types::OrganizationDisputeSettings,
-    /// Hosts allowed to embed this organization's checkout. An entry is a host
-    /// and an optional port, without a scheme: HTTPS is always allowed, and
-    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
-    /// name, and loopback or private addresses. `*.example.com` matches any
-    /// subdomain, but not `example.com` itself. An app origin such as
-    /// `chrome-extension://abcdef` carries its scheme, having no host to match
-    /// on.
-    pub embed_hosts: Vec<String>,
     /// ID of the transactions account.
     pub account_id: Option<crate::v2027_01::models::common::ids::AccountId>,
     /// ID of the payout account.
@@ -347,14 +339,6 @@ pub struct Organization {
     /// Settings related to disputes
     pub dispute_settings:
         crate::v2027_01::models::organizations::types::OrganizationDisputeSettings,
-    /// Hosts allowed to embed this organization's checkout. An entry is a host
-    /// and an optional port, without a scheme: HTTPS is always allowed, and
-    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
-    /// name, and loopback or private addresses. `*.example.com` matches any
-    /// subdomain, but not `example.com` itself. An app origin such as
-    /// `chrome-extension://abcdef` carries its scheme, having no host to match
-    /// on.
-    pub embed_hosts: Vec<String>,
     /// Two-letter country code (ISO 3166-1 alpha-2).
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub country: presence_rs::Presence<crate::v2027_01::models::common::enums::CountryAlpha2>,
@@ -397,7 +381,6 @@ impl Organization {
             customer_email_settings: required.customer_email_settings,
             customer_portal_settings: required.customer_portal_settings,
             dispute_settings: required.dispute_settings,
-            embed_hosts: required.embed_hosts,
             country: presence_rs::Presence::Absent,
             account_id: required.account_id,
             payout_account_id: required.payout_account_id,
@@ -877,6 +860,66 @@ impl OrganizationDisputeSettingsUpdate {
         self
     }
 }
+#[derive(Debug, Clone)]
+pub struct OrganizationEmbedHostsRequired {
+    /// Hosts allowed to embed this organization's checkout. An entry is a host
+    /// and an optional port, without a scheme: HTTPS is always allowed, and
+    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
+    /// name, and loopback or private addresses. `*.example.com` matches any
+    /// subdomain, but not `example.com` itself. An app origin such as
+    /// `chrome-extension://abcdef` carries its scheme, having no host to match
+    /// on.
+    pub hosts: Vec<String>,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct OrganizationEmbedHosts {
+    /// Hosts allowed to embed this organization's checkout. An entry is a host
+    /// and an optional port, without a scheme: HTTPS is always allowed, and
+    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
+    /// name, and loopback or private addresses. `*.example.com` matches any
+    /// subdomain, but not `example.com` itself. An app origin such as
+    /// `chrome-extension://abcdef` carries its scheme, having no host to match
+    /// on.
+    pub hosts: Vec<String>,
+}
+#[allow(clippy::type_complexity)]
+impl OrganizationEmbedHosts {
+    pub fn new(required: OrganizationEmbedHostsRequired) -> Self {
+        Self { hosts: required.hosts }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct OrganizationEmbedHostsAddRequired {
+    /// Hosts allowed to embed this organization's checkout. An entry is a host
+    /// and an optional port, without a scheme: HTTPS is always allowed, and
+    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
+    /// name, and loopback or private addresses. `*.example.com` matches any
+    /// subdomain, but not `example.com` itself. An app origin such as
+    /// `chrome-extension://abcdef` carries its scheme, having no host to match
+    /// on.
+    pub hosts: Vec<String>,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct OrganizationEmbedHostsAdd {
+    /// Hosts allowed to embed this organization's checkout. An entry is a host
+    /// and an optional port, without a scheme: HTTPS is always allowed, and
+    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
+    /// name, and loopback or private addresses. `*.example.com` matches any
+    /// subdomain, but not `example.com` itself. An app origin such as
+    /// `chrome-extension://abcdef` carries its scheme, having no host to match
+    /// on.
+    pub hosts: Vec<String>,
+}
+#[allow(clippy::type_complexity)]
+impl OrganizationEmbedHostsAdd {
+    pub fn new(required: OrganizationEmbedHostsAddRequired) -> Self {
+        Self { hosts: required.hosts }
+    }
+}
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
@@ -1294,19 +1337,6 @@ pub struct OrganizationUpdate {
     )]
     pub dispute_settings:
         Option<crate::v2027_01::models::organizations::types::OrganizationDisputeSettingsUpdate>,
-    /// Hosts allowed to embed this organization's checkout. An entry is a host
-    /// and an optional port, without a scheme: HTTPS is always allowed, and
-    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
-    /// name, and loopback or private addresses. `*.example.com` matches any
-    /// subdomain, but not `example.com` itself. An app origin such as
-    /// `chrome-extension://abcdef` carries its scheme, having no host to match
-    /// on.
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
-    )]
-    pub embed_hosts: Option<Vec<String>>,
     /// Default presentment currency for the organization
     #[serde(
         default,
@@ -1446,19 +1476,6 @@ impl OrganizationUpdate {
         value: crate::v2027_01::models::organizations::types::OrganizationDisputeSettingsUpdate,
     ) -> Self {
         self.dispute_settings = Some(value);
-        self
-    }
-
-    /// Hosts allowed to embed this organization's checkout. An entry is a host
-    /// and an optional port, without a scheme: HTTPS is always allowed, and
-    /// HTTP too for local hosts — `localhost`, any `.localhost` or `.local`
-    /// name, and loopback or private addresses. `*.example.com` matches any
-    /// subdomain, but not `example.com` itself. An app origin such as
-    /// `chrome-extension://abcdef` carries its scheme, having no host to match
-    /// on.
-    #[allow(clippy::should_implement_trait)]
-    pub fn embed_hosts(mut self, value: Vec<String>) -> Self {
-        self.embed_hosts = Some(value);
         self
     }
 

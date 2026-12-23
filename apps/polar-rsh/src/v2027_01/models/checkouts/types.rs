@@ -64,7 +64,7 @@ pub struct CheckoutRequired {
     ///Sales tax amount in cents. If `null`, it means there is no enough information yet to calculate it.
     pub tax_amount: Option<i64>,
     ///Tax behavior of the checkout. `inclusive` means the price includes tax, `exclusive` means tax is added on top. If `null`, tax is not yet calculated.
-    pub tax_behavior: Option<crate::v2027_01::models::checkouts::enums::TaxBehavior>,
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     ///Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     ///Currency code of the checkout session.
@@ -246,7 +246,7 @@ pub struct Checkout {
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
-    pub tax_behavior: Option<crate::v2027_01::models::checkouts::enums::TaxBehavior>,
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     ///Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     ///Currency code of the checkout session.
@@ -555,7 +555,9 @@ pub struct CheckoutConfirmSharedPaymentTokenRequired {
 /// Confirm a checkout session using a Stripe shared payment token granted by an
 /// agent.
 ///
-/// Only supported for one-time payments.
+/// Subscriptions require a recurring token matching the product's interval and
+/// currency, which is then charged on every renewal. Not supported for trials
+/// or free checkouts.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
@@ -1269,6 +1271,11 @@ pub struct CheckoutOrganizationRequired {
     /// Whether customers can update their subscriptions from the customer
     /// portal.
     pub allow_customer_updates: bool,
+    /// Whether the organization can accept payments.
+    pub payment_ready: bool,
+    /// Why the organization can't accept payments.
+    pub payment_unavailable_reason:
+        Option<crate::v2027_01::models::checkouts::enums::OrganizationPaymentUnavailableReason>,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
@@ -1300,6 +1307,14 @@ pub struct CheckoutOrganization {
     /// Whether customers can update their subscriptions from the customer
     /// portal.
     pub allow_customer_updates: bool,
+    /// Whether the organization can accept payments.
+    pub payment_ready: bool,
+    /// Why the organization can't accept payments.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub payment_unavailable_reason:
+        Option<crate::v2027_01::models::checkouts::enums::OrganizationPaymentUnavailableReason>,
 }
 #[allow(clippy::type_complexity)]
 impl CheckoutOrganization {
@@ -1313,6 +1328,8 @@ impl CheckoutOrganization {
             avatar_url: required.avatar_url,
             proration_behavior: required.proration_behavior,
             allow_customer_updates: required.allow_customer_updates,
+            payment_ready: required.payment_ready,
+            payment_unavailable_reason: required.payment_unavailable_reason,
         }
     }
 }
@@ -2700,7 +2717,7 @@ pub struct CheckoutPublicRequired {
     /// Tax behavior of the checkout. `inclusive` means the price includes tax,
     /// `exclusive` means tax is added on top. If `null`, tax is not yet
     /// calculated.
-    pub tax_behavior: Option<crate::v2027_01::models::checkouts::enums::TaxBehavior>,
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     /// Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     /// Currency code of the checkout session.
@@ -2788,6 +2805,7 @@ pub struct CheckoutPublicRequired {
         Option<Vec<crate::v2027_01::models::common::types::AttachedCustomField>>,
     /// Payment method types to offer in the payment form.
     pub payment_method_types: Vec<String>,
+    pub ucp: crate::v2027_01::models::checkouts::types::Ucp,
 }
 /// Checkout session data retrieved using the client secret.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -2886,7 +2904,7 @@ pub struct CheckoutPublic {
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
-    pub tax_behavior: Option<crate::v2027_01::models::checkouts::enums::TaxBehavior>,
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     ///Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     ///Currency code of the checkout session.
@@ -3020,6 +3038,7 @@ pub struct CheckoutPublic {
     >,
     ///Payment method types to offer in the payment form.
     pub payment_method_types: Vec<String>,
+    pub ucp: crate::v2027_01::models::checkouts::types::Ucp,
 }
 #[allow(clippy::type_complexity)]
 impl CheckoutPublic {
@@ -3084,6 +3103,7 @@ impl CheckoutPublic {
             organization: required.organization,
             attached_custom_fields: required.attached_custom_fields,
             payment_method_types: required.payment_method_types,
+            ucp: required.ucp,
         }
     }
 
@@ -3173,7 +3193,7 @@ pub struct CheckoutPublicConfirmedRequired {
     /// Tax behavior of the checkout. `inclusive` means the price includes tax,
     /// `exclusive` means tax is added on top. If `null`, tax is not yet
     /// calculated.
-    pub tax_behavior: Option<crate::v2027_01::models::checkouts::enums::TaxBehavior>,
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     /// Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     /// Currency code of the checkout session.
@@ -3262,6 +3282,7 @@ pub struct CheckoutPublicConfirmedRequired {
         Option<Vec<crate::v2027_01::models::common::types::AttachedCustomField>>,
     /// Payment method types to offer in the payment form.
     pub payment_method_types: Vec<String>,
+    pub ucp: crate::v2027_01::models::checkouts::types::Ucp,
     pub customer_session_token: Option<String>,
 }
 /// Checkout session data retrieved using the client secret after confirmation.
@@ -3355,7 +3376,7 @@ pub struct CheckoutPublicConfirmed {
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
-    pub tax_behavior: Option<crate::v2027_01::models::checkouts::enums::TaxBehavior>,
+    pub tax_behavior: Option<crate::v2027_01::models::common::enums::TaxBehavior>,
     ///Amount in cents, after discounts and taxes.
     pub total_amount: i64,
     ///Currency code of the checkout session.
@@ -3489,6 +3510,7 @@ pub struct CheckoutPublicConfirmed {
     >,
     ///Payment method types to offer in the payment form.
     pub payment_method_types: Vec<String>,
+    pub ucp: crate::v2027_01::models::checkouts::types::Ucp,
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
@@ -3557,6 +3579,7 @@ impl CheckoutPublicConfirmed {
             organization: required.organization,
             attached_custom_fields: required.attached_custom_fields,
             payment_method_types: required.payment_method_types,
+            ucp: required.ucp,
             customer_session_token: required.customer_session_token,
         }
     }
@@ -4364,5 +4387,164 @@ pub struct SharedPaymentTokenError {
 impl SharedPaymentTokenError {
     pub fn new(required: SharedPaymentTokenErrorRequired) -> Self {
         Self { error: Default::default(), detail: required.detail }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct UcpRequired {
+    /// Version of the Universal Commerce Protocol.
+    pub version: String,
+    /// Payment handlers an agent can pay with, keyed by handler name.
+    pub payment_handlers: std::collections::BTreeMap<
+        String,
+        Vec<crate::v2027_01::models::checkouts::types::UcpPaymentHandler>,
+    >,
+}
+/// Universal Commerce Protocol metadata.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct Ucp {
+    /// Version of the Universal Commerce Protocol.
+    pub version: String,
+    /// Payment handlers an agent can pay with, keyed by handler name.
+    pub payment_handlers: std::collections::BTreeMap<
+        String,
+        Vec<crate::v2027_01::models::checkouts::types::UcpPaymentHandler>,
+    >,
+}
+#[allow(clippy::type_complexity)]
+impl Ucp {
+    pub fn new(required: UcpRequired) -> Self {
+        Self { version: required.version, payment_handlers: required.payment_handlers }
+    }
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+#[derive(Default)]
+pub struct UcpCardInstrument {
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub r#type: Option<monostate::MustBe!("card")>,
+}
+#[allow(clippy::type_complexity)]
+impl UcpCardInstrument {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn r#type(mut self, value: monostate::MustBe!("card")) -> Self {
+        self.r#type = Some(value);
+        self
+    }
+}
+#[derive(Debug, Clone)]
+pub struct UcpLinkInstrumentRequired {
+    pub config: crate::v2027_01::models::checkouts::types::UcpStripeBusinessProfile,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct UcpLinkInstrument {
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub r#type: Option<monostate::MustBe!("link")>,
+    pub config: crate::v2027_01::models::checkouts::types::UcpStripeBusinessProfile,
+}
+#[allow(clippy::type_complexity)]
+impl UcpLinkInstrument {
+    pub fn new(required: UcpLinkInstrumentRequired) -> Self {
+        Self { r#type: None, config: required.config }
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn r#type(mut self, value: monostate::MustBe!("link")) -> Self {
+        self.r#type = Some(value);
+        self
+    }
+}
+#[derive(Debug, Clone)]
+pub struct UcpPaymentHandlerRequired {
+    pub id: String,
+    pub version: String,
+    pub spec: String,
+    pub schema: String,
+    pub available_instruments: Vec<
+        crate::v2027_01::models::checkouts::unions::UcpPaymentHandlerAvailableInstrumentsItemsUnion,
+    >,
+    pub config: crate::v2027_01::models::checkouts::types::UcpStripePaymentHandlerConfig,
+}
+/// A payment handler, as defined by the Universal Commerce Protocol.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct UcpPaymentHandler {
+    pub id: String,
+    pub version: String,
+    pub spec: String,
+    pub schema: String,
+    pub available_instruments: Vec<
+        crate::v2027_01::models::checkouts::unions::UcpPaymentHandlerAvailableInstrumentsItemsUnion,
+    >,
+    pub config: crate::v2027_01::models::checkouts::types::UcpStripePaymentHandlerConfig,
+}
+#[allow(clippy::type_complexity)]
+impl UcpPaymentHandler {
+    pub fn new(required: UcpPaymentHandlerRequired) -> Self {
+        Self {
+            id: required.id,
+            version: required.version,
+            spec: required.spec,
+            schema: required.schema,
+            available_instruments: required.available_instruments,
+            config: required.config,
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct UcpStripeBusinessProfileRequired {
+    /// ID of the Stripe business profile.
+    pub business_profile: String,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct UcpStripeBusinessProfile {
+    /// ID of the Stripe business profile.
+    pub business_profile: String,
+}
+#[allow(clippy::type_complexity)]
+impl UcpStripeBusinessProfile {
+    pub fn new(required: UcpStripeBusinessProfileRequired) -> Self {
+        Self { business_profile: required.business_profile }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct UcpStripePaymentHandlerConfigRequired {
+    /// ID of the Stripe business profile.
+    pub business_profile: String,
+    pub environment:
+        crate::v2027_01::models::checkouts::enums::UcpStripePaymentHandlerConfigEnvironment,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct UcpStripePaymentHandlerConfig {
+    /// ID of the Stripe business profile.
+    pub business_profile: String,
+    pub environment:
+        crate::v2027_01::models::checkouts::enums::UcpStripePaymentHandlerConfigEnvironment,
+}
+#[allow(clippy::type_complexity)]
+impl UcpStripePaymentHandlerConfig {
+    pub fn new(required: UcpStripePaymentHandlerConfigRequired) -> Self {
+        Self { business_profile: required.business_profile, environment: required.environment }
     }
 }
