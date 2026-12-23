@@ -128,7 +128,7 @@ impl<'de> serde::Deserialize<'de> for BenefitLicenseKeyExpirationPropertiesTtl {
     }
 }
 /// Template for the channel name. Supports placeholders: {customer_name},
-/// {customer_email_local}, and {metadata.<key>} for any value stored in
+/// {customer_email_local}, and {metadata.\<key>} for any value stored in
 /// customer user metadata.
 #[derive(
     Debug,

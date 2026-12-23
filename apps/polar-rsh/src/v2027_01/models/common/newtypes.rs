@@ -128,7 +128,7 @@ impl<'de> serde::Deserialize<'de> for BenefitLicenseKeyExpirationPropertiesTtl {
     }
 }
 /// The channel name template supports {customer_name}, {customer_email_local},
-/// {customer_email_domain} (acme for admin@acme.com), and {metadata.<key>} for
+/// {customer_email_domain} (acme for admin@acme.com), and {metadata.\<key>} for
 /// any value stored in customer user metadata.
 #[derive(
     Debug,

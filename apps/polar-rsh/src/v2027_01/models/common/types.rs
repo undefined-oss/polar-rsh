@@ -2156,7 +2156,7 @@ impl BenefitSlackSharedChannel {
 pub struct BenefitSlackSharedChannelPropertiesRequired {
     ///Polar Slack integration linked to this benefit.
     pub slack_integration_id: crate::v2027_01::models::common::ids::SlackIntegrationId,
-    ///The channel name template supports {customer_name}, {customer_email_local}, {customer_email_domain} (acme for admin@acme.com), and {metadata.<key>} for any value stored in customer user metadata.
+    ///The channel name template supports {customer_name}, {customer_email_local}, {customer_email_domain} (acme for admin@acme.com), and {metadata.\<key>} for any value stored in customer user metadata.
     pub channel_name_template: crate::v2027_01::models::common::newtypes::BenefitSlackSharedChannelPropertiesChannelNameTemplate,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -2165,7 +2165,7 @@ pub struct BenefitSlackSharedChannelPropertiesRequired {
 pub struct BenefitSlackSharedChannelProperties {
     ///Polar Slack integration linked to this benefit.
     pub slack_integration_id: crate::v2027_01::models::common::ids::SlackIntegrationId,
-    ///The channel name template supports {customer_name}, {customer_email_local}, {customer_email_domain} (acme for admin@acme.com), and {metadata.<key>} for any value stored in customer user metadata.
+    ///The channel name template supports {customer_name}, {customer_email_local}, {customer_email_domain} (acme for admin@acme.com), and {metadata.\<key>} for any value stored in customer user metadata.
     pub channel_name_template: crate::v2027_01::models::common::newtypes::BenefitSlackSharedChannelPropertiesChannelNameTemplate,
     ///Create the channel as private (recommended).
     #[serde(

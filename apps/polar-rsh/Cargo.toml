@@ -15,6 +15,13 @@ readme = "../../README.md"
 manual_readme = "allow"
 unused_dependencies = "allow"
 
+# docs.rs builds with every API version feature so each namespace is
+# documented; `--cfg docsrs` activates the per-feature badges in lib.rs and
+# versions.rs.
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
+
 [features]
 default = []
 presence = ["dep:presence-rs"]

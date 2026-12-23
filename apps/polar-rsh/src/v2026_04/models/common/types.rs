@@ -1923,7 +1923,7 @@ impl BenefitSlackSharedChannel {
 pub struct BenefitSlackSharedChannelPropertiesRequired {
     ///Polar Slack integration linked to this benefit.
     pub slack_integration_id: crate::v2026_04::models::common::ids::SlackIntegrationId,
-    ///Template for the channel name. Supports placeholders: {customer_name}, {customer_email_local}, and {metadata.<key>} for any value stored in customer user metadata.
+    ///Template for the channel name. Supports placeholders: {customer_name}, {customer_email_local}, and {metadata.\<key>} for any value stored in customer user metadata.
     pub channel_name_template: crate::v2026_04::models::common::newtypes::BenefitSlackSharedChannelPropertiesChannelNameTemplate,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -1932,7 +1932,7 @@ pub struct BenefitSlackSharedChannelPropertiesRequired {
 pub struct BenefitSlackSharedChannelProperties {
     ///Polar Slack integration linked to this benefit.
     pub slack_integration_id: crate::v2026_04::models::common::ids::SlackIntegrationId,
-    ///Template for the channel name. Supports placeholders: {customer_name}, {customer_email_local}, and {metadata.<key>} for any value stored in customer user metadata.
+    ///Template for the channel name. Supports placeholders: {customer_name}, {customer_email_local}, and {metadata.\<key>} for any value stored in customer user metadata.
     pub channel_name_template: crate::v2026_04::models::common::newtypes::BenefitSlackSharedChannelPropertiesChannelNameTemplate,
     ///Create the channel as private (recommended).
     #[serde(

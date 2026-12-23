@@ -67,8 +67,87 @@ fn documentation_lines(description: Option<&str>) -> Vec<String> {
         .replace("\r\n", "\n")
         .replace('\r', "\n")
         .lines()
-        .map(String::from)
+        .map(documentation_line)
         .collect()
+}
+
+/// Prepare one line of a spec description for a rustdoc comment.
+///
+/// Angle brackets in plain text, such as the `{metadata.<key>}` placeholder,
+/// are escaped so rustdoc does not parse them as HTML tags, and bare URLs are
+/// wrapped in angle brackets so they render as clickable links. Inline code
+/// spans are copied verbatim: escaping or linking inside them would show the
+/// markup itself in the rendered documentation.
+fn documentation_line(line: &str) -> String {
+    let bytes = line.as_bytes();
+    let mut output = String::with_capacity(line.len() + 8);
+    let mut index = 0;
+    while index < bytes.len() {
+        let byte = bytes[index];
+        if byte == b'`' {
+            let delimiter = 1 + bytes[index + 1..].iter().take_while(|&&b| b == b'`').count();
+            if let Some(end) = code_span_end(bytes, index + delimiter, delimiter) {
+                output.push_str(&line[index..end]);
+                index = end;
+            } else {
+                output.push('`');
+                index += 1;
+            }
+            continue;
+        }
+        // Bare URLs become CommonMark autolinks. Markdown link destinations
+        // are already preceded by `(` and stay verbatim, as do URLs glued to
+        // a surrounding word.
+        let bare_url =
+            bytes[index..].starts_with(b"http://") || bytes[index..].starts_with(b"https://");
+        let preceded_by_word = index > 0
+            && (bytes[index - 1].is_ascii_alphanumeric()
+                || matches!(bytes[index - 1], b'=' | b'/' | b'>' | b'@' | b'_'));
+        if bare_url && !preceded_by_word && !bytes[..index].ends_with(b"(") {
+            let mut end = index;
+            while end < bytes.len()
+                && !bytes[end].is_ascii_whitespace()
+                && !matches!(bytes[end], b'`' | b'<' | b'>')
+            {
+                end += 1;
+            }
+            let url =
+                line[index..end].trim_end_matches(['.', ',', ';', '!', '?', ':', '"', '\'', ')']);
+            output.push('<');
+            output.push_str(url);
+            output.push('>');
+            output.push_str(&line[index + url.len()..end]);
+            index = end;
+            continue;
+        }
+        if byte == b'<' {
+            output.push_str("\\<");
+            index += 1;
+            continue;
+        }
+        let character = line[index..].chars().next().unwrap();
+        output.push(character);
+        index += character.len_utf8();
+    }
+    output
+}
+
+/// Return the end of a code span whose opening delimiter run has the given
+/// length, or `None` when no matching run closes it. Only a backtick run of
+/// exactly the same length closes a code span.
+fn code_span_end(bytes: &[u8], mut search: usize, delimiter: usize) -> Option<usize> {
+    while search < bytes.len() {
+        if bytes[search] == b'`' {
+            let run = 1 + bytes[search + 1..].iter().take_while(|&&b| b == b'`').count();
+            if run == delimiter {
+                return Some(search + run);
+            }
+            search += run;
+        } else {
+            search += 1;
+        }
+    }
+    None
 }
 
 #[cfg(test)]

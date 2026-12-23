@@ -260,8 +260,11 @@ fn integrations(
     }
     for version in versions.keys() {
         let module = format!("v{}", version.replace('-', "_"));
+        // The doc_cfg badge is active only for the docs.rs build, which sets
+        // `--cfg docsrs` through [package.metadata.docs.rs].
         exports.push_str(&format!(
-            "#[cfg(feature = \"{version}\")]\n#[path = \"{module}/mod.rs\"]\npub mod {module};\n"
+            "#[cfg(feature = \"{version}\")]\n#[cfg_attr(docsrs, doc(cfg(feature = \
+             \"{version}\")))]\n#[path = \"{module}/mod.rs\"]\npub mod {module};\n"
         ));
     }
     for version in versions.keys() {

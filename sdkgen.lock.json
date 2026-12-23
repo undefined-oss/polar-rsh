@@ -9,8 +9,8 @@
       "status": "validated",
       "generated_hash": "23af71e916bc35a236f03f8cb7e7258b2972908842cc9a637ad5998f0fb1c74a",
       "validated_hash": "23af71e916bc35a236f03f8cb7e7258b2972908842cc9a637ad5998f0fb1c74a",
-      "generator_fingerprint": "0e12e3e5b0964a8c7d7fe6987119d5597768b1a021d463371181bfeca1019450",
-      "validation_fingerprint": "e9aef838944c2078ef925f4f5e59f4a506e5498509775ed84207ec69fde28ece"
+      "generator_fingerprint": "550b38ea1603d75f4956f89206edaa26f286ad2fc61060f08bdfca1c4b04fa8d",
+      "validation_fingerprint": "23c795706db4ae4463ffef4624eaa0e711d5b04b5d11e0a2aa333c1784483334"
     },
     "2026-10": {
       "source": "vendor/polar/docs/openapi/2026-10.openapi.json",
@@ -19,8 +19,8 @@
       "status": "validated",
       "generated_hash": "27d7f120cfbe1abdfc26672f1602faf98a2252e358ca3eb1631310d9261a6a68",
       "validated_hash": "27d7f120cfbe1abdfc26672f1602faf98a2252e358ca3eb1631310d9261a6a68",
-      "generator_fingerprint": "0e12e3e5b0964a8c7d7fe6987119d5597768b1a021d463371181bfeca1019450",
-      "validation_fingerprint": "e9aef838944c2078ef925f4f5e59f4a506e5498509775ed84207ec69fde28ece"
+      "generator_fingerprint": "550b38ea1603d75f4956f89206edaa26f286ad2fc61060f08bdfca1c4b04fa8d",
+      "validation_fingerprint": "23c795706db4ae4463ffef4624eaa0e711d5b04b5d11e0a2aa333c1784483334"
     },
     "2027-01": {
       "source": "vendor/polar/docs/openapi/2027-01.openapi.json",
@@ -29,8 +29,8 @@
       "status": "validated",
       "generated_hash": "804b36ed721022f7d5ef519e76e2018f4f2701545043c4bc68e1f24bfbdc7a8e",
       "validated_hash": "804b36ed721022f7d5ef519e76e2018f4f2701545043c4bc68e1f24bfbdc7a8e",
-      "generator_fingerprint": "0e12e3e5b0964a8c7d7fe6987119d5597768b1a021d463371181bfeca1019450",
-      "validation_fingerprint": "e9aef838944c2078ef925f4f5e59f4a506e5498509775ed84207ec69fde28ece"
+      "generator_fingerprint": "550b38ea1603d75f4956f89206edaa26f286ad2fc61060f08bdfca1c4b04fa8d",
+      "validation_fingerprint": "23c795706db4ae4463ffef4624eaa0e711d5b04b5d11e0a2aa333c1784483334"
     }
   }
 }

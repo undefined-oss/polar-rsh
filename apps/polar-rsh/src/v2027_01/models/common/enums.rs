@@ -2881,7 +2881,7 @@ impl AsRef<str> for TaxBehaviorOption {
 }
 /// List of supported tax ID formats.
 ///
-/// Ref: https://docs.stripe.com/billing/customer/tax-ids#supported-tax-id
+/// Ref: <https://docs.stripe.com/billing/customer/tax-ids#supported-tax-id>
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
 pub enum TaxIDFormat {
     #[serde(rename = "ad_nrt")]

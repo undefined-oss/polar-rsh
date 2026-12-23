@@ -8,7 +8,12 @@
 //! `polar_rsh::Presence` independently of an API version. It is also enabled
 //! automatically by every API version feature.
 
+// docs.rs builds with `--cfg docsrs` and all features enabled; the
+// per-feature badges rely on the unstable `doc_cfg` feature.
+#![cfg_attr(docsrs, feature(doc_cfg))]
+
 #[cfg(feature = "presence")]
+#[cfg_attr(docsrs, doc(cfg(feature = "presence")))]
 pub use presence_rs::{self, Presence};
 
 mod versions;
