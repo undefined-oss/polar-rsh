@@ -279,7 +279,6 @@ This list is non-exhaustive.
 
 - [x] Generate the Rust SDK automatically using generators and patches.
 - [x] Generate a better Polar-sh SDK.
-- [ ] Add chrono conditional compilation.
 - [ ] Improve serde deserialization for complex union types.
 - [ ] Add test generation for testing.
 - [ ] Improve the conformance test suite.

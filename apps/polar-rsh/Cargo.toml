@@ -15,15 +15,15 @@ manual_readme = "allow"
 [features]
 default = []
 presence = ["dep:presence-rs"]
-2026-04 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:jiff", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
-2026-10 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:jiff", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
-2027-01 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:jiff", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
+2026-04 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
+2026-10 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
+2027-01 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
 
 [dependencies]
 base64 = { version = "0.23.1", optional = true }
 hmac = { version = "0.13.0", optional = true }
 sha2 = { version = "0.11.0", optional = true }
-jiff = { version = "1.1.1", features = ["serde"], optional = true }
+jiff = { version = "1.1.1", features = ["serde"] }
 bytes = { version = "1.12.2", optional = true }
 http-body-util = { version = "0.1.5", optional = true }
 http = { version = "1.6.0", optional = true }
