@@ -44,6 +44,11 @@ test *args:
 test-docs *args:
     cargo test --doc --workspace --locked "$@"
 
+# Build the SDK documentation the way docs.rs does (all features, docsrs cfg)
+# and open it in a browser; e.g. just docs --quiet.
+docs *args:
+    RUSTDOCFLAGS="--cfg docsrs" cargo doc -p polar-rsh --all-features --locked --no-deps --open "$@"
+
 # Regenerate the SDK; e.g. just sdkgen --api-version 2026-04.
 sdkgen *args:
     cargo sdkgen "$@"
