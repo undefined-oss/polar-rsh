@@ -1,4 +1,23 @@
 #[derive(Debug, Clone)]
+pub struct AmbiguousExternalBenefitIdRequired {
+    pub detail: String,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+#[derive(thiserror::Error)]
+#[error("{self:?}")]
+pub struct AmbiguousExternalBenefitId {
+    pub error: monostate::MustBe!("AmbiguousExternalBenefitID"),
+    pub detail: String,
+}
+#[allow(clippy::type_complexity)]
+impl AmbiguousExternalBenefitId {
+    pub fn new(required: AmbiguousExternalBenefitIdRequired) -> Self {
+        Self { error: Default::default(), detail: required.detail }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct BenefitCustomCreateRequired {
     /// The description of the benefit. Will be displayed on products having
     /// this benefit.
@@ -1892,12 +1911,29 @@ pub struct BenefitMeterCreditCreatePropertiesRequired {
 pub struct BenefitMeterCreditCreateProperties {
     pub units: crate::v2027_01::models::benefits::newtypes::BenefitMeterCreditCreatePropertiesUnits,
     pub rollover: bool,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub prorate: Option<bool>,
     pub meter_id: crate::v2027_01::models::common::ids::MeterId,
 }
 #[allow(clippy::type_complexity)]
 impl BenefitMeterCreditCreateProperties {
     pub fn new(required: BenefitMeterCreditCreatePropertiesRequired) -> Self {
-        Self { units: required.units, rollover: required.rollover, meter_id: required.meter_id }
+        Self {
+            units: required.units,
+            rollover: required.rollover,
+            prorate: None,
+            meter_id: required.meter_id,
+        }
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn prorate(mut self, value: bool) -> Self {
+        self.prorate = Some(value);
+        self
     }
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]

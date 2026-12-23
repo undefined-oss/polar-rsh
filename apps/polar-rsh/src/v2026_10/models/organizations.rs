@@ -1,14 +1,12 @@
 pub mod create;
 pub mod enums;
 pub mod get;
-pub mod list_organizations;
+pub mod list;
 pub mod newtypes;
 pub mod types;
 pub mod unions;
 pub mod update;
-pub use self::{
-    create::*, enums::*, get::*, list_organizations::*, newtypes::*, types::*, unions::*, update::*,
-};
+pub use self::{create::*, enums::*, get::*, list::*, newtypes::*, types::*, unions::*, update::*};
 pub struct Organizations<'a, ClientService> {
     client: &'a crate::v2026_10::client::PolarClient<ClientService>,
 }
@@ -48,11 +46,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     /// List organizations.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
-    pub fn list_organizations(
+    pub fn list(
         &self,
-    ) -> crate::v2026_10::models::organizations::OrganizationsListOrganizations<'a, ClientService>
-    {
-        crate::v2026_10::models::organizations::OrganizationsListOrganizations {
+    ) -> crate::v2026_10::models::organizations::OrganizationsList<'a, ClientService> {
+        crate::v2026_10::models::organizations::OrganizationsList {
             client: self.client,
             options: crate::v2026_10::client::RequestOptions::default(),
             params: None,

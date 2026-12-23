@@ -1,4 +1,23 @@
 #[derive(Debug, Clone)]
+pub struct AmbiguousExternalOrganizationIdRequired {
+    pub detail: String,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+#[derive(thiserror::Error)]
+#[error("{self:?}")]
+pub struct AmbiguousExternalOrganizationId {
+    pub error: monostate::MustBe!("AmbiguousExternalOrganizationID"),
+    pub detail: String,
+}
+#[allow(clippy::type_complexity)]
+impl AmbiguousExternalOrganizationId {
+    pub fn new(required: AmbiguousExternalOrganizationIdRequired) -> Self {
+        Self { error: Default::default(), detail: required.detail }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct CannotCreateOrganizationErrorRequired {
     pub detail: String,
 }
@@ -72,6 +91,9 @@ pub struct CustomerProductRequired {
     pub is_archived: bool,
     /// The ID of the organization owning the product.
     pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// An ID from your own system to reference this resource. It must be unique
+    /// within the organization for this type of resource.
+    pub external_id: Option<String>,
     /// List of available prices for this product.
     pub prices: Vec<crate::v2027_01::models::common::unions::ProductPrice>,
     /// List of benefits granted by the product.
@@ -142,6 +164,12 @@ pub struct CustomerProduct {
     pub is_archived: bool,
     /// The ID of the organization owning the product.
     pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// An ID from your own system to reference this resource. It must be unique
+    /// within the organization for this type of resource.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_id: Option<String>,
     /// List of available prices for this product.
     pub prices: Vec<crate::v2027_01::models::common::unions::ProductPrice>,
     /// List of benefits granted by the product.
@@ -168,6 +196,7 @@ impl CustomerProduct {
             is_recurring: required.is_recurring,
             is_archived: required.is_archived,
             organization_id: required.organization_id,
+            external_id: required.external_id,
             prices: required.prices,
             benefits: required.benefits,
             medias: required.medias,
@@ -201,11 +230,13 @@ pub struct OrganizationRequired {
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     /// Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    /// Unique organization slug in checkout, customer portal and credit card
+    pub name: Option<String>,
+    /// Organization slug used in checkout, the customer portal and card
     /// statements.
-    pub slug: String,
+    pub slug: Option<String>,
     /// Avatar URL shown in checkout, customer portal, emails etc.
     pub avatar_url: Option<String>,
     /// Proration behavior applied when customer updates their subscription from
@@ -219,8 +250,6 @@ pub struct OrganizationRequired {
     pub email: Option<String>,
     /// Official website of the organization.
     pub website: Option<String>,
-    /// Links to social profiles.
-    pub socials: Vec<crate::v2027_01::models::organizations::types::OrganizationSocialLink>,
     /// Current organization status
     pub status: crate::v2027_01::models::organizations::enums::OrganizationStatus,
     /// When the business details were submitted for review.
@@ -241,7 +270,7 @@ pub struct OrganizationRequired {
         Option<crate::v2027_01::models::organizations::types::OrganizationFeatureSettings>,
     /// Settings related to subscriptions management
     pub subscription_settings:
-        crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettings,
+        crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettingsOutput,
     /// Settings related to customer emails
     pub customer_email_settings:
         crate::v2027_01::models::organizations::types::OrganizationCustomerEmailSettings,
@@ -251,6 +280,10 @@ pub struct OrganizationRequired {
     /// Settings related to disputes
     pub dispute_settings:
         crate::v2027_01::models::organizations::types::OrganizationDisputeSettings,
+    /// ID of the platform that manages the organization.
+    pub platform_id: Option<crate::v2027_01::models::common::ids::PlatformId>,
+    /// ID of the organization in its platform's system.
+    pub external_id: Option<String>,
     /// ID of the transactions account.
     pub account_id: Option<crate::v2027_01::models::common::ids::AccountId>,
     /// ID of the payout account.
@@ -271,11 +304,19 @@ pub struct Organization {
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     /// Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    /// Unique organization slug in checkout, customer portal and credit card
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub name: Option<String>,
+    /// Organization slug used in checkout, the customer portal and card
     /// statements.
-    pub slug: String,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub slug: Option<String>,
     /// Avatar URL shown in checkout, customer portal, emails etc.
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
@@ -298,8 +339,6 @@ pub struct Organization {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
     pub website: Option<String>,
-    /// Links to social profiles.
-    pub socials: Vec<crate::v2027_01::models::organizations::types::OrganizationSocialLink>,
     /// Current organization status
     pub status: crate::v2027_01::models::organizations::enums::OrganizationStatus,
     /// When the business details were submitted for review.
@@ -329,7 +368,7 @@ pub struct Organization {
         Option<crate::v2027_01::models::organizations::types::OrganizationFeatureSettings>,
     /// Settings related to subscriptions management
     pub subscription_settings:
-        crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettings,
+        crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettingsOutput,
     /// Settings related to customer emails
     pub customer_email_settings:
         crate::v2027_01::models::organizations::types::OrganizationCustomerEmailSettings,
@@ -342,6 +381,16 @@ pub struct Organization {
     /// Two-letter country code (ISO 3166-1 alpha-2).
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub country: presence_rs::Presence<crate::v2027_01::models::common::enums::CountryAlpha2>,
+    /// ID of the platform that manages the organization.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub platform_id: Option<crate::v2027_01::models::common::ids::PlatformId>,
+    /// ID of the organization in its platform's system.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_id: Option<String>,
     /// ID of the transactions account.
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
@@ -362,6 +411,7 @@ impl Organization {
             created_at: required.created_at,
             modified_at: required.modified_at,
             id: required.id,
+            display_name: required.display_name,
             name: required.name,
             slug: required.slug,
             avatar_url: required.avatar_url,
@@ -369,7 +419,6 @@ impl Organization {
             allow_customer_updates: required.allow_customer_updates,
             email: required.email,
             website: required.website,
-            socials: required.socials,
             status: required.status,
             details_submitted_at: required.details_submitted_at,
             onboarding_resubmission_requested_at: required.onboarding_resubmission_requested_at,
@@ -382,6 +431,8 @@ impl Organization {
             customer_portal_settings: required.customer_portal_settings,
             dispute_settings: required.dispute_settings,
             country: presence_rs::Presence::Absent,
+            platform_id: required.platform_id,
+            external_id: required.external_id,
             account_id: required.account_id,
             payout_account_id: required.payout_account_id,
             capabilities: required.capabilities,
@@ -460,14 +511,31 @@ impl OrganizationCompanyLegalEntitySchema {
 #[derive(Debug, Clone)]
 pub struct OrganizationCreateRequired {
     pub name: crate::v2027_01::models::organizations::newtypes::OrganizationName,
-    pub slug: crate::v2027_01::models::organizations::newtypes::OrganizationSlug,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
 pub struct OrganizationCreate {
     pub name: crate::v2027_01::models::organizations::newtypes::OrganizationName,
-    pub slug: crate::v2027_01::models::organizations::newtypes::OrganizationSlug,
+    /// Required, except for an organization created by a platform.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub slug:
+        presence_rs::Presence<crate::v2027_01::models::organizations::newtypes::OrganizationSlug>,
+    /// ID of the organization in the platform's system. Only a platform can set
+    /// it.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub external_id: presence_rs::Presence<
+        crate::v2027_01::models::organizations::newtypes::OrganizationExternalId,
+    >,
+    /// Prefix of customer invoice numbers. Defaults to the slug, or to the
+    /// start of the organization ID. Only a platform can set it.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub customer_invoice_prefix:
+        Option<crate::v2027_01::models::organizations::newtypes::OrganizationCustomerInvoicePrefix>,
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub avatar_url: presence_rs::Presence<
         crate::v2027_01::models::organizations::newtypes::OrganizationAvatarUrl,
@@ -484,11 +552,6 @@ pub struct OrganizationCreate {
     pub website: presence_rs::Presence<
         crate::v2027_01::models::organizations::newtypes::OrganizationWebsite,
     >,
-    /// Link to social profiles.
-    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-    pub socials: presence_rs::Presence<
-        Vec<crate::v2027_01::models::organizations::types::OrganizationSocialLink>,
-    >,
     /// Additional, private, business details Polar needs about active
     /// organizations for compliance (KYC).
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
@@ -504,7 +567,7 @@ pub struct OrganizationCreate {
     >,
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub subscription_settings: presence_rs::Presence<
-        crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettings,
+        crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettingsInput,
     >,
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub customer_email_settings: presence_rs::Presence<
@@ -535,12 +598,13 @@ impl OrganizationCreate {
     pub fn new(required: OrganizationCreateRequired) -> Self {
         Self {
             name: required.name,
-            slug: required.slug,
+            slug: presence_rs::Presence::Absent,
+            external_id: presence_rs::Presence::Absent,
+            customer_invoice_prefix: None,
             avatar_url: presence_rs::Presence::Absent,
             legal_entity: presence_rs::Presence::Absent,
             email: presence_rs::Presence::Absent,
             website: presence_rs::Presence::Absent,
-            socials: presence_rs::Presence::Absent,
             details: presence_rs::Presence::Absent,
             country: presence_rs::Presence::Absent,
             feature_settings: presence_rs::Presence::Absent,
@@ -550,6 +614,38 @@ impl OrganizationCreate {
             default_presentment_currency: None,
             default_tax_behavior: None,
         }
+    }
+
+    /// Required, except for an organization created by a platform.
+    #[allow(clippy::should_implement_trait)]
+    pub fn slug(
+        mut self,
+        value: crate::v2027_01::models::organizations::newtypes::OrganizationSlug,
+    ) -> Self {
+        self.slug = presence_rs::Presence::Some(value);
+        self
+    }
+
+    /// ID of the organization in the platform's system. Only a platform can set
+    /// it.
+    #[allow(clippy::should_implement_trait)]
+    pub fn external_id(
+        mut self,
+        value: crate::v2027_01::models::organizations::newtypes::OrganizationExternalId,
+    ) -> Self {
+        self.external_id = presence_rs::Presence::Some(value);
+        self
+    }
+
+    /// Prefix of customer invoice numbers. Defaults to the slug, or to the
+    /// start of the organization ID. Only a platform can set it.
+    #[allow(clippy::should_implement_trait)]
+    pub fn customer_invoice_prefix(
+        mut self,
+        value: crate::v2027_01::models::organizations::newtypes::OrganizationCustomerInvoicePrefix,
+    ) -> Self {
+        self.customer_invoice_prefix = Some(value);
+        self
     }
 
     #[allow(clippy::should_implement_trait)]
@@ -587,16 +683,6 @@ impl OrganizationCreate {
         self
     }
 
-    /// Link to social profiles.
-    #[allow(clippy::should_implement_trait)]
-    pub fn socials(
-        mut self,
-        value: Vec<crate::v2027_01::models::organizations::types::OrganizationSocialLink>,
-    ) -> Self {
-        self.socials = presence_rs::Presence::Some(value);
-        self
-    }
-
     /// Additional, private, business details Polar needs about active
     /// organizations for compliance (KYC).
     #[allow(clippy::should_implement_trait)]
@@ -630,7 +716,7 @@ impl OrganizationCreate {
     #[allow(clippy::should_implement_trait)]
     pub fn subscription_settings(
         mut self,
-        value: crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettings,
+        value: crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettingsInput,
     ) -> Self {
         self.subscription_settings = presence_rs::Presence::Some(value);
         self
@@ -932,13 +1018,6 @@ pub struct OrganizationFeatureSettings {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub issue_funding_enabled: Option<bool>,
-    /// If this organization has Wallets enabled
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
-    )]
-    pub wallets_enabled: Option<bool>,
     /// If this organization has checkout localization enabled
     #[serde(
         default,
@@ -978,13 +1057,6 @@ pub struct OrganizationFeatureSettings {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub preview_access_enabled: Option<bool>,
-    /// If this organization has the disputes dashboard enabled
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
-    )]
-    pub disputes_enabled: Option<bool>,
     /// If this organization has single sign-on configuration enabled
     #[serde(
         default,
@@ -993,7 +1065,7 @@ pub struct OrganizationFeatureSettings {
     )]
     pub sso_enabled: Option<bool>,
     /// If this organization can set a threshold below which Polar concedes
-    /// disputes on its behalf. Requires `disputes_enabled`.
+    /// disputes on its behalf.
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -1016,14 +1088,22 @@ pub struct OrganizationFeatureSettings {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub config_as_code_enabled: Option<bool>,
-    /// If this organization's metered usage is billed from the reducer instead
-    /// of the legacy billing entries.
+    /// If changes to this organization's products, benefits and meters create
+    /// new versions, published as catalogs. Config as code implies it.
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
-    pub reducer_billing_enabled: Option<bool>,
+    pub catalog_versioning_enabled: Option<bool>,
+    /// If this organization can use unique aggregation meters with reducer
+    /// billing.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub reducer_unique_meters_enabled: Option<bool>,
 }
 #[allow(clippy::type_complexity)]
 impl OrganizationFeatureSettings {
@@ -1035,13 +1115,6 @@ impl OrganizationFeatureSettings {
     #[allow(clippy::should_implement_trait)]
     pub fn issue_funding_enabled(mut self, value: bool) -> Self {
         self.issue_funding_enabled = Some(value);
-        self
-    }
-
-    /// If this organization has Wallets enabled
-    #[allow(clippy::should_implement_trait)]
-    pub fn wallets_enabled(mut self, value: bool) -> Self {
-        self.wallets_enabled = Some(value);
         self
     }
 
@@ -1088,13 +1161,6 @@ impl OrganizationFeatureSettings {
         self
     }
 
-    /// If this organization has the disputes dashboard enabled
-    #[allow(clippy::should_implement_trait)]
-    pub fn disputes_enabled(mut self, value: bool) -> Self {
-        self.disputes_enabled = Some(value);
-        self
-    }
-
     /// If this organization has single sign-on configuration enabled
     #[allow(clippy::should_implement_trait)]
     pub fn sso_enabled(mut self, value: bool) -> Self {
@@ -1103,7 +1169,7 @@ impl OrganizationFeatureSettings {
     }
 
     /// If this organization can set a threshold below which Polar concedes
-    /// disputes on its behalf. Requires `disputes_enabled`.
+    /// disputes on its behalf.
     #[allow(clippy::should_implement_trait)]
     pub fn dispute_auto_accept_enabled(mut self, value: bool) -> Self {
         self.dispute_auto_accept_enabled = Some(value);
@@ -1126,11 +1192,19 @@ impl OrganizationFeatureSettings {
         self
     }
 
-    /// If this organization's metered usage is billed from the reducer instead
-    /// of the legacy billing entries.
+    /// If changes to this organization's products, benefits and meters create
+    /// new versions, published as catalogs. Config as code implies it.
     #[allow(clippy::should_implement_trait)]
-    pub fn reducer_billing_enabled(mut self, value: bool) -> Self {
-        self.reducer_billing_enabled = Some(value);
+    pub fn catalog_versioning_enabled(mut self, value: bool) -> Self {
+        self.catalog_versioning_enabled = Some(value);
+        self
+    }
+
+    /// If this organization can use unique aggregation meters with reducer
+    /// billing.
+    #[allow(clippy::should_implement_trait)]
+    pub fn reducer_unique_meters_enabled(mut self, value: bool) -> Self {
+        self.reducer_unique_meters_enabled = Some(value);
         self
     }
 }
@@ -1192,31 +1266,9 @@ impl OrganizationIndividualLegalEntitySchema {
     }
 }
 #[derive(Debug, Clone)]
-pub struct OrganizationSocialLinkRequired {
-    /// The social platform of the URL
-    pub platform: crate::v2027_01::models::organizations::enums::OrganizationSocialPlatforms,
-    /// The URL to the organization profile
-    pub url: crate::v2027_01::models::organizations::newtypes::OrganizationSocialLinkUrl,
-}
-#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
-#[allow(clippy::type_complexity)]
-#[serde(deny_unknown_fields)]
-pub struct OrganizationSocialLink {
-    /// The social platform of the URL
-    pub platform: crate::v2027_01::models::organizations::enums::OrganizationSocialPlatforms,
-    /// The URL to the organization profile
-    pub url: crate::v2027_01::models::organizations::newtypes::OrganizationSocialLinkUrl,
-}
-#[allow(clippy::type_complexity)]
-impl OrganizationSocialLink {
-    pub fn new(required: OrganizationSocialLinkRequired) -> Self {
-        Self { platform: required.platform, url: required.url }
-    }
-}
-#[derive(Debug, Clone)]
-pub struct OrganizationSubscriptionSettingsRequired {
+pub struct OrganizationSubscriptionSettingsInputRequired {
     pub allow_multiple_subscriptions: bool,
-    pub proration_behavior: crate::v2027_01::models::organizations::unions::OrganizationSubscriptionSettingsProrationBehaviorUnion,
+    pub proration_behavior: crate::v2027_01::models::organizations::unions::OrganizationSubscriptionSettingsInputProrationBehaviorUnion,
     pub benefit_revocation_grace_period: i64,
     pub prevent_trial_abuse: bool,
     pub allow_customer_updates: bool,
@@ -1224,9 +1276,9 @@ pub struct OrganizationSubscriptionSettingsRequired {
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
-pub struct OrganizationSubscriptionSettings {
+pub struct OrganizationSubscriptionSettingsInput {
     pub allow_multiple_subscriptions: bool,
-    pub proration_behavior: crate::v2027_01::models::organizations::unions::OrganizationSubscriptionSettingsProrationBehaviorUnion,
+    pub proration_behavior: crate::v2027_01::models::organizations::unions::OrganizationSubscriptionSettingsInputProrationBehaviorUnion,
     pub benefit_revocation_grace_period: i64,
     #[serde(
         default,
@@ -1234,14 +1286,14 @@ pub struct OrganizationSubscriptionSettings {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub trial_ended_reactivation_period: Option<
-        crate::v2027_01::models::organizations::newtypes::OrganizationSubscriptionSettingsTrialEndedReactivationPeriod,
+        crate::v2027_01::models::organizations::newtypes::OrganizationSubscriptionSettingsInputTrialEndedReactivationPeriod,
     >,
     pub prevent_trial_abuse: bool,
     pub allow_customer_updates: bool,
 }
 #[allow(clippy::type_complexity)]
-impl OrganizationSubscriptionSettings {
-    pub fn new(required: OrganizationSubscriptionSettingsRequired) -> Self {
+impl OrganizationSubscriptionSettingsInput {
+    pub fn new(required: OrganizationSubscriptionSettingsInputRequired) -> Self {
         Self {
             allow_multiple_subscriptions: required.allow_multiple_subscriptions,
             proration_behavior: required.proration_behavior,
@@ -1255,10 +1307,43 @@ impl OrganizationSubscriptionSettings {
     #[allow(clippy::should_implement_trait)]
     pub fn trial_ended_reactivation_period(
         mut self,
-        value: crate::v2027_01::models::organizations::newtypes::OrganizationSubscriptionSettingsTrialEndedReactivationPeriod,
+        value: crate::v2027_01::models::organizations::newtypes::OrganizationSubscriptionSettingsInputTrialEndedReactivationPeriod,
     ) -> Self {
         self.trial_ended_reactivation_period = Some(value);
         self
+    }
+}
+#[derive(Debug, Clone)]
+pub struct OrganizationSubscriptionSettingsOutputRequired {
+    pub allow_multiple_subscriptions: bool,
+    pub proration_behavior: crate::v2027_01::models::organizations::unions::OrganizationSubscriptionSettingsOutputProrationBehaviorUnion,
+    pub benefit_revocation_grace_period: i64,
+    pub trial_ended_reactivation_period: crate::v2027_01::models::organizations::newtypes::OrganizationSubscriptionSettingsOutputTrialEndedReactivationPeriod,
+    pub prevent_trial_abuse: bool,
+    pub allow_customer_updates: bool,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct OrganizationSubscriptionSettingsOutput {
+    pub allow_multiple_subscriptions: bool,
+    pub proration_behavior: crate::v2027_01::models::organizations::unions::OrganizationSubscriptionSettingsOutputProrationBehaviorUnion,
+    pub benefit_revocation_grace_period: i64,
+    pub trial_ended_reactivation_period: crate::v2027_01::models::organizations::newtypes::OrganizationSubscriptionSettingsOutputTrialEndedReactivationPeriod,
+    pub prevent_trial_abuse: bool,
+    pub allow_customer_updates: bool,
+}
+#[allow(clippy::type_complexity)]
+impl OrganizationSubscriptionSettingsOutput {
+    pub fn new(required: OrganizationSubscriptionSettingsOutputRequired) -> Self {
+        Self {
+            allow_multiple_subscriptions: required.allow_multiple_subscriptions,
+            proration_behavior: required.proration_behavior,
+            benefit_revocation_grace_period: required.benefit_revocation_grace_period,
+            trial_ended_reactivation_period: required.trial_ended_reactivation_period,
+            prevent_trial_abuse: required.prevent_trial_abuse,
+            allow_customer_updates: required.allow_customer_updates,
+        }
     }
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -1284,13 +1369,6 @@ pub struct OrganizationUpdate {
     pub website: presence_rs::Presence<
         crate::v2027_01::models::organizations::newtypes::OrganizationWebsite,
     >,
-    /// Links to social profiles.
-    #[serde(
-        default,
-        skip_serializing_if = "Option::is_none",
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
-    )]
-    pub socials: Option<Vec<crate::v2027_01::models::organizations::types::OrganizationSocialLink>>,
     /// Additional, private, business details Polar needs about active
     /// organizations for compliance (KYC).
     #[serde(
@@ -1314,8 +1392,9 @@ pub struct OrganizationUpdate {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
-    pub subscription_settings:
-        Option<crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettings>,
+    pub subscription_settings: Option<
+        crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettingsInput,
+    >,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -1403,16 +1482,6 @@ impl OrganizationUpdate {
         self
     }
 
-    /// Links to social profiles.
-    #[allow(clippy::should_implement_trait)]
-    pub fn socials(
-        mut self,
-        value: Vec<crate::v2027_01::models::organizations::types::OrganizationSocialLink>,
-    ) -> Self {
-        self.socials = Some(value);
-        self
-    }
-
     /// Additional, private, business details Polar needs about active
     /// organizations for compliance (KYC).
     #[allow(clippy::should_implement_trait)]
@@ -1446,7 +1515,7 @@ impl OrganizationUpdate {
     #[allow(clippy::should_implement_trait)]
     pub fn subscription_settings(
         mut self,
-        value: crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettings,
+        value: crate::v2027_01::models::organizations::types::OrganizationSubscriptionSettingsInput,
     ) -> Self {
         self.subscription_settings = Some(value);
         self

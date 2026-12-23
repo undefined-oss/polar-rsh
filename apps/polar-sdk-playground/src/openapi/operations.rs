@@ -161,6 +161,7 @@ pub fn collect_operations(
     Ok(catalog)
 }
 
+#[allow(clippy::too_many_arguments)] // Operation context spans the schema catalogs.
 fn resolve(
     path: &str,
     method: &str,

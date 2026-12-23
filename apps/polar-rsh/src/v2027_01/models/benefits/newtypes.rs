@@ -62,10 +62,10 @@ impl<'de> serde::Deserialize<'de> for BenefitCustomDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitCustomDescription {
-    type Error = BenefitCustomDescriptionValidationError;
+impl core::str::FromStr for BenefitCustomDescription {
+    type Err = BenefitCustomDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -136,10 +136,10 @@ impl<'de> serde::Deserialize<'de> for BenefitCustomMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitCustomMetadataKey {
-    type Error = BenefitCustomMetadataKeyValidationError;
+impl core::str::FromStr for BenefitCustomMetadataKey {
+    type Err = BenefitCustomMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -210,10 +210,10 @@ impl<'de> serde::Deserialize<'de> for BenefitCustomMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitCustomMetadataValueString {
-    type Error = BenefitCustomMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitCustomMetadataValueString {
+    type Err = BenefitCustomMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -286,10 +286,10 @@ impl<'de> serde::Deserialize<'de> for BenefitDiscordDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitDiscordDescription {
-    type Error = BenefitDiscordDescriptionValidationError;
+impl core::str::FromStr for BenefitDiscordDescription {
+    type Err = BenefitDiscordDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -360,10 +360,10 @@ impl<'de> serde::Deserialize<'de> for BenefitDiscordMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitDiscordMetadataKey {
-    type Error = BenefitDiscordMetadataKeyValidationError;
+impl core::str::FromStr for BenefitDiscordMetadataKey {
+    type Err = BenefitDiscordMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -434,10 +434,10 @@ impl<'de> serde::Deserialize<'de> for BenefitDiscordMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitDiscordMetadataValueString {
-    type Error = BenefitDiscordMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitDiscordMetadataValueString {
+    type Err = BenefitDiscordMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -510,10 +510,10 @@ impl<'de> serde::Deserialize<'de> for BenefitDownloadablesDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitDownloadablesDescription {
-    type Error = BenefitDownloadablesDescriptionValidationError;
+impl core::str::FromStr for BenefitDownloadablesDescription {
+    type Err = BenefitDownloadablesDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -584,10 +584,10 @@ impl<'de> serde::Deserialize<'de> for BenefitDownloadablesMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitDownloadablesMetadataKey {
-    type Error = BenefitDownloadablesMetadataKeyValidationError;
+impl core::str::FromStr for BenefitDownloadablesMetadataKey {
+    type Err = BenefitDownloadablesMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -658,10 +658,10 @@ impl<'de> serde::Deserialize<'de> for BenefitDownloadablesMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitDownloadablesMetadataValueString {
-    type Error = BenefitDownloadablesMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitDownloadablesMetadataValueString {
+    type Err = BenefitDownloadablesMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -734,10 +734,10 @@ impl<'de> serde::Deserialize<'de> for BenefitFeatureFlagDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitFeatureFlagDescription {
-    type Error = BenefitFeatureFlagDescriptionValidationError;
+impl core::str::FromStr for BenefitFeatureFlagDescription {
+    type Err = BenefitFeatureFlagDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -808,10 +808,10 @@ impl<'de> serde::Deserialize<'de> for BenefitFeatureFlagMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitFeatureFlagMetadataKey {
-    type Error = BenefitFeatureFlagMetadataKeyValidationError;
+impl core::str::FromStr for BenefitFeatureFlagMetadataKey {
+    type Err = BenefitFeatureFlagMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -882,10 +882,10 @@ impl<'de> serde::Deserialize<'de> for BenefitFeatureFlagMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitFeatureFlagMetadataValueString {
-    type Error = BenefitFeatureFlagMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitFeatureFlagMetadataValueString {
+    type Err = BenefitFeatureFlagMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -958,10 +958,10 @@ impl<'de> serde::Deserialize<'de> for BenefitGitHubRepositoryDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitGitHubRepositoryDescription {
-    type Error = BenefitGitHubRepositoryDescriptionValidationError;
+impl core::str::FromStr for BenefitGitHubRepositoryDescription {
+    type Err = BenefitGitHubRepositoryDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1032,10 +1032,10 @@ impl<'de> serde::Deserialize<'de> for BenefitGitHubRepositoryMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitGitHubRepositoryMetadataKey {
-    type Error = BenefitGitHubRepositoryMetadataKeyValidationError;
+impl core::str::FromStr for BenefitGitHubRepositoryMetadataKey {
+    type Err = BenefitGitHubRepositoryMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1106,10 +1106,10 @@ impl<'de> serde::Deserialize<'de> for BenefitGitHubRepositoryMetadataValueString
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitGitHubRepositoryMetadataValueString {
-    type Error = BenefitGitHubRepositoryMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitGitHubRepositoryMetadataValueString {
+    type Err = BenefitGitHubRepositoryMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1310,10 +1310,10 @@ impl<'de> serde::Deserialize<'de> for BenefitLicenseKeysDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitLicenseKeysDescription {
-    type Error = BenefitLicenseKeysDescriptionValidationError;
+impl core::str::FromStr for BenefitLicenseKeysDescription {
+    type Err = BenefitLicenseKeysDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1384,10 +1384,10 @@ impl<'de> serde::Deserialize<'de> for BenefitLicenseKeysMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitLicenseKeysMetadataKey {
-    type Error = BenefitLicenseKeysMetadataKeyValidationError;
+impl core::str::FromStr for BenefitLicenseKeysMetadataKey {
+    type Err = BenefitLicenseKeysMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1458,10 +1458,10 @@ impl<'de> serde::Deserialize<'de> for BenefitLicenseKeysMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitLicenseKeysMetadataValueString {
-    type Error = BenefitLicenseKeysMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitLicenseKeysMetadataValueString {
+    type Err = BenefitLicenseKeysMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1596,10 +1596,10 @@ impl<'de> serde::Deserialize<'de> for BenefitMeterCreditDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitMeterCreditDescription {
-    type Error = BenefitMeterCreditDescriptionValidationError;
+impl core::str::FromStr for BenefitMeterCreditDescription {
+    type Err = BenefitMeterCreditDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1670,10 +1670,10 @@ impl<'de> serde::Deserialize<'de> for BenefitMeterCreditMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitMeterCreditMetadataKey {
-    type Error = BenefitMeterCreditMetadataKeyValidationError;
+impl core::str::FromStr for BenefitMeterCreditMetadataKey {
+    type Err = BenefitMeterCreditMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1744,10 +1744,10 @@ impl<'de> serde::Deserialize<'de> for BenefitMeterCreditMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitMeterCreditMetadataValueString {
-    type Error = BenefitMeterCreditMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitMeterCreditMetadataValueString {
+    type Err = BenefitMeterCreditMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1823,10 +1823,10 @@ impl<'de> serde::Deserialize<'de> for BenefitSlackSharedChannelCreatePropertiesC
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitSlackSharedChannelCreatePropertiesChannelNameTemplate {
-    type Error = BenefitSlackSharedChannelCreatePropertiesChannelNameTemplateValidationError;
+impl core::str::FromStr for BenefitSlackSharedChannelCreatePropertiesChannelNameTemplate {
+    type Err = BenefitSlackSharedChannelCreatePropertiesChannelNameTemplateValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1894,10 +1894,10 @@ impl<'de> serde::Deserialize<'de> for BenefitSlackSharedChannelCreatePropertiesW
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitSlackSharedChannelCreatePropertiesWelcomeMessage {
-    type Error = BenefitSlackSharedChannelCreatePropertiesWelcomeMessageValidationError;
+impl core::str::FromStr for BenefitSlackSharedChannelCreatePropertiesWelcomeMessage {
+    type Err = BenefitSlackSharedChannelCreatePropertiesWelcomeMessageValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1970,10 +1970,10 @@ impl<'de> serde::Deserialize<'de> for BenefitSlackSharedChannelDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitSlackSharedChannelDescription {
-    type Error = BenefitSlackSharedChannelDescriptionValidationError;
+impl core::str::FromStr for BenefitSlackSharedChannelDescription {
+    type Err = BenefitSlackSharedChannelDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2044,10 +2044,10 @@ impl<'de> serde::Deserialize<'de> for BenefitSlackSharedChannelMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitSlackSharedChannelMetadataKey {
-    type Error = BenefitSlackSharedChannelMetadataKeyValidationError;
+impl core::str::FromStr for BenefitSlackSharedChannelMetadataKey {
+    type Err = BenefitSlackSharedChannelMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2118,10 +2118,10 @@ impl<'de> serde::Deserialize<'de> for BenefitSlackSharedChannelMetadataValueStri
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitSlackSharedChannelMetadataValueString {
-    type Error = BenefitSlackSharedChannelMetadataValueStringValidationError;
+impl core::str::FromStr for BenefitSlackSharedChannelMetadataValueString {
+    type Err = BenefitSlackSharedChannelMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

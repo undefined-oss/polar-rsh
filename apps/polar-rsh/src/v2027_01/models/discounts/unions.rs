@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum Discount {
@@ -74,6 +75,7 @@ impl<'de> serde::Deserialize<'de> for Discount {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum DiscountCreate {
@@ -222,6 +224,7 @@ pub enum DiscountCreate {
         basis_points: crate::v2027_01::models::discounts::newtypes::DiscountPercentageCreateBasisPoints,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum DiscountFixedCreateMetadataAdditionalPropertiesUnion {
@@ -230,6 +233,7 @@ pub enum DiscountFixedCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum DiscountPercentageCreateMetadataAdditionalPropertiesUnion {
@@ -240,6 +244,7 @@ pub enum DiscountPercentageCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum DiscountUpdateMetadataAdditionalPropertiesUnion {

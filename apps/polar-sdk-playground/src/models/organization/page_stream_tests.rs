@@ -48,7 +48,7 @@ fn mock_pages(
 async fn fetches_empty_pages_lazily_and_stops_at_the_last_page() {
     let requests = Requests::default();
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(mock_pages(
                 vec![(StatusCode::OK, TWO_PAGES), (StatusCode::OK, TWO_PAGES)],
@@ -80,7 +80,7 @@ async fn fetches_empty_pages_lazily_and_stops_at_the_last_page() {
 async fn preserves_starting_page_filters_sorting_and_token_override() {
     let requests = Requests::default();
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(mock_pages(
                 vec![(StatusCode::OK, THREE_PAGES), (StatusCode::OK, THREE_PAGES)],
@@ -91,7 +91,7 @@ async fn preserves_starting_page_filters_sorting_and_token_override() {
         .organizations()
         .list()
         .params(ListOrganizationsParams {
-            slug: Some(OrganizationSlug::try_from("acme & sons").expect("valid test slug")),
+            slug: Some("acme & sons".parse::<OrganizationSlug>().expect("valid test slug")),
             page: NonZeroU64::new(2),
             limit: Some(PageLimit::try_from(20).expect("valid test limit")),
             sorting: vec![
@@ -101,7 +101,7 @@ async fn preserves_starting_page_filters_sorting_and_token_override() {
         })
         .options(RequestOptions {
             access_token: Some(
-                AccessToken::try_from("override-token").expect("nonempty test token"),
+                "override-token".parse::<AccessToken>().expect("nonempty test token"),
             ),
             ..Default::default()
         })
@@ -135,7 +135,7 @@ async fn yields_a_page_error_once_and_stops_requesting() {
     for status in [StatusCode::INTERNAL_SERVER_ERROR, StatusCode::OK] {
         let requests = Requests::default();
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .build_with(mock_pages(
                     vec![(StatusCode::OK, THREE_PAGES), (status, b"not-json")],
                     requests.clone(),
@@ -180,7 +180,7 @@ async fn retains_the_timeout_override_for_later_pages() {
         }
     });
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .timeout(Duration::from_secs(60))
             .build_with(transport)
             .unwrap();
@@ -205,7 +205,7 @@ async fn retains_the_timeout_override_for_later_pages() {
 async fn zero_max_page_yields_the_initial_page_then_stops() {
     let requests = Requests::default();
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(mock_pages(
                 vec![(
                     StatusCode::OK,

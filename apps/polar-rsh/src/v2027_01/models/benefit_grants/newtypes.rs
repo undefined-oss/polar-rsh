@@ -56,10 +56,10 @@ impl<'de> serde::Deserialize<'de> for BenefitGrantCreateExternalExternalCustomer
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitGrantCreateExternalExternalCustomerId {
-    type Error = BenefitGrantCreateExternalExternalCustomerIdValidationError;
+impl core::str::FromStr for BenefitGrantCreateExternalExternalCustomerId {
+    type Err = BenefitGrantCreateExternalExternalCustomerIdValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -127,10 +127,10 @@ impl<'de> serde::Deserialize<'de> for BenefitGrantCreateExternalExternalMemberId
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitGrantCreateExternalExternalMemberId {
-    type Error = BenefitGrantCreateExternalExternalMemberIdValidationError;
+impl core::str::FromStr for BenefitGrantCreateExternalExternalMemberId {
+    type Err = BenefitGrantCreateExternalExternalMemberIdValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

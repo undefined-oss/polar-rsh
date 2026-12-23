@@ -334,9 +334,9 @@ impl<'de> serde::Deserialize<'de> for OrganizationName {
     }
 }
 
-impl TryFrom<&str> for OrganizationName {
-    type Error = OrganizationNameValidationError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for OrganizationName {
+    type Err = OrganizationNameValidationError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -413,9 +413,9 @@ impl<'de> serde::Deserialize<'de> for OrganizationSlug {
     }
 }
 
-impl TryFrom<&str> for OrganizationSlug {
-    type Error = OrganizationSlugValidationError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for OrganizationSlug {
+    type Err = OrganizationSlugValidationError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

@@ -15,6 +15,9 @@ pub struct SubscriptionsListParams {
     pub canceled_at_after: Option<jiff::Timestamp>,
     /// Filter by cancellation date (before or equal to).
     pub canceled_at_before: Option<jiff::Timestamp>,
+    /// Filter by the catalog migration that scheduled the subscription's
+    /// product change, whether the change is pending or already applied.
+    pub catalog_migration_id: Vec<crate::v2027_01::models::common::ids::CatalogMigrationId>,
     /// Filter by customer cancellation reason.
     pub customer_cancellation_reason:
         Vec<crate::v2027_01::models::common::enums::CustomerCancellationReason>,
@@ -73,6 +76,9 @@ impl crate::v2027_01::query::EncodeQuery for SubscriptionsListParams {
         }
         if let Some(value) = &self.canceled_at_before {
             params.push(("canceled_at_before", value.to_string()));
+        }
+        for value in &self.catalog_migration_id {
+            params.push(("catalog_migration_id", value.to_string()));
         }
         for value in &self.customer_cancellation_reason {
             params.push(("customer_cancellation_reason", value.to_string()));

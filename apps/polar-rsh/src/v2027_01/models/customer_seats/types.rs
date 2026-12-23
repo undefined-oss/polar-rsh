@@ -167,9 +167,9 @@ pub struct SeatClaimInfoRequired {
     /// ID of the product
     pub product_id: crate::v2027_01::models::common::ids::ProductId,
     /// Name of the organization
-    pub organization_name: String,
+    pub organization_name: Option<String>,
     /// Slug of the organization
-    pub organization_slug: String,
+    pub organization_slug: Option<String>,
     /// Email of the customer assigned to this seat
     pub customer_email: String,
     /// Whether the seat can be claimed
@@ -186,9 +186,15 @@ pub struct SeatClaimInfo {
     /// ID of the product
     pub product_id: crate::v2027_01::models::common::ids::ProductId,
     /// Name of the organization
-    pub organization_name: String,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub organization_name: Option<String>,
     /// Slug of the organization
-    pub organization_slug: String,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub organization_slug: Option<String>,
     /// Email of the customer assigned to this seat
     pub customer_email: String,
     /// Whether the seat can be claimed

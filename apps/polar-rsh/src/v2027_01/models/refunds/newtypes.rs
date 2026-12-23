@@ -114,10 +114,10 @@ impl<'de> serde::Deserialize<'de> for RefundMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for RefundMetadataKey {
-    type Error = RefundMetadataKeyValidationError;
+impl core::str::FromStr for RefundMetadataKey {
+    type Err = RefundMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -188,10 +188,10 @@ impl<'de> serde::Deserialize<'de> for RefundMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for RefundMetadataValueString {
-    type Error = RefundMetadataValueStringValidationError;
+impl core::str::FromStr for RefundMetadataValueString {
+    type Err = RefundMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

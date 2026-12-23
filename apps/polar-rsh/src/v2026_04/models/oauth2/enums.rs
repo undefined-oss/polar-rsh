@@ -250,6 +250,8 @@ pub enum Scope {
     UserRead,
     #[serde(rename = "user:write")]
     UserWrite,
+    #[serde(rename = "identity_tokens:write")]
+    IdentityTokensWrite,
     #[serde(rename = "organizations:read")]
     OrganizationsRead,
     #[serde(rename = "organizations:write")]
@@ -379,6 +381,7 @@ impl Scope {
             Self::Email => "email",
             Self::UserRead => "user:read",
             Self::UserWrite => "user:write",
+            Self::IdentityTokensWrite => "identity_tokens:write",
             Self::OrganizationsRead => "organizations:read",
             Self::OrganizationsWrite => "organizations:write",
             Self::CustomFieldsRead => "custom_fields:read",

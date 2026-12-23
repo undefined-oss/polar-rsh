@@ -26,6 +26,7 @@ pub mod organization_domains;
 pub mod organizations;
 pub mod pagination;
 pub mod payments;
+pub mod platform_webhooks;
 pub mod products;
 pub mod refunds;
 pub mod seats;

@@ -869,7 +869,7 @@
     "#/paths/~1v1~1customer-sessions~1/post/requestBody/content/application~1json/schema": "crate::models::customer_sessions::unions::CustomerSessionsCreateRequestUnion",
     "#/paths/~1v1~1events~1/get/responses/200/content/application~1json/schema": "crate::models::events::unions::EventsListResponse200Union",
     "#/paths/~1v1~1oauth2~1authorize/get/responses/200/content/application~1json/schema": "crate::models::oauth2::unions::Oauth2AuthorizeResponse200Union",
-    "#/paths/~1v1~1oauth2~1token/post/requestBody/content/application~1x-www-form-urlencoded/schema": "crate::models::oauth2::unions::Oauth2Oauth2RequestTokenRequestUnion",
+    "#/paths/~1v1~1oauth2~1token/post/requestBody/content/application~1x-www-form-urlencoded/schema": "crate::models::oauth2::unions::Oauth2RequestTokenRequestUnion",
     "#/paths/~1v1~1oauth2~1userinfo/get/responses/200/content/application~1json/schema": "crate::models::oauth2::unions::Oauth2UserinfoResponse200Union",
     "#/paths/~1v1~1subscriptions~1/post/requestBody/content/application~1json/schema": "crate::models::subscriptions::unions::SubscriptionsCreateRequestUnion",
     "#/webhooks": "crate::models::webhooks::events::WebhookPayload"

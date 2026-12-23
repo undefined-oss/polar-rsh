@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerBenefitGrant {
@@ -26,6 +27,7 @@ pub enum CustomerBenefitGrant {
         crate::v2026_10::models::benefit_grants::types::CustomerBenefitGrantSlackSharedChannel,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "benefit_type", deny_unknown_fields)]
 pub enum CustomerBenefitGrantUpdate {

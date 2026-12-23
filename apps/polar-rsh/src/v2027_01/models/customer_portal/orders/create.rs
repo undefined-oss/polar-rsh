@@ -21,12 +21,16 @@ pub enum CustomerPortalOrdersCreateError<TransportError> {
     UnexpectedStatus { status: http::StatusCode, body: bytes::Bytes },
     #[error("request timed out")]
     Timeout(#[source] tokio::time::error::Elapsed),
+    /// The organization can't renew subscriptions.
+    #[error("{message}: {0}", message = "The organization can't renew subscriptions.")]
+    PaymentNotReady(#[source] crate::v2027_01::models::common::types::PaymentNotReady),
     /// Validation Error
     #[error("{message}: {0}", message = "Validation Error")]
     HttpValidationError(#[source] crate::v2027_01::models::common::types::HttpValidationError),
 }
 pub(super) type CustomerPortalOrdersCreateErrors = (
     crate::v2027_01::error::RequestFailure,
+    crate::v2027_01::models::common::types::PaymentNotReady,
     crate::v2027_01::models::common::types::HttpValidationError,
 );
 impl<T> From<eros::ErrorUnion<CustomerPortalOrdersCreateErrors>>
@@ -34,7 +38,7 @@ impl<T> From<eros::ErrorUnion<CustomerPortalOrdersCreateErrors>>
 {
     fn from(error: eros::ErrorUnion<CustomerPortalOrdersCreateErrors>) -> Self {
         match error.into_enum() {
-            eros::E2::A(error) => match error {
+            eros::E3::A(error) => match error {
                 crate::v2027_01::error::RequestFailure::BuildRequest(error) => {
                     Self::BuildRequest(error)
                 }
@@ -50,7 +54,8 @@ impl<T> From<eros::ErrorUnion<CustomerPortalOrdersCreateErrors>>
                 }
                 crate::v2027_01::error::RequestFailure::Timeout(error) => Self::Timeout(error),
             },
-            eros::E2::B(error) => Self::HttpValidationError(error),
+            eros::E3::B(error) => Self::PaymentNotReady(error),
+            eros::E3::C(error) => Self::HttpValidationError(error),
         }
     }
 }
@@ -112,6 +117,15 @@ where
                     crate::v2027_01::models::orders::types::CustomerOrder,
                 >(&body_slice)
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
+                http::StatusCode::FORBIDDEN => {
+                    let error = serde_json::from_slice::<
+                        crate::v2027_01::models::common::types::PaymentNotReady,
+                    >(&body_slice)
+                    .map_err(|error| {
+                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
+                    })?;
+                    Err(eros::ErrorUnion::new(error))
+                }
                 http::StatusCode::UNPROCESSABLE_ENTITY => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::HttpValidationError,

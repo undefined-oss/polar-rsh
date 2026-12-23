@@ -11,6 +11,142 @@
     derive_more::Deref,
 )]
 #[serde(transparent)]
+pub struct CustomerBillingName(String);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum CustomerBillingNameValidationError {
+    #[error("must contain at most 256 characters")]
+    TooLong,
+}
+impl CustomerBillingName {
+    /// Validate a value.
+    pub fn try_new(value: impl Into<String>) -> Result<Self, CustomerBillingNameValidationError> {
+        Self::try_from(value.into())
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> String {
+        self.0
+    }
+}
+impl TryFrom<String> for CustomerBillingName {
+    type Error = CustomerBillingNameValidationError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        let length = value.chars().count() as u64;
+        if length > 256u64 {
+            return Err(CustomerBillingNameValidationError::TooLong);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<CustomerBillingName> for String {
+    fn from(value: CustomerBillingName) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomerBillingName {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
+impl core::str::FromStr for CustomerBillingName {
+    type Err = CustomerBillingNameValidationError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value.to_owned())
+    }
+}
+impl AsRef<str> for CustomerBillingName {
+    fn as_ref(&self) -> &str {
+        &self.0
+    }
+}
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct CustomerIndividualBillingName(String);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum CustomerIndividualBillingNameValidationError {
+    #[error("must contain at most 256 characters")]
+    TooLong,
+}
+impl CustomerIndividualBillingName {
+    /// Validate a value.
+    pub fn try_new(
+        value: impl Into<String>,
+    ) -> Result<Self, CustomerIndividualBillingNameValidationError> {
+        Self::try_from(value.into())
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> String {
+        self.0
+    }
+}
+impl TryFrom<String> for CustomerIndividualBillingName {
+    type Error = CustomerIndividualBillingNameValidationError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        let length = value.chars().count() as u64;
+        if length > 256u64 {
+            return Err(CustomerIndividualBillingNameValidationError::TooLong);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<CustomerIndividualBillingName> for String {
+    fn from(value: CustomerIndividualBillingName) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomerIndividualBillingName {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
+impl core::str::FromStr for CustomerIndividualBillingName {
+    type Err = CustomerIndividualBillingNameValidationError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value.to_owned())
+    }
+}
+impl AsRef<str> for CustomerIndividualBillingName {
+    fn as_ref(&self) -> &str {
+        &self.0
+    }
+}
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
 pub struct CustomerIndividualMetadataKey(String);
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum CustomerIndividualMetadataKeyValidationError {
@@ -60,10 +196,10 @@ impl<'de> serde::Deserialize<'de> for CustomerIndividualMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerIndividualMetadataKey {
-    type Error = CustomerIndividualMetadataKeyValidationError;
+impl core::str::FromStr for CustomerIndividualMetadataKey {
+    type Err = CustomerIndividualMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -134,10 +270,10 @@ impl<'de> serde::Deserialize<'de> for CustomerIndividualMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerIndividualMetadataValueString {
-    type Error = CustomerIndividualMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerIndividualMetadataValueString {
+    type Err = CustomerIndividualMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -204,10 +340,10 @@ impl<'de> serde::Deserialize<'de> for CustomerIndividualName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerIndividualName {
-    type Error = CustomerIndividualNameValidationError;
+impl core::str::FromStr for CustomerIndividualName {
+    type Err = CustomerIndividualNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -276,10 +412,10 @@ impl<'de> serde::Deserialize<'de> for CustomerMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerMetadataKey {
-    type Error = CustomerMetadataKeyValidationError;
+impl core::str::FromStr for CustomerMetadataKey {
+    type Err = CustomerMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -350,10 +486,10 @@ impl<'de> serde::Deserialize<'de> for CustomerMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerMetadataValueString {
-    type Error = CustomerMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerMetadataValueString {
+    type Err = CustomerMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -418,10 +554,10 @@ impl<'de> serde::Deserialize<'de> for CustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerName {
-    type Error = CustomerNameValidationError;
+impl core::str::FromStr for CustomerName {
+    type Err = CustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -487,14 +623,83 @@ impl<'de> serde::Deserialize<'de> for CustomerPortalCustomerBillingName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerPortalCustomerBillingName {
-    type Error = CustomerPortalCustomerBillingNameValidationError;
+impl core::str::FromStr for CustomerPortalCustomerBillingName {
+    type Err = CustomerPortalCustomerBillingNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
 impl AsRef<str> for CustomerPortalCustomerBillingName {
+    fn as_ref(&self) -> &str {
+        &self.0
+    }
+}
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct CustomerTeamBillingName(String);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum CustomerTeamBillingNameValidationError {
+    #[error("must contain at most 256 characters")]
+    TooLong,
+}
+impl CustomerTeamBillingName {
+    /// Validate a value.
+    pub fn try_new(
+        value: impl Into<String>,
+    ) -> Result<Self, CustomerTeamBillingNameValidationError> {
+        Self::try_from(value.into())
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> String {
+        self.0
+    }
+}
+impl TryFrom<String> for CustomerTeamBillingName {
+    type Error = CustomerTeamBillingNameValidationError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        let length = value.chars().count() as u64;
+        if length > 256u64 {
+            return Err(CustomerTeamBillingNameValidationError::TooLong);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<CustomerTeamBillingName> for String {
+    fn from(value: CustomerTeamBillingName) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomerTeamBillingName {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
+impl core::str::FromStr for CustomerTeamBillingName {
+    type Err = CustomerTeamBillingNameValidationError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value.to_owned())
+    }
+}
+impl AsRef<str> for CustomerTeamBillingName {
     fn as_ref(&self) -> &str {
         &self.0
     }
@@ -561,10 +766,10 @@ impl<'de> serde::Deserialize<'de> for CustomerTeamMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerTeamMetadataKey {
-    type Error = CustomerTeamMetadataKeyValidationError;
+impl core::str::FromStr for CustomerTeamMetadataKey {
+    type Err = CustomerTeamMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -635,10 +840,10 @@ impl<'de> serde::Deserialize<'de> for CustomerTeamMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerTeamMetadataValueString {
-    type Error = CustomerTeamMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerTeamMetadataValueString {
+    type Err = CustomerTeamMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -703,14 +908,83 @@ impl<'de> serde::Deserialize<'de> for CustomerTeamName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerTeamName {
-    type Error = CustomerTeamNameValidationError;
+impl core::str::FromStr for CustomerTeamName {
+    type Err = CustomerTeamNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
 impl AsRef<str> for CustomerTeamName {
+    fn as_ref(&self) -> &str {
+        &self.0
+    }
+}
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct CustomerUpdateExternalIdBillingName(String);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum CustomerUpdateExternalIdBillingNameValidationError {
+    #[error("must contain at most 256 characters")]
+    TooLong,
+}
+impl CustomerUpdateExternalIdBillingName {
+    /// Validate a value.
+    pub fn try_new(
+        value: impl Into<String>,
+    ) -> Result<Self, CustomerUpdateExternalIdBillingNameValidationError> {
+        Self::try_from(value.into())
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> String {
+        self.0
+    }
+}
+impl TryFrom<String> for CustomerUpdateExternalIdBillingName {
+    type Error = CustomerUpdateExternalIdBillingNameValidationError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        let length = value.chars().count() as u64;
+        if length > 256u64 {
+            return Err(CustomerUpdateExternalIdBillingNameValidationError::TooLong);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<CustomerUpdateExternalIdBillingName> for String {
+    fn from(value: CustomerUpdateExternalIdBillingName) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for CustomerUpdateExternalIdBillingName {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <String as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
+impl core::str::FromStr for CustomerUpdateExternalIdBillingName {
+    type Err = CustomerUpdateExternalIdBillingNameValidationError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        Self::try_from(value.to_owned())
+    }
+}
+impl AsRef<str> for CustomerUpdateExternalIdBillingName {
     fn as_ref(&self) -> &str {
         &self.0
     }
@@ -777,10 +1051,10 @@ impl<'de> serde::Deserialize<'de> for CustomerUpdateExternalIdMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerUpdateExternalIdMetadataKey {
-    type Error = CustomerUpdateExternalIdMetadataKeyValidationError;
+impl core::str::FromStr for CustomerUpdateExternalIdMetadataKey {
+    type Err = CustomerUpdateExternalIdMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -851,10 +1125,10 @@ impl<'de> serde::Deserialize<'de> for CustomerUpdateExternalIdMetadataValueStrin
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerUpdateExternalIdMetadataValueString {
-    type Error = CustomerUpdateExternalIdMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerUpdateExternalIdMetadataValueString {
+    type Err = CustomerUpdateExternalIdMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -921,10 +1195,10 @@ impl<'de> serde::Deserialize<'de> for CustomerUpdateExternalIdName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerUpdateExternalIdName {
-    type Error = CustomerUpdateExternalIdNameValidationError;
+impl core::str::FromStr for CustomerUpdateExternalIdName {
+    type Err = CustomerUpdateExternalIdNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -991,10 +1265,10 @@ impl<'de> serde::Deserialize<'de> for MemberCreateFromCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MemberCreateFromCustomerName {
-    type Error = MemberCreateFromCustomerNameValidationError;
+impl core::str::FromStr for MemberCreateFromCustomerName {
+    type Err = MemberCreateFromCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1059,10 +1333,10 @@ impl<'de> serde::Deserialize<'de> for MemberName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MemberName {
-    type Error = MemberNameValidationError;
+impl core::str::FromStr for MemberName {
+    type Err = MemberNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1127,10 +1401,10 @@ impl<'de> serde::Deserialize<'de> for MemberOwnerCreateName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MemberOwnerCreateName {
-    type Error = MemberOwnerCreateNameValidationError;
+impl core::str::FromStr for MemberOwnerCreateName {
+    type Err = MemberOwnerCreateNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

@@ -36,6 +36,10 @@ pub struct DisputeRequired {
     pub customer: crate::v2027_01::models::disputes::types::DisputeCustomer,
     /// The ID of the support case for this dispute, if one was opened.
     pub case_id: Option<crate::v2027_01::models::common::ids::CaseId>,
+    /// The evidence to provide when countering the dispute, based on its
+    /// `reason`.
+    pub evidence_requirements:
+        Vec<crate::v2027_01::models::disputes::types::DisputeEvidenceRequirement>,
 }
 /// Schema representing a dispute.
 ///
@@ -93,6 +97,10 @@ pub struct Dispute {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
     pub case_id: Option<crate::v2027_01::models::common::ids::CaseId>,
+    /// The evidence to provide when countering the dispute, based on its
+    /// `reason`.
+    pub evidence_requirements:
+        Vec<crate::v2027_01::models::disputes::types::DisputeEvidenceRequirement>,
 }
 #[allow(clippy::type_complexity)]
 impl Dispute {
@@ -114,6 +122,7 @@ impl Dispute {
             payment_id: required.payment_id,
             customer: required.customer,
             case_id: required.case_id,
+            evidence_requirements: required.evidence_requirements,
         }
     }
 }
@@ -278,6 +287,35 @@ impl DisputeCustomer {
     ) -> Self {
         self.default_payment_method_id = presence_rs::Presence::Some(value);
         self
+    }
+}
+#[derive(Debug, Clone)]
+pub struct DisputeEvidenceRequirementRequired {
+    /// The evidence the card network expects.
+    pub field: crate::v2027_01::models::disputes::enums::DisputeEvidenceField,
+    /// Whether the evidence is text or an uploaded file.
+    pub kind: crate::v2027_01::models::disputes::enums::DisputeEvidenceKind,
+    /// Who provides the evidence. `platform` evidence is filled in by Polar
+    /// from the order.
+    pub source: crate::v2027_01::models::disputes::enums::DisputeEvidenceSource,
+}
+/// A piece of evidence that supports countering a dispute.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct DisputeEvidenceRequirement {
+    /// The evidence the card network expects.
+    pub field: crate::v2027_01::models::disputes::enums::DisputeEvidenceField,
+    /// Whether the evidence is text or an uploaded file.
+    pub kind: crate::v2027_01::models::disputes::enums::DisputeEvidenceKind,
+    /// Who provides the evidence. `platform` evidence is filled in by Polar
+    /// from the order.
+    pub source: crate::v2027_01::models::disputes::enums::DisputeEvidenceSource,
+}
+#[allow(clippy::type_complexity)]
+impl DisputeEvidenceRequirement {
+    pub fn new(required: DisputeEvidenceRequirementRequired) -> Self {
+        Self { field: required.field, kind: required.kind, source: required.source }
     }
 }
 #[derive(Debug, Clone)]

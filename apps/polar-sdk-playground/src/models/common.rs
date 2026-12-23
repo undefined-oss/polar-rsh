@@ -81,11 +81,11 @@ pub struct OrganizationSlug(String);
 #[derive(thiserror::Error, Debug)]
 pub enum OrganizationSlugValidationError {
     #[error("organization slug can't be null. Slug should be compose of 3 to 64 characters")]
-    OrganizationSlugIsEmpty,
+    Empty,
     #[error("organization slug should be compose at least of 3 characters")]
-    OrganizationSlugIsNotLongEnough,
+    TooShort,
     #[error("organization slug can't exceed the maximum of 64 characters")]
-    OrganizationSlugIsLongerThanTheMaximum,
+    TooLong,
 }
 
 impl OrganizationSlug {
@@ -95,18 +95,18 @@ impl OrganizationSlug {
 
     fn try_new(slug: &str) -> Result<Self, OrganizationSlugValidationError> {
         if slug.is_empty() {
-            return Err(OrganizationSlugValidationError::OrganizationSlugIsEmpty);
+            return Err(OrganizationSlugValidationError::Empty);
         }
 
         if slug.len() < 3 {
-            return Err(OrganizationSlugValidationError::OrganizationSlugIsNotLongEnough);
+            return Err(OrganizationSlugValidationError::TooShort);
         }
 
         if slug.len() > 64 {
-            return Err(OrganizationSlugValidationError::OrganizationSlugIsLongerThanTheMaximum);
+            return Err(OrganizationSlugValidationError::TooLong);
         }
 
-        return Ok(Self(slug.to_owned()));
+        Ok(Self(slug.to_owned()))
     }
 }
 
@@ -124,10 +124,10 @@ impl TryFrom<String> for OrganizationSlug {
     }
 }
 
-impl TryFrom<&str> for OrganizationSlug {
-    type Error = OrganizationSlugValidationError;
+impl core::str::FromStr for OrganizationSlug {
+    type Err = OrganizationSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         OrganizationSlug::try_new(value)
     }
 }
@@ -139,9 +139,9 @@ pub struct OrganizationName(String);
 #[derive(thiserror::Error, Debug)]
 pub enum OrganizationNameValidationError {
     #[error("organization slug can't be null. Slug should be compose at least of 3 characters")]
-    OrganizationNameIsEmpty,
+    Empty,
     #[error("organization slug should be compose at least of 3 characters")]
-    OrganizationNameIsNotLongEnough,
+    TooShort,
 }
 
 impl OrganizationName {
@@ -151,14 +151,14 @@ impl OrganizationName {
 
     fn try_new(slug: &str) -> Result<Self, OrganizationNameValidationError> {
         if slug.is_empty() {
-            return Err(OrganizationNameValidationError::OrganizationNameIsEmpty);
+            return Err(OrganizationNameValidationError::Empty);
         }
 
         if slug.len() < 3 {
-            return Err(OrganizationNameValidationError::OrganizationNameIsNotLongEnough);
+            return Err(OrganizationNameValidationError::TooShort);
         }
 
-        return Ok(Self(slug.to_owned()));
+        Ok(Self(slug.to_owned()))
     }
 }
 
@@ -176,10 +176,10 @@ impl TryFrom<String> for OrganizationName {
     }
 }
 
-impl TryFrom<&str> for OrganizationName {
-    type Error = OrganizationNameValidationError;
+impl core::str::FromStr for OrganizationName {
+    type Err = OrganizationNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         OrganizationName::try_new(value)
     }
 }

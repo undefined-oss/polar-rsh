@@ -389,10 +389,10 @@ fn variant_name(schema: &Value) -> String {
         return value.to_upper_camel_case();
     }
     let kind = schema.get("type").and_then(Value::as_str).unwrap_or("Variant");
-    if kind == "array" {
-        if let Some(items) = schema.get("items") {
-            return format!("{}Array", variant_name(items));
-        }
+    if kind == "array"
+        && let Some(items) = schema.get("items")
+    {
+        return format!("{}Array", variant_name(items));
     }
     kind.to_upper_camel_case()
 }

@@ -6,12 +6,16 @@ use crate::v2027_01::{
 };
 #[derive(Debug, Clone, Default)]
 pub struct OrdersListParams {
+    /// Filter by billing reason.
+    pub billing_reason: Vec<crate::v2027_01::models::orders::enums::OrderBillingReason>,
     /// Filter by checkout ID.
     pub checkout_id: Vec<crate::v2027_01::models::common::ids::CheckoutId>,
     /// Only include orders created after this date
     pub created_after: Option<jiff::Timestamp>,
     /// Only include orders created before this date
     pub created_before: Option<jiff::Timestamp>,
+    /// Only include orders with a value for one of these custom fields.
+    pub custom_field_slug: Vec<String>,
     /// Filter by customer ID.
     pub customer_id: Vec<crate::v2027_01::models::common::ids::CustomerId>,
     /// Filter by discount ID.
@@ -58,6 +62,9 @@ impl crate::v2027_01::query::EncodeQuery for OrdersListParams {
     #[allow(clippy::vec_init_then_push)]
     fn scalar_params(&self) -> Vec<(&'static str, String)> {
         let mut params = Vec::new();
+        for value in &self.billing_reason {
+            params.push(("billing_reason", value.to_string()));
+        }
         for value in &self.checkout_id {
             params.push(("checkout_id", value.to_string()));
         }
@@ -66,6 +73,9 @@ impl crate::v2027_01::query::EncodeQuery for OrdersListParams {
         }
         if let Some(value) = &self.created_before {
             params.push(("created_before", value.to_string()));
+        }
+        for value in &self.custom_field_slug {
+            params.push(("custom_field_slug", value.to_string()));
         }
         for value in &self.customer_id {
             params.push(("customer_id", value.to_string()));

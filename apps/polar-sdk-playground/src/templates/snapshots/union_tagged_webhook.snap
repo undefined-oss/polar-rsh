@@ -2,6 +2,7 @@
 source: apps/polar-sdk-playground/src/templates.rs
 ---
 ///An incoming webhook payload.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum WebhookPayload {

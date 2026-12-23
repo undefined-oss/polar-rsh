@@ -86,6 +86,10 @@ pub struct CustomerIndividualCreate {
         crate::v2027_01::models::customers::newtypes::CustomerIndividualName,
     >,
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub billing_name: presence_rs::Presence<
+        crate::v2027_01::models::customers::newtypes::CustomerIndividualBillingName,
+    >,
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub billing_address: presence_rs::Presence<
         crate::v2027_01::models::common::types::AddressInput,
     >,
@@ -119,6 +123,7 @@ impl CustomerIndividualCreate {
             metadata: None,
             external_id: presence_rs::Presence::Absent,
             name: presence_rs::Presence::Absent,
+            billing_name: presence_rs::Presence::Absent,
             billing_address: presence_rs::Presence::Absent,
             tax_id: presence_rs::Presence::Absent,
             locale: presence_rs::Presence::Absent,
@@ -166,6 +171,15 @@ impl CustomerIndividualCreate {
         value: crate::v2027_01::models::customers::newtypes::CustomerIndividualName,
     ) -> Self {
         self.name = presence_rs::Presence::Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn billing_name(
+        mut self,
+        value: crate::v2027_01::models::customers::newtypes::CustomerIndividualBillingName,
+    ) -> Self {
+        self.billing_name = presence_rs::Presence::Some(value);
         self
     }
 
@@ -541,6 +555,12 @@ pub struct CustomerStateBenefitGrantRequired {
     /// The external ID of the benefit concerned by this grant, if any. It stays
     /// the same across benefit versions.
     pub external_benefit_id: Option<String>,
+    /// The ID of the member holding this grant, or `None` for a grant to the
+    /// whole customer.
+    pub member_id: Option<crate::v2027_01::models::common::ids::MemberId>,
+    /// The external ID of the member holding this grant, if any. `None` for a
+    /// grant to the whole customer.
+    pub external_member_id: Option<String>,
     /// The type of the benefit concerned by this grant.
     pub benefit_type: crate::v2027_01::models::common::enums::BenefitType,
     /// The metadata of the benefit concerned by this grant.
@@ -572,6 +592,18 @@ pub struct CustomerStateBenefitGrant {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
     pub external_benefit_id: Option<String>,
+    /// The ID of the member holding this grant, or `None` for a grant to the
+    /// whole customer.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub member_id: Option<crate::v2027_01::models::common::ids::MemberId>,
+    /// The external ID of the member holding this grant, if any. `None` for a
+    /// grant to the whole customer.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_member_id: Option<String>,
     /// The type of the benefit concerned by this grant.
     pub benefit_type: crate::v2027_01::models::common::enums::BenefitType,
     /// The metadata of the benefit concerned by this grant.
@@ -589,6 +621,8 @@ impl CustomerStateBenefitGrant {
             granted_at: required.granted_at,
             benefit_id: required.benefit_id,
             external_benefit_id: required.external_benefit_id,
+            member_id: required.member_id,
+            external_member_id: required.external_member_id,
             benefit_type: required.benefit_type,
             benefit_metadata: required.benefit_metadata,
             properties: required.properties,
@@ -786,7 +820,7 @@ pub struct CustomerStateMeterRequired {
     /// The number of consumed units.
     pub consumed_units: f64,
     /// The number of credited units.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The balance of the meter, i.e. the difference between credited and
     /// consumed units.
     pub balance: f64,
@@ -816,7 +850,7 @@ pub struct CustomerStateMeter {
     /// The number of consumed units.
     pub consumed_units: f64,
     /// The number of credited units.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The balance of the meter, i.e. the difference between credited and
     /// consumed units.
     pub balance: f64,
@@ -1033,7 +1067,7 @@ pub struct CustomerStateSubscriptionMeterRequired {
     /// The number of consumed units so far in this billing period.
     pub consumed_units: f64,
     /// The number of credited units so far in this billing period.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The amount due in cents so far in this billing period.
     pub amount: i64,
     /// The ID of the meter.
@@ -1056,7 +1090,7 @@ pub struct CustomerStateSubscriptionMeter {
     /// The number of consumed units so far in this billing period.
     pub consumed_units: f64,
     /// The number of credited units so far in this billing period.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The amount due in cents so far in this billing period.
     pub amount: i64,
     /// The ID of the meter.
@@ -1292,6 +1326,10 @@ pub struct CustomerTeamCreate {
         crate::v2027_01::models::customers::newtypes::CustomerTeamName,
     >,
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub billing_name: presence_rs::Presence<
+        crate::v2027_01::models::customers::newtypes::CustomerTeamBillingName,
+    >,
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub billing_address: presence_rs::Presence<
         crate::v2027_01::models::common::types::AddressInput,
     >,
@@ -1357,6 +1395,15 @@ impl CustomerTeamCreate {
         value: crate::v2027_01::models::customers::newtypes::CustomerTeamName,
     ) -> Self {
         self.name = presence_rs::Presence::Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn billing_name(
+        mut self,
+        value: crate::v2027_01::models::customers::newtypes::CustomerTeamBillingName,
+    ) -> Self {
+        self.billing_name = presence_rs::Presence::Some(value);
         self
     }
 
@@ -1450,6 +1497,10 @@ pub struct CustomerUpdate {
     pub name: presence_rs::Presence<
         crate::v2027_01::models::customers::newtypes::CustomerName,
     >,
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub billing_name: presence_rs::Presence<
+        crate::v2027_01::models::customers::newtypes::CustomerBillingName,
+    >,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -1518,6 +1569,15 @@ impl CustomerUpdate {
         value: crate::v2027_01::models::customers::newtypes::CustomerName,
     ) -> Self {
         self.name = presence_rs::Presence::Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn billing_name(
+        mut self,
+        value: crate::v2027_01::models::customers::newtypes::CustomerBillingName,
+    ) -> Self {
+        self.billing_name = presence_rs::Presence::Some(value);
         self
     }
 
@@ -1596,6 +1656,10 @@ pub struct CustomerUpdateExternalId {
     pub name: presence_rs::Presence<
         crate::v2027_01::models::customers::newtypes::CustomerUpdateExternalIdName,
     >,
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub billing_name: presence_rs::Presence<
+        crate::v2027_01::models::customers::newtypes::CustomerUpdateExternalIdBillingName,
+    >,
     #[serde(
         default,
         skip_serializing_if = "Option::is_none",
@@ -1650,6 +1714,15 @@ impl CustomerUpdateExternalId {
         value: crate::v2027_01::models::customers::newtypes::CustomerUpdateExternalIdName,
     ) -> Self {
         self.name = presence_rs::Presence::Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn billing_name(
+        mut self,
+        value: crate::v2027_01::models::customers::newtypes::CustomerUpdateExternalIdBillingName,
+    ) -> Self {
+        self.billing_name = presence_rs::Presence::Some(value);
         self
     }
 

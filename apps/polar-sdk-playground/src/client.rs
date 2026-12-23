@@ -238,10 +238,10 @@ impl TryFrom<String> for AccessToken {
     }
 }
 
-impl TryFrom<&str> for AccessToken {
-    type Error = AccessTokenValidationError;
+impl core::str::FromStr for AccessToken {
+    type Err = AccessTokenValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         AccessToken::try_new(value)
     }
 }
@@ -266,7 +266,7 @@ mod tests {
 
     #[test]
     fn access_token_formatting_is_redacted_but_header_preserves_credentials() {
-        let token = AccessToken::try_from("example-secret").unwrap();
+        let token = "example-secret".parse::<AccessToken>().unwrap();
         assert_eq!(format!("{token}"), "Bearer [REDACTED]");
         assert_eq!(format!("{token:?}"), "Bearer [REDACTED]");
         assert_eq!(format!("{token:#?}"), "Bearer [REDACTED]");
@@ -279,12 +279,12 @@ mod tests {
 
     #[test]
     fn builder_rejects_invalid_authorization_from_an_access_token() {
-        let token = AccessToken::try_from("invalid\ntoken").unwrap();
+        let token = "invalid\ntoken".parse::<AccessToken>().unwrap();
         assert!(PolarClient::builder(token).build_with(()).is_err());
     }
 
     fn client() -> PolarClient<()> {
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(())
             .unwrap()
@@ -294,7 +294,7 @@ mod tests {
     fn custom_base_url_preserves_path_prefix_and_encoded_query() {
         for base in ["https://example.com/sdk%20proxy", "https://example.com/sdk%20proxy/"] {
             let client = PolarClient::builder(
-                AccessToken::try_from("example-token").expect("valid test token"),
+                "example-token".parse::<AccessToken>().expect("valid test token"),
             )
             .base_url(Url::parse(base).unwrap())
             .environment(PolarEnvironment::Sandbox)
@@ -315,7 +315,7 @@ mod tests {
     #[test]
     fn non_base_url_returns_a_url_build_error() {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .base_url(Url::parse("mailto:support@example.com").unwrap())
                 .build_with(())
                 .unwrap();
@@ -376,7 +376,7 @@ mod tests {
                 "v1/organizations/",
                 Some(Bytes::from_static(b"{}")),
                 &RequestOptions {
-                    access_token: AccessToken::try_from("override-token").ok(),
+                    access_token: "override-token".parse::<AccessToken>().ok(),
                     ..Default::default()
                 },
             )
@@ -400,7 +400,7 @@ mod tests {
             "v1/organizations/",
             Some(Bytes::from_static(b"{}")),
             &RequestOptions {
-                access_token: AccessToken::try_from("invalid\ntoken").ok(),
+                access_token: "invalid\ntoken".parse::<AccessToken>().ok(),
                 ..Default::default()
             },
         );

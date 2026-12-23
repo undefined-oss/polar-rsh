@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerSubscriptionUpdate {
@@ -23,6 +24,7 @@ pub enum CustomerSubscriptionUpdate {
         crate::v2027_01::models::subscriptions::types::CustomerSubscriptionUpdateClear,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionCreateCustomerMetadataAdditionalPropertiesUnion {
@@ -33,6 +35,7 @@ pub enum SubscriptionCreateCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionCreateExternalCustomerMetadataAdditionalPropertiesUnion {
@@ -43,6 +46,7 @@ pub enum SubscriptionCreateExternalCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionCreateExternalMetadataAdditionalPropertiesUnion {
@@ -53,6 +57,7 @@ pub enum SubscriptionCreateExternalMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionCustomFieldDataAdditionalPropertiesUnion {
@@ -61,6 +66,7 @@ pub enum SubscriptionCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum SubscriptionDiscountAnyOf0Union {
@@ -140,6 +146,7 @@ impl<'de> serde::Deserialize<'de> for SubscriptionDiscountAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdate {
@@ -155,6 +162,7 @@ pub enum SubscriptionUpdate {
     SubscriptionResume(crate::v2027_01::models::subscriptions::types::SubscriptionResume),
     SubscriptionUpdateClear(crate::v2027_01::models::subscriptions::types::SubscriptionUpdateClear),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdateBaseMetadataAdditionalPropertiesUnion {
@@ -167,6 +175,7 @@ pub enum SubscriptionUpdateBaseMetadataAdditionalPropertiesUnion {
 }
 /// Determine how to handle the proration billing. If not provided, will use the
 /// default organization setting.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdateBaseProrationBehaviorUnion {
@@ -178,6 +187,7 @@ pub enum SubscriptionUpdateBaseProrationBehaviorUnion {
 /// Set or extend the trial period of the subscription. If set to `now`, the
 /// trial will end immediately and the first billing cycle will be charged
 /// synchronously. The subscription remains trialing if the payment fails.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdateBaseTrialEndUnion {
@@ -186,6 +196,7 @@ pub enum SubscriptionUpdateBaseTrialEndUnion {
 }
 /// Determine how to handle the proration billing. If not provided, will use the
 /// default organization setting.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdateSeatsProrationBehaviorUnion {
@@ -196,6 +207,7 @@ pub enum SubscriptionUpdateSeatsProrationBehaviorUnion {
 }
 /// Determine how to handle the proration billing. If not provided, will use the
 /// default organization setting.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdateUnitsProrationBehaviorUnion {
@@ -204,6 +216,7 @@ pub enum SubscriptionUpdateUnitsProrationBehaviorUnion {
     ),
     Auto(monostate::MustBe!("auto")),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum SubscriptionsCreateRequestUnion {

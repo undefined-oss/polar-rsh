@@ -23,8 +23,8 @@ impl<'a, ClientService> CustomersMembers<'a, ClientService> {
     /// Create a new member for a customer.
     ///
     /// Only B2B customers with the member management feature enabled can add
-    /// members. The authenticated user or organization must have access to
-    /// the customer's organization.
+    /// members. The authenticated user or organization must have access to the
+    /// customer's organization.
     ///
     /// **Scopes**: `members:write`
     pub fn create(

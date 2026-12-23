@@ -60,10 +60,10 @@ impl<'de> serde::Deserialize<'de> for LicenseKeyActivateConditionsKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for LicenseKeyActivateConditionsKey {
-    type Error = LicenseKeyActivateConditionsKeyValidationError;
+impl core::str::FromStr for LicenseKeyActivateConditionsKey {
+    type Err = LicenseKeyActivateConditionsKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -134,10 +134,10 @@ impl<'de> serde::Deserialize<'de> for LicenseKeyActivateConditionsValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for LicenseKeyActivateConditionsValueString {
-    type Error = LicenseKeyActivateConditionsValueStringValidationError;
+impl core::str::FromStr for LicenseKeyActivateConditionsValueString {
+    type Err = LicenseKeyActivateConditionsValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -208,10 +208,10 @@ impl<'de> serde::Deserialize<'de> for LicenseKeyActivateMetaKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for LicenseKeyActivateMetaKey {
-    type Error = LicenseKeyActivateMetaKeyValidationError;
+impl core::str::FromStr for LicenseKeyActivateMetaKey {
+    type Err = LicenseKeyActivateMetaKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -282,10 +282,10 @@ impl<'de> serde::Deserialize<'de> for LicenseKeyActivateMetaValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for LicenseKeyActivateMetaValueString {
-    type Error = LicenseKeyActivateMetaValueStringValidationError;
+impl core::str::FromStr for LicenseKeyActivateMetaValueString {
+    type Err = LicenseKeyActivateMetaValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -536,10 +536,10 @@ impl<'de> serde::Deserialize<'de> for LicenseKeyValidateConditionsKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for LicenseKeyValidateConditionsKey {
-    type Error = LicenseKeyValidateConditionsKeyValidationError;
+impl core::str::FromStr for LicenseKeyValidateConditionsKey {
+    type Err = LicenseKeyValidateConditionsKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -610,10 +610,10 @@ impl<'de> serde::Deserialize<'de> for LicenseKeyValidateConditionsValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for LicenseKeyValidateConditionsValueString {
-    type Error = LicenseKeyValidateConditionsValueStringValidationError;
+impl core::str::FromStr for LicenseKeyValidateConditionsValueString {
+    type Err = LicenseKeyValidateConditionsValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -681,10 +681,10 @@ impl<'de> serde::Deserialize<'de> for LicenseKeyValidateExternalCustomerId {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for LicenseKeyValidateExternalCustomerId {
-    type Error = LicenseKeyValidateExternalCustomerIdValidationError;
+impl core::str::FromStr for LicenseKeyValidateExternalCustomerId {
+    type Err = LicenseKeyValidateExternalCustomerIdValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

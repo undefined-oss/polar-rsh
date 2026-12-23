@@ -6,6 +6,8 @@ use crate::v2027_01::{
 };
 #[derive(Debug, Clone, Default)]
 pub struct BenefitGrantsListParams {
+    /// Filter by benefit ID.
+    pub benefit_id: Vec<crate::v2027_01::models::common::ids::BenefitId>,
     /// Filter by customer ID.
     pub customer_id: Vec<crate::v2027_01::models::common::ids::CustomerId>,
     /// Filter by benefit external ID.
@@ -38,6 +40,9 @@ impl crate::v2027_01::query::EncodeQuery for BenefitGrantsListParams {
     #[allow(clippy::vec_init_then_push)]
     fn scalar_params(&self) -> Vec<(&'static str, String)> {
         let mut params = Vec::new();
+        for value in &self.benefit_id {
+            params.push(("benefit_id", value.to_string()));
+        }
         for value in &self.customer_id {
             params.push(("customer_id", value.to_string()));
         }

@@ -31,18 +31,28 @@ impl AuthorizationCodeTokenRequest {
 }
 #[derive(Debug, Clone)]
 pub struct AuthorizeOrganizationRequired {
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
-    pub slug: String,
-    pub name: String,
+    pub slug: Option<String>,
+    pub name: Option<String>,
     pub avatar_url: Option<String>,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
 pub struct AuthorizeOrganization {
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
-    pub slug: String,
-    pub name: String,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub slug: Option<String>,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub name: Option<String>,
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
@@ -52,6 +62,7 @@ pub struct AuthorizeOrganization {
 impl AuthorizeOrganization {
     pub fn new(required: AuthorizeOrganizationRequired) -> Self {
         Self {
+            display_name: required.display_name,
             id: required.id,
             slug: required.slug,
             name: required.name,
@@ -734,8 +745,6 @@ impl RefreshTokenRequest {
 #[derive(Debug, Clone)]
 pub struct RevokeTokenRequestRequired {
     pub token: String,
-    pub client_id: String,
-    pub client_secret: String,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
@@ -746,8 +755,18 @@ pub struct RevokeTokenRequest {
     pub token_type_hint: presence_rs::Presence<
         crate::v2027_01::models::oauth2::enums::RevokeTokenRequestTokenTypeHint,
     >,
-    pub client_id: String,
-    pub client_secret: String,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub client_id: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub client_secret: Option<String>,
 }
 #[allow(clippy::type_complexity)]
 impl RevokeTokenRequest {
@@ -755,8 +774,8 @@ impl RevokeTokenRequest {
         Self {
             token: required.token,
             token_type_hint: presence_rs::Presence::Absent,
-            client_id: required.client_id,
-            client_secret: required.client_secret,
+            client_id: None,
+            client_secret: None,
         }
     }
 
@@ -766,6 +785,18 @@ impl RevokeTokenRequest {
         value: crate::v2027_01::models::oauth2::enums::RevokeTokenRequestTokenTypeHint,
     ) -> Self {
         self.token_type_hint = presence_rs::Presence::Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn client_id(mut self, value: impl Into<String>) -> Self {
+        self.client_id = Some(value.into());
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn client_secret(mut self, value: impl Into<String>) -> Self {
+        self.client_secret = Some(value.into());
         self
     }
 }

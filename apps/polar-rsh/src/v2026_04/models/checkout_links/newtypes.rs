@@ -60,10 +60,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkCreateProductMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkCreateProductMetadataKey {
-    type Error = CheckoutLinkCreateProductMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutLinkCreateProductMetadataKey {
+    type Err = CheckoutLinkCreateProductMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -134,10 +134,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkCreateProductMetadataValueStri
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkCreateProductMetadataValueString {
-    type Error = CheckoutLinkCreateProductMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutLinkCreateProductMetadataValueString {
+    type Err = CheckoutLinkCreateProductMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -208,10 +208,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkCreateProductPriceMetadataKey 
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkCreateProductPriceMetadataKey {
-    type Error = CheckoutLinkCreateProductPriceMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutLinkCreateProductPriceMetadataKey {
+    type Err = CheckoutLinkCreateProductPriceMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -282,10 +282,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkCreateProductPriceMetadataValu
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkCreateProductPriceMetadataValueString {
-    type Error = CheckoutLinkCreateProductPriceMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutLinkCreateProductPriceMetadataValueString {
+    type Err = CheckoutLinkCreateProductPriceMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1022,10 +1022,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkCreateProductsMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkCreateProductsMetadataKey {
-    type Error = CheckoutLinkCreateProductsMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutLinkCreateProductsMetadataKey {
+    type Err = CheckoutLinkCreateProductsMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1096,10 +1096,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkCreateProductsMetadataValueStr
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkCreateProductsMetadataValueString {
-    type Error = CheckoutLinkCreateProductsMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutLinkCreateProductsMetadataValueString {
+    type Err = CheckoutLinkCreateProductsMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1501,10 +1501,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkMetadataKey {
-    type Error = CheckoutLinkMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutLinkMetadataKey {
+    type Err = CheckoutLinkMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1575,10 +1575,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutLinkMetadataValueString {
-    type Error = CheckoutLinkMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutLinkMetadataValueString {
+    type Err = CheckoutLinkMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

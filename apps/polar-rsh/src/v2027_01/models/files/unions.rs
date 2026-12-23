@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "service", deny_unknown_fields)]
 pub enum FileCreate {
@@ -70,6 +71,7 @@ pub enum FileCreate {
         version: presence_rs::Presence<String>,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "service", deny_unknown_fields)]
 pub enum FileRead {

@@ -58,7 +58,7 @@ fn mock_transport(
 async fn complete_update_covers_the_schema_and_builds_a_patch_request() {
     let fixture = super::item_stream_tests::organization(1);
     let payload = OrganizationUpdate::new()
-        .name(OrganizationName::try_from("Acme Updated").expect("valid test name"))
+        .name("Acme Updated".parse::<OrganizationName>().expect("valid test name"))
         .avatar_url(Url::parse("https://example.com/avatar.png").expect("valid test URL"))
         .email("support@example.com")
         .website(Url::parse("https://example.com/").expect("valid test URL"))
@@ -84,7 +84,7 @@ async fn complete_update_covers_the_schema_and_builds_a_patch_request() {
         .default_tax_behavior(TaxBehaviorOption::Inclusive)
         .sso_enforced(false);
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(())
             .unwrap();
@@ -128,8 +128,8 @@ fn partial_payloads_preserve_omission_false_empty_arrays_and_null() {
     assert_eq!(serde_json::to_value(OrganizationUpdate::new()).unwrap(), json!({}));
     assert_eq!(serde_json::to_value(OrganizationDisputeSettingsUpdate::new()).unwrap(), json!({}));
     let mut payload = OrganizationUpdate::new()
-        .name(OrganizationName::try_from("Old").expect("valid test name"))
-        .name(OrganizationName::try_from("New").expect("valid test name"))
+        .name("Old".parse::<OrganizationName>().expect("valid test name"))
+        .name("New".parse::<OrganizationName>().expect("valid test name"))
         .sso_enforced(true)
         .sso_enforced(false)
         .socials(vec![])
@@ -154,7 +154,7 @@ async fn both_await_styles_return_one_organization_and_forward_partial_payloads(
     let response = super::item_stream_tests::organization(1);
     for direct in [false, true] {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     StatusCode::OK,
@@ -166,7 +166,7 @@ async fn both_await_styles_return_one_organization_and_forward_partial_payloads(
         let request = client.organizations().update(
             id(),
             OrganizationUpdate::new()
-                .name(OrganizationName::try_from("Updated").expect("valid test name")),
+                .name("Updated".parse::<OrganizationName>().expect("valid test name")),
         );
         let organization = if direct { request.await } else { request.send().await }.unwrap();
         assert_eq!(organization.id, id());
@@ -178,7 +178,7 @@ async fn both_await_styles_return_one_organization_and_forward_partial_payloads(
 async fn token_override_is_forwarded_and_client_default_is_preserved() {
     let response = super::item_stream_tests::organization(1);
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(mock_transport(
                 StatusCode::OK,
@@ -192,7 +192,7 @@ async fn token_override_is_forwarded_and_client_default_is_preserved() {
         .update(id(), OrganizationUpdate::new())
         .options(RequestOptions {
             access_token: Some(
-                AccessToken::try_from("override-token").expect("nonempty test token"),
+                "override-token".parse::<AccessToken>().expect("nonempty test token"),
             ),
             ..Default::default()
         })
@@ -213,7 +213,7 @@ async fn maps_all_declared_error_responses_and_preserves_sources() {
         (StatusCode::NOT_FOUND, "ResourceNotFound"),
     ] {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     status,
@@ -246,7 +246,7 @@ async fn maps_all_declared_error_responses_and_preserves_sources() {
         assert_eq!(std::error::Error::source(&error).unwrap().to_string(), "Request rejected");
     }
     let client = PolarClient::builder(
-        AccessToken::try_from("example-token").expect("valid test token"),
+        "example-token".parse::<AccessToken>().expect("valid test token"),
     )
     .environment(PolarEnvironment::Sandbox)
     .build_with(mock_transport(
@@ -282,7 +282,7 @@ async fn malformed_or_unknown_declared_responses_fail_decoding() {
         (StatusCode::UNPROCESSABLE_ENTITY, "not-json"),
     ] {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     status,
@@ -303,7 +303,7 @@ async fn malformed_or_unknown_declared_responses_fail_decoding() {
 async fn unexpected_status_preserves_raw_body() {
     for status in [StatusCode::CREATED, StatusCode::INTERNAL_SERVER_ERROR] {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     status,
@@ -327,7 +327,7 @@ async fn construction_transport_and_body_failures_are_distinct() {
         )))
     });
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(transport)
             .unwrap();
     let invalid = client
@@ -335,7 +335,7 @@ async fn construction_transport_and_body_failures_are_distinct() {
         .update(id(), OrganizationUpdate::new())
         .options(RequestOptions {
             access_token: Some(
-                AccessToken::try_from("invalid\ntoken").expect("nonempty test token"),
+                "invalid\ntoken".parse::<AccessToken>().expect("nonempty test token"),
             ),
             ..Default::default()
         })
@@ -356,7 +356,7 @@ async fn construction_transport_and_body_failures_are_distinct() {
         Ok::<_, Infallible>(Response::new(body))
     });
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(transport)
             .unwrap();
     let failed = client.organizations().update(id(), OrganizationUpdate::new()).await;
@@ -373,7 +373,7 @@ async fn inherits_timeout_and_honors_request_override() {
         });
         let duration = if overridden { Duration::from_secs(60) } else { Duration::from_millis(10) };
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .timeout(duration)
                 .build_with(transport)
                 .unwrap();

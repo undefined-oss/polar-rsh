@@ -101,7 +101,7 @@ fn mock_pages(
 async fn yields_items_in_order_without_fetching_the_next_page_early() {
     let calls = Rc::new(Cell::new(0));
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(mock_pages(vec![page(&[1, 2], 2, 3), page(&[3], 2, 3)], calls.clone()))
             .unwrap();
     let items = client.organizations().list().items();
@@ -128,7 +128,7 @@ async fn yields_items_in_order_without_fetching_the_next_page_early() {
 async fn skips_empty_intermediate_pages() {
     let calls = Rc::new(Cell::new(0));
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(mock_pages(
                 vec![page(&[1], 3, 2), page(&[], 3, 2), page(&[2], 3, 2)],
                 calls.clone(),
@@ -152,7 +152,7 @@ async fn entirely_empty_results_end_without_yielding_items() {
     {
         let calls = Rc::new(Cell::new(0));
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .build_with(mock_pages(responses, calls.clone()))
                 .unwrap();
         let items = client.organizations().list().items();
@@ -169,7 +169,7 @@ async fn later_page_errors_are_yielded_once_then_the_stream_ends() {
     for status in [StatusCode::INTERNAL_SERVER_ERROR, StatusCode::OK] {
         let calls = Rc::new(Cell::new(0));
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .build_with(mock_pages(
                     vec![page(&[1, 2], 3, 3), (status, Bytes::from_static(b"not-json"))],
                     calls.clone(),
@@ -201,7 +201,7 @@ async fn later_page_errors_are_yielded_once_then_the_stream_ends() {
 async fn dropping_early_does_not_fetch_more_pages() {
     let calls = Rc::new(Cell::new(0));
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(mock_pages(vec![page(&[1, 2], 2, 3), page(&[3], 2, 3)], calls.clone()))
             .unwrap();
 

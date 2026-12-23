@@ -1364,6 +1364,11 @@ impl BenefitGrantSlackSharedChannelWebhook {
 #[derive(Debug, Clone)]
 pub struct WebhookBenefitCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Benefit,
 }
@@ -1383,6 +1388,14 @@ pub struct WebhookBenefitCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("benefit.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Benefit,
 }
@@ -1393,6 +1406,8 @@ impl WebhookBenefitCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1408,6 +1423,11 @@ impl WebhookBenefitCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookBenefitGrantCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1427,6 +1447,14 @@ pub struct WebhookBenefitGrantCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("benefit_grant.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1437,6 +1465,8 @@ impl WebhookBenefitGrantCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1452,6 +1482,11 @@ impl WebhookBenefitGrantCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookBenefitGrantCycledPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1472,6 +1507,14 @@ pub struct WebhookBenefitGrantCycledPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("benefit_grant.cycled"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1482,6 +1525,8 @@ impl WebhookBenefitGrantCycledPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1497,6 +1542,11 @@ impl WebhookBenefitGrantCycledPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookBenefitGrantRevokedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1516,6 +1566,14 @@ pub struct WebhookBenefitGrantRevokedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("benefit_grant.revoked"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1526,6 +1584,8 @@ impl WebhookBenefitGrantRevokedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1541,6 +1601,11 @@ impl WebhookBenefitGrantRevokedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookBenefitGrantUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1560,6 +1625,14 @@ pub struct WebhookBenefitGrantUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("benefit_grant.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::webhooks::unions::BenefitGrantWebhook,
 }
@@ -1570,6 +1643,8 @@ impl WebhookBenefitGrantUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1585,6 +1660,11 @@ impl WebhookBenefitGrantUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookBenefitUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Benefit,
 }
@@ -1604,6 +1684,14 @@ pub struct WebhookBenefitUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("benefit.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Benefit,
 }
@@ -1614,6 +1702,8 @@ impl WebhookBenefitUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1629,6 +1719,11 @@ impl WebhookBenefitUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCheckoutCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::checkouts::types::Checkout,
 }
@@ -1648,6 +1743,14 @@ pub struct WebhookCheckoutCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("checkout.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::checkouts::types::Checkout,
 }
@@ -1658,6 +1761,8 @@ impl WebhookCheckoutCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1673,6 +1778,11 @@ impl WebhookCheckoutCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCheckoutExpiredPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::checkouts::types::Checkout,
 }
@@ -1696,6 +1806,14 @@ pub struct WebhookCheckoutExpiredPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("checkout.expired"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::checkouts::types::Checkout,
 }
@@ -1706,6 +1824,8 @@ impl WebhookCheckoutExpiredPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1721,6 +1841,11 @@ impl WebhookCheckoutExpiredPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCheckoutUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::checkouts::types::Checkout,
 }
@@ -1740,6 +1865,14 @@ pub struct WebhookCheckoutUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("checkout.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::checkouts::types::Checkout,
 }
@@ -1750,6 +1883,8 @@ impl WebhookCheckoutUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1765,6 +1900,11 @@ impl WebhookCheckoutUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCustomerCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Customer,
 }
@@ -1789,6 +1929,14 @@ pub struct WebhookCustomerCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("customer.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Customer,
 }
@@ -1799,6 +1947,8 @@ impl WebhookCustomerCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1814,6 +1964,11 @@ impl WebhookCustomerCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCustomerDeletedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Customer,
 }
@@ -1833,6 +1988,14 @@ pub struct WebhookCustomerDeletedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("customer.deleted"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Customer,
 }
@@ -1843,6 +2006,8 @@ impl WebhookCustomerDeletedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1858,6 +2023,11 @@ impl WebhookCustomerDeletedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCustomerSeatAssignedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::CustomerSeat,
 }
@@ -1879,6 +2049,14 @@ pub struct WebhookCustomerSeatAssignedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("customer_seat.assigned"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::CustomerSeat,
 }
@@ -1889,6 +2067,8 @@ impl WebhookCustomerSeatAssignedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1904,6 +2084,11 @@ impl WebhookCustomerSeatAssignedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCustomerSeatClaimedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::CustomerSeat,
 }
@@ -1924,6 +2109,14 @@ pub struct WebhookCustomerSeatClaimedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("customer_seat.claimed"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::CustomerSeat,
 }
@@ -1934,6 +2127,8 @@ impl WebhookCustomerSeatClaimedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1949,6 +2144,11 @@ impl WebhookCustomerSeatClaimedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCustomerSeatRevokedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::CustomerSeat,
 }
@@ -1969,6 +2169,14 @@ pub struct WebhookCustomerSeatRevokedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("customer_seat.revoked"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::CustomerSeat,
 }
@@ -1979,6 +2187,8 @@ impl WebhookCustomerSeatRevokedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -1994,6 +2204,11 @@ impl WebhookCustomerSeatRevokedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCustomerStateChangedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::customers::unions::CustomerState,
 }
@@ -2019,6 +2234,14 @@ pub struct WebhookCustomerStateChangedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("customer.state_changed"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::customers::unions::CustomerState,
 }
@@ -2029,6 +2252,8 @@ impl WebhookCustomerStateChangedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2044,6 +2269,11 @@ impl WebhookCustomerStateChangedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookCustomerUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Customer,
 }
@@ -2068,6 +2298,14 @@ pub struct WebhookCustomerUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("customer.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::unions::Customer,
 }
@@ -2078,6 +2316,8 @@ impl WebhookCustomerUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2091,72 +2331,13 @@ impl WebhookCustomerUpdatedPayload {
     }
 }
 #[derive(Debug, Clone)]
-pub struct WebhookDeliveryRequired {
-    /// Creation timestamp of the object.
-    pub created_at: jiff::Timestamp,
-    /// Last modification timestamp of the object.
-    pub modified_at: Option<jiff::Timestamp>,
-    /// The ID of the object.
-    pub id: crate::v2027_01::models::common::ids::DeliveryId,
-    /// Whether the delivery was successful.
-    pub succeeded: bool,
-    /// The HTTP code returned by the URL. `null` if the endpoint was
-    /// unreachable.
-    pub http_code: Option<i64>,
-    /// The response body returned by the URL, or the error message if the
-    /// endpoint was unreachable.
-    pub response: Option<String>,
-    /// The webhook event sent by this delivery.
-    pub webhook_event: crate::v2027_01::models::webhooks::types::WebhookEvent,
-}
-/// A webhook delivery for a webhook event.
-#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
-#[allow(clippy::type_complexity)]
-#[serde(deny_unknown_fields)]
-pub struct WebhookDelivery {
-    /// Creation timestamp of the object.
-    pub created_at: jiff::Timestamp,
-    /// Last modification timestamp of the object.
-    #[serde(
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
-    )]
-    pub modified_at: Option<jiff::Timestamp>,
-    /// The ID of the object.
-    pub id: crate::v2027_01::models::common::ids::DeliveryId,
-    /// Whether the delivery was successful.
-    pub succeeded: bool,
-    /// The HTTP code returned by the URL. `null` if the endpoint was
-    /// unreachable.
-    #[serde(
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
-    )]
-    pub http_code: Option<i64>,
-    /// The response body returned by the URL, or the error message if the
-    /// endpoint was unreachable.
-    #[serde(
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
-    )]
-    pub response: Option<String>,
-    /// The webhook event sent by this delivery.
-    pub webhook_event: crate::v2027_01::models::webhooks::types::WebhookEvent,
-}
-#[allow(clippy::type_complexity)]
-impl WebhookDelivery {
-    pub fn new(required: WebhookDeliveryRequired) -> Self {
-        Self {
-            created_at: required.created_at,
-            modified_at: required.modified_at,
-            id: required.id,
-            succeeded: required.succeeded,
-            http_code: required.http_code,
-            response: required.response,
-            webhook_event: required.webhook_event,
-        }
-    }
-}
-#[derive(Debug, Clone)]
 pub struct WebhookDiscountCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::discounts::unions::Discount,
 }
@@ -2176,6 +2357,14 @@ pub struct WebhookDiscountCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("discount.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::discounts::unions::Discount,
 }
@@ -2186,6 +2375,8 @@ impl WebhookDiscountCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2201,6 +2392,11 @@ impl WebhookDiscountCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookDiscountDeletedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::discounts::unions::Discount,
 }
@@ -2220,6 +2416,14 @@ pub struct WebhookDiscountDeletedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("discount.deleted"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::discounts::unions::Discount,
 }
@@ -2230,6 +2434,8 @@ impl WebhookDiscountDeletedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2245,6 +2451,11 @@ impl WebhookDiscountDeletedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookDiscountUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::discounts::unions::Discount,
 }
@@ -2264,6 +2475,14 @@ pub struct WebhookDiscountUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("discount.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::discounts::unions::Discount,
 }
@@ -2274,6 +2493,8 @@ impl WebhookDiscountUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2289,6 +2510,11 @@ impl WebhookDiscountUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookDisputeCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::disputes::types::Dispute,
 }
@@ -2308,6 +2534,14 @@ pub struct WebhookDisputeCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("dispute.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::disputes::types::Dispute,
 }
@@ -2318,6 +2552,8 @@ impl WebhookDisputeCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2333,6 +2569,11 @@ impl WebhookDisputeCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookDisputeUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::disputes::types::Dispute,
 }
@@ -2352,6 +2593,14 @@ pub struct WebhookDisputeUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("dispute.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::disputes::types::Dispute,
 }
@@ -2362,6 +2611,8 @@ impl WebhookDisputeUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2391,12 +2642,10 @@ pub struct WebhookEndpointRequired {
     pub api_version: String,
     /// The format of the webhook payload.
     pub format: crate::v2027_01::models::webhooks::enums::WebhookFormat,
-    /// The secret used to sign the webhook events.
-    pub secret: String,
     /// The organization ID associated with the webhook endpoint.
     pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
     /// The events that will trigger the webhook.
-    pub events: Vec<crate::v2027_01::models::webhooks::enums::WebhookEventType>,
+    pub events: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
     /// Whether the webhook endpoint is enabled and will receive events.
     pub enabled: bool,
     /// Whether Polar signs deliveries to this endpoint with Standard Webhooks.
@@ -2434,12 +2683,10 @@ pub struct WebhookEndpoint {
     pub api_version: String,
     /// The format of the webhook payload.
     pub format: crate::v2027_01::models::webhooks::enums::WebhookFormat,
-    /// The secret used to sign the webhook events.
-    pub secret: String,
     /// The organization ID associated with the webhook endpoint.
     pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
     /// The events that will trigger the webhook.
-    pub events: Vec<crate::v2027_01::models::webhooks::enums::WebhookEventType>,
+    pub events: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
     /// Whether the webhook endpoint is enabled and will receive events.
     pub enabled: bool,
     /// Whether Polar signs deliveries to this endpoint with Standard Webhooks.
@@ -2459,7 +2706,6 @@ impl WebhookEndpoint {
             name: presence_rs::Presence::Absent,
             api_version: required.api_version,
             format: required.format,
-            secret: required.secret,
             organization_id: required.organization_id,
             events: required.events,
             enabled: required.enabled,
@@ -2482,7 +2728,7 @@ pub struct WebhookEndpointCreateRequired {
     /// The format of the webhook payload.
     pub format: crate::v2027_01::models::webhooks::enums::WebhookEndpointCreateFormat,
     /// The events that will trigger the webhook.
-    pub events: Vec<crate::v2027_01::models::webhooks::enums::WebhookEventType>,
+    pub events: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
 }
 /// Schema to create a webhook endpoint.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -2506,7 +2752,7 @@ pub struct WebhookEndpointCreate {
     /// The format of the webhook payload.
     pub format: crate::v2027_01::models::webhooks::enums::WebhookEndpointCreateFormat,
     /// The events that will trigger the webhook.
-    pub events: Vec<crate::v2027_01::models::webhooks::enums::WebhookEventType>,
+    pub events: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
     /// The organization ID associated with the webhook endpoint. **Required
     /// unless you use an organization token.**
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
@@ -2592,7 +2838,7 @@ pub struct WebhookEndpointUpdate {
         skip_serializing_if = "Option::is_none",
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
-    pub events: Option<Vec<crate::v2027_01::models::webhooks::enums::WebhookEventType>>,
+    pub events: Option<Vec<crate::v2027_01::models::common::enums::WebhookEventType>>,
     /// Whether the webhook endpoint is enabled.
     #[serde(
         default,
@@ -2648,7 +2894,7 @@ impl WebhookEndpointUpdate {
     #[allow(clippy::should_implement_trait)]
     pub fn events(
         mut self,
-        value: Vec<crate::v2027_01::models::webhooks::enums::WebhookEventType>,
+        value: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
     ) -> Self {
         self.events = Some(value);
         self
@@ -2662,37 +2908,46 @@ impl WebhookEndpointUpdate {
     }
 }
 #[derive(Debug, Clone)]
-pub struct WebhookEventRequired {
+pub struct WebhookEndpointWithSecretRequired {
+    /// An ID from your own system to reference this resource. It must be unique
+    /// within the organization for this type of resource.
+    pub external_id: Option<String>,
     /// Creation timestamp of the object.
     pub created_at: jiff::Timestamp,
     /// Last modification timestamp of the object.
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
-    pub id: crate::v2027_01::models::common::ids::EventId,
-    /// Whether this event was skipped because the webhook endpoint was
-    /// disabled.
-    pub skipped: bool,
-    /// The API version used in the payload of this event.
+    pub id: crate::v2027_01::models::common::ids::WebhookEndpointWithSecretId,
+    /// The URL where the webhook events will be sent.
+    pub url: String,
+    /// The API version that'll be used in event payloads.
     pub api_version: String,
-    /// The payload of the webhook event.
-    pub payload: Option<String>,
-    /// The type of the webhook event.
-    pub r#type: crate::v2027_01::models::webhooks::enums::WebhookEventType,
-    /// Whether this event is archived. Archived events can't be redelivered,
-    /// and the payload is not accessible anymore.
-    pub is_archived: bool,
+    /// The format of the webhook payload.
+    pub format: crate::v2027_01::models::webhooks::enums::WebhookFormat,
+    /// The secret used to sign the webhook events.
+    pub secret: String,
+    /// The organization ID associated with the webhook endpoint.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The events that will trigger the webhook.
+    pub events: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
+    /// Whether the webhook endpoint is enabled and will receive events.
+    pub enabled: bool,
+    /// Whether Polar signs deliveries to this endpoint with Standard Webhooks.
+    /// False means Polar's original HMAC over the UTF-8 bytes of the full
+    /// secret.
+    pub uses_standard_webhook_signature: bool,
 }
-/// A webhook event.
-///
-/// An event represent something that happened in the system
-/// that should be sent to the webhook endpoint.
-///
-/// It can be delivered multiple times until it's marked as succeeded,
-/// each one creating a new delivery.
+/// A webhook endpoint with its newly issued signing secret.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
-pub struct WebhookEvent {
+pub struct WebhookEndpointWithSecret {
+    /// An ID from your own system to reference this resource. It must be unique
+    /// within the organization for this type of resource.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_id: Option<String>,
     /// Creation timestamp of the object.
     pub created_at: jiff::Timestamp,
     /// Last modification timestamp of the object.
@@ -2701,67 +2956,66 @@ pub struct WebhookEvent {
     )]
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
-    pub id: crate::v2027_01::models::common::ids::EventId,
-    /// Last HTTP code returned by the URL. `null` if no delviery has been
-    /// attempted or if the endpoint was unreachable.
+    pub id: crate::v2027_01::models::common::ids::WebhookEndpointWithSecretId,
+    /// The URL where the webhook events will be sent.
+    pub url: String,
+    /// An optional name for the webhook endpoint to help organize and identify
+    /// it.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-    pub last_http_code: presence_rs::Presence<i64>,
-    /// Whether this event was successfully delivered. `null` if no delivery has
-    /// been attempted.
-    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-    pub succeeded: presence_rs::Presence<bool>,
-    /// Whether this event was skipped because the webhook endpoint was
-    /// disabled.
-    pub skipped: bool,
-    /// The API version used in the payload of this event.
+    pub name: presence_rs::Presence<String>,
+    /// The API version that'll be used in event payloads.
     pub api_version: String,
-    /// The payload of the webhook event.
-    #[serde(
-        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
-    )]
-    pub payload: Option<String>,
-    /// The type of the webhook event.
-    pub r#type: crate::v2027_01::models::webhooks::enums::WebhookEventType,
-    /// Whether this event is archived. Archived events can't be redelivered,
-    /// and the payload is not accessible anymore.
-    pub is_archived: bool,
+    /// The format of the webhook payload.
+    pub format: crate::v2027_01::models::webhooks::enums::WebhookFormat,
+    /// The secret used to sign the webhook events.
+    pub secret: String,
+    /// The organization ID associated with the webhook endpoint.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The events that will trigger the webhook.
+    pub events: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
+    /// Whether the webhook endpoint is enabled and will receive events.
+    pub enabled: bool,
+    /// Whether Polar signs deliveries to this endpoint with Standard Webhooks.
+    /// False means Polar's original HMAC over the UTF-8 bytes of the full
+    /// secret.
+    pub uses_standard_webhook_signature: bool,
 }
 #[allow(clippy::type_complexity)]
-impl WebhookEvent {
-    pub fn new(required: WebhookEventRequired) -> Self {
+impl WebhookEndpointWithSecret {
+    pub fn new(required: WebhookEndpointWithSecretRequired) -> Self {
         Self {
+            external_id: required.external_id,
             created_at: required.created_at,
             modified_at: required.modified_at,
             id: required.id,
-            last_http_code: presence_rs::Presence::Absent,
-            succeeded: presence_rs::Presence::Absent,
-            skipped: required.skipped,
+            url: required.url,
+            name: presence_rs::Presence::Absent,
             api_version: required.api_version,
-            payload: required.payload,
-            r#type: required.r#type,
-            is_archived: required.is_archived,
+            format: required.format,
+            secret: required.secret,
+            organization_id: required.organization_id,
+            events: required.events,
+            enabled: required.enabled,
+            uses_standard_webhook_signature: required.uses_standard_webhook_signature,
         }
     }
 
-    /// Last HTTP code returned by the URL. `null` if no delviery has been
-    /// attempted or if the endpoint was unreachable.
+    /// An optional name for the webhook endpoint to help organize and identify
+    /// it.
     #[allow(clippy::should_implement_trait)]
-    pub fn last_http_code(mut self, value: i64) -> Self {
-        self.last_http_code = presence_rs::Presence::Some(value);
-        self
-    }
-
-    /// Whether this event was successfully delivered. `null` if no delivery has
-    /// been attempted.
-    #[allow(clippy::should_implement_trait)]
-    pub fn succeeded(mut self, value: bool) -> Self {
-        self.succeeded = presence_rs::Presence::Some(value);
+    pub fn name(mut self, value: impl Into<String>) -> Self {
+        self.name = presence_rs::Presence::Some(value.into());
         self
     }
 }
 #[derive(Debug, Clone)]
 pub struct WebhookMemberCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Member,
 }
@@ -2786,6 +3040,14 @@ pub struct WebhookMemberCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("member.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Member,
 }
@@ -2796,6 +3058,8 @@ impl WebhookMemberCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2811,6 +3075,11 @@ impl WebhookMemberCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookMemberDeletedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Member,
 }
@@ -2833,6 +3102,14 @@ pub struct WebhookMemberDeletedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("member.deleted"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Member,
 }
@@ -2843,6 +3120,8 @@ impl WebhookMemberDeletedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2858,6 +3137,11 @@ impl WebhookMemberDeletedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookMemberUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Member,
 }
@@ -2880,6 +3164,14 @@ pub struct WebhookMemberUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("member.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Member,
 }
@@ -2890,6 +3182,8 @@ impl WebhookMemberUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2905,6 +3199,11 @@ impl WebhookMemberUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookOrderCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -2938,6 +3237,14 @@ pub struct WebhookOrderCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("order.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -2948,6 +3255,8 @@ impl WebhookOrderCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -2963,6 +3272,11 @@ impl WebhookOrderCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookOrderPaidPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -2985,6 +3299,14 @@ pub struct WebhookOrderPaidPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("order.paid"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -2995,6 +3317,8 @@ impl WebhookOrderPaidPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3010,6 +3334,11 @@ impl WebhookOrderPaidPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookOrderRefundedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -3029,6 +3358,14 @@ pub struct WebhookOrderRefundedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("order.refunded"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -3039,6 +3376,8 @@ impl WebhookOrderRefundedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3054,6 +3393,11 @@ impl WebhookOrderRefundedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookOrderUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -3078,6 +3422,14 @@ pub struct WebhookOrderUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("order.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::orders::types::Order,
 }
@@ -3088,6 +3440,8 @@ impl WebhookOrderUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3103,6 +3457,11 @@ impl WebhookOrderUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookOrganizationUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::organizations::types::Organization,
 }
@@ -3122,6 +3481,14 @@ pub struct WebhookOrganizationUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("organization.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::organizations::types::Organization,
 }
@@ -3132,6 +3499,8 @@ impl WebhookOrganizationUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3147,6 +3516,11 @@ impl WebhookOrganizationUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookProductCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Product,
 }
@@ -3166,6 +3540,14 @@ pub struct WebhookProductCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("product.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Product,
 }
@@ -3176,6 +3558,8 @@ impl WebhookProductCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3191,6 +3575,11 @@ impl WebhookProductCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookProductUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Product,
 }
@@ -3210,6 +3599,14 @@ pub struct WebhookProductUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("product.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::common::types::Product,
 }
@@ -3220,6 +3617,8 @@ impl WebhookProductUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3235,6 +3634,11 @@ impl WebhookProductUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookRefundCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::refunds::types::Refund,
 }
@@ -3254,6 +3658,14 @@ pub struct WebhookRefundCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("refund.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::refunds::types::Refund,
 }
@@ -3264,6 +3676,8 @@ impl WebhookRefundCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3279,6 +3693,11 @@ impl WebhookRefundCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookRefundUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::refunds::types::Refund,
 }
@@ -3298,6 +3717,14 @@ pub struct WebhookRefundUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("refund.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::refunds::types::Refund,
 }
@@ -3308,6 +3735,8 @@ impl WebhookRefundUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3323,6 +3752,11 @@ impl WebhookRefundUpdatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionActivePayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3344,6 +3778,14 @@ pub struct WebhookSubscriptionActivePayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.active"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3354,6 +3796,8 @@ impl WebhookSubscriptionActivePayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3369,6 +3813,11 @@ impl WebhookSubscriptionActivePayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionCanceledPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3389,6 +3838,14 @@ pub struct WebhookSubscriptionCanceledPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.canceled"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3399,6 +3856,8 @@ impl WebhookSubscriptionCanceledPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3414,6 +3873,11 @@ impl WebhookSubscriptionCanceledPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionCreatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3436,6 +3900,14 @@ pub struct WebhookSubscriptionCreatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.created"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3446,6 +3918,8 @@ impl WebhookSubscriptionCreatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3461,6 +3935,11 @@ impl WebhookSubscriptionCreatedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionCycledPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3488,6 +3967,14 @@ pub struct WebhookSubscriptionCycledPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.cycled"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3498,6 +3985,8 @@ impl WebhookSubscriptionCycledPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3513,6 +4002,11 @@ impl WebhookSubscriptionCycledPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionMigratedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
     /// The billing provider the subscription was migrated from.
@@ -3541,6 +4035,14 @@ pub struct WebhookSubscriptionMigratedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.migrated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
     /// The billing provider the subscription was migrated from.
@@ -3555,6 +4057,8 @@ impl WebhookSubscriptionMigratedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
             provider: required.provider,
@@ -3572,6 +4076,11 @@ impl WebhookSubscriptionMigratedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionPastDuePayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3599,6 +4108,14 @@ pub struct WebhookSubscriptionPastDuePayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.past_due"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3609,6 +4126,8 @@ impl WebhookSubscriptionPastDuePayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3624,6 +4143,11 @@ impl WebhookSubscriptionPastDuePayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionPausedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3648,6 +4172,14 @@ pub struct WebhookSubscriptionPausedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.paused"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3658,6 +4190,8 @@ impl WebhookSubscriptionPausedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3673,6 +4207,11 @@ impl WebhookSubscriptionPausedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionResumedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3694,6 +4233,14 @@ pub struct WebhookSubscriptionResumedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.resumed"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3704,6 +4251,8 @@ impl WebhookSubscriptionResumedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3719,6 +4268,11 @@ impl WebhookSubscriptionResumedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionRevokedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3743,6 +4297,14 @@ pub struct WebhookSubscriptionRevokedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.revoked"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3753,6 +4315,8 @@ impl WebhookSubscriptionRevokedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3768,6 +4332,11 @@ impl WebhookSubscriptionRevokedPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionUncanceledPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3791,6 +4360,14 @@ pub struct WebhookSubscriptionUncanceledPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.uncanceled"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3801,6 +4378,8 @@ impl WebhookSubscriptionUncanceledPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }
@@ -3816,6 +4395,11 @@ impl WebhookSubscriptionUncanceledPayload {
 #[derive(Debug, Clone)]
 pub struct WebhookSubscriptionUpdatedPayloadRequired {
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3843,6 +4427,14 @@ pub struct WebhookSubscriptionUpdatedPayload {
     pub event_id: Option<crate::v2027_01::models::common::ids::EventId>,
     pub r#type: monostate::MustBe!("subscription.updated"),
     pub timestamp: jiff::Timestamp,
+    /// The ID of the organization that triggered the event.
+    pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// The external ID the platform set when it created the organization. It
+    /// cannot be changed. If the platform omitted it, this field is null.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_organization_id: Option<String>,
     pub api_version: String,
     pub data: crate::v2027_01::models::subscriptions::types::Subscription,
 }
@@ -3853,6 +4445,8 @@ impl WebhookSubscriptionUpdatedPayload {
             event_id: None,
             r#type: Default::default(),
             timestamp: required.timestamp,
+            organization_id: required.organization_id,
+            external_organization_id: required.external_organization_id,
             api_version: required.api_version,
             data: required.data,
         }

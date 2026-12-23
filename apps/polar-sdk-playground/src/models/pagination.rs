@@ -17,9 +17,7 @@ pub struct ListResource<T> {
 
 impl Pagination {
     pub fn next_page(&self, current: NonZeroU64) -> Option<NonZeroU64> {
-        let max_page = u64::try_from(self.max_page).ok()?;
-
-        if current.get() >= max_page {
+        if current.get() >= self.max_page {
             return None;
         }
 
@@ -40,7 +38,7 @@ impl TryFrom<u8> for PageLimit {
     type Error = PageLimitValidationError;
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
-        if value < 1 || value > 100 {
+        if !(1..=100).contains(&value) {
             return Err(PageLimitValidationError(value));
         }
 

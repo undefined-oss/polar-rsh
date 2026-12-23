@@ -1,16 +1,16 @@
 pub mod authorize;
 pub mod clients;
 pub mod enums;
+pub mod introspect_token;
 pub mod newtypes;
-pub mod oauth2_introspect_token;
-pub mod oauth2_request_token;
-pub mod oauth2_revoke_token;
+pub mod request_token;
+pub mod revoke_token;
 pub mod types;
 pub mod unions;
 pub mod userinfo;
 pub use self::{
-    authorize::*, clients::Oauth2Clients, enums::*, newtypes::*, oauth2_introspect_token::*,
-    oauth2_request_token::*, oauth2_revoke_token::*, types::*, unions::*, userinfo::*,
+    authorize::*, clients::Oauth2Clients, enums::*, introspect_token::*, newtypes::*,
+    request_token::*, revoke_token::*, types::*, unions::*, userinfo::*,
 };
 pub struct Oauth2<'a, ClientService> {
     client: &'a crate::v2026_04::client::PolarClient<ClientService>,
@@ -29,11 +29,11 @@ impl<'a, ClientService> Oauth2<'a, ClientService> {
     }
 
     /// Get information about an access token.
-    pub fn oauth2_introspect_token(
+    pub fn introspect_token(
         &self,
         payload: crate::v2026_04::models::oauth2::types::IntrospectTokenRequest,
-    ) -> crate::v2026_04::models::oauth2::Oauth2Oauth2IntrospectToken<'a, ClientService> {
-        crate::v2026_04::models::oauth2::Oauth2Oauth2IntrospectToken {
+    ) -> crate::v2026_04::models::oauth2::Oauth2IntrospectToken<'a, ClientService> {
+        crate::v2026_04::models::oauth2::Oauth2IntrospectToken {
             client: self.client,
             options: crate::v2026_04::client::RequestOptions::default(),
             payload,
@@ -41,11 +41,11 @@ impl<'a, ClientService> Oauth2<'a, ClientService> {
     }
 
     /// Request an access token using a valid grant.
-    pub fn oauth2_request_token(
+    pub fn request_token(
         &self,
-        payload: crate::v2026_04::models::oauth2::unions::Oauth2Oauth2RequestTokenRequestUnion,
-    ) -> crate::v2026_04::models::oauth2::Oauth2Oauth2RequestToken<'a, ClientService> {
-        crate::v2026_04::models::oauth2::Oauth2Oauth2RequestToken {
+        payload: crate::v2026_04::models::oauth2::unions::Oauth2RequestTokenRequestUnion,
+    ) -> crate::v2026_04::models::oauth2::Oauth2RequestToken<'a, ClientService> {
+        crate::v2026_04::models::oauth2::Oauth2RequestToken {
             client: self.client,
             options: crate::v2026_04::client::RequestOptions::default(),
             payload,
@@ -53,11 +53,11 @@ impl<'a, ClientService> Oauth2<'a, ClientService> {
     }
 
     /// Revoke an access token or a refresh token.
-    pub fn oauth2_revoke_token(
+    pub fn revoke_token(
         &self,
         payload: crate::v2026_04::models::oauth2::types::RevokeTokenRequest,
-    ) -> crate::v2026_04::models::oauth2::Oauth2Oauth2RevokeToken<'a, ClientService> {
-        crate::v2026_04::models::oauth2::Oauth2Oauth2RevokeToken {
+    ) -> crate::v2026_04::models::oauth2::Oauth2RevokeToken<'a, ClientService> {
+        crate::v2026_04::models::oauth2::Oauth2RevokeToken {
             client: self.client,
             options: crate::v2026_04::client::RequestOptions::default(),
             payload,

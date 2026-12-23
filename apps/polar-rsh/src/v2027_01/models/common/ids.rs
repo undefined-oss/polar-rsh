@@ -238,6 +238,29 @@ impl ::std::default::Default for CatalogId {
         Self(uuid::Uuid::new_v4())
     }
 }
+/// ID of the catalog migration that scheduled this update. `null` if the update
+/// wasn't scheduled by a catalog migration.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Display,
+    Eq,
+    From,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    Deref,
+    Hash,
+    Deserialize,
+    Serialize,
+)]
+pub struct CatalogMigrationId(uuid::Uuid);
+impl ::std::default::Default for CatalogMigrationId {
+    fn default() -> Self {
+        Self(uuid::Uuid::new_v4())
+    }
+}
 /// Optional mapping of product IDs to a list of ad-hoc prices to create for
 /// that product. If not set, catalog prices of the product will be used.
 #[derive(
@@ -1140,6 +1163,50 @@ impl ::std::default::Default for PendingSubscriptionUpdateId {
         Self(uuid::Uuid::new_v4())
     }
 }
+/// ID of the platform that manages the organization.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Display,
+    Eq,
+    From,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    Deref,
+    Hash,
+    Deserialize,
+    Serialize,
+)]
+pub struct PlatformId(uuid::Uuid);
+impl ::std::default::Default for PlatformId {
+    fn default() -> Self {
+        Self(uuid::Uuid::new_v4())
+    }
+}
+/// The ID of the object.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Display,
+    Eq,
+    From,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    Deref,
+    Hash,
+    Deserialize,
+    Serialize,
+)]
+pub struct PlatformWebhookEndpointWithSecretId(uuid::Uuid);
+impl ::std::default::Default for PlatformWebhookEndpointWithSecretId {
+    fn default() -> Self {
+        Self(uuid::Uuid::new_v4())
+    }
+}
 /// List of file IDs. Each one must be on the same organization as the product,
 /// of type `product_media` and correctly uploaded.
 #[derive(
@@ -1379,6 +1446,28 @@ impl ::std::default::Default for ValidatedLicenseKeyId {
 )]
 pub struct WebTokenRequestSubId(uuid::Uuid);
 impl ::std::default::Default for WebTokenRequestSubId {
+    fn default() -> Self {
+        Self(uuid::Uuid::new_v4())
+    }
+}
+/// The ID of the object.
+#[derive(
+    Debug,
+    Clone,
+    Copy,
+    Display,
+    Eq,
+    From,
+    Ord,
+    PartialEq,
+    PartialOrd,
+    Deref,
+    Hash,
+    Deserialize,
+    Serialize,
+)]
+pub struct WebhookEndpointWithSecretId(uuid::Uuid);
+impl ::std::default::Default for WebhookEndpointWithSecretId {
     fn default() -> Self {
         Self(uuid::Uuid::new_v4())
     }

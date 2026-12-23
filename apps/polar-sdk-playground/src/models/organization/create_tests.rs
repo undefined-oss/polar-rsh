@@ -21,8 +21,8 @@ use crate::{
 
 fn payload() -> OrganizationCreate {
     OrganizationCreate::new(OrganizationCreateRequired {
-        name: OrganizationName::try_from("Acme").expect("valid test name"),
-        slug: OrganizationSlug::try_from("acme").expect("valid test slug"),
+        name: "Acme".parse::<OrganizationName>().expect("valid test name"),
+        slug: "acme".parse::<OrganizationSlug>().expect("valid test slug"),
     })
 }
 
@@ -60,7 +60,7 @@ fn mock_transport(
 #[tokio::test]
 async fn builds_minimal_and_fluent_json_payloads() {
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(())
             .unwrap();
@@ -114,13 +114,13 @@ async fn builds_minimal_and_fluent_json_payloads() {
 #[test]
 fn token_override_is_sensitive_and_does_not_change_the_client_default() {
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(())
             .unwrap();
     let request = create(&client, payload())
         .options(RequestOptions {
             access_token: Some(
-                AccessToken::try_from("override-token").expect("nonempty test token"),
+                "override-token".parse::<AccessToken>().expect("nonempty test token"),
             ),
             ..Default::default()
         })
@@ -190,7 +190,7 @@ async fn nested_settings_are_serialized_and_repeated_setters_replace_them() {
         .customer_email_settings(emails)
         .customer_portal_settings(portal);
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(())
             .unwrap();
     let request = create(&client, payload).build_request().unwrap();
@@ -232,7 +232,7 @@ async fn nested_settings_are_serialized_and_repeated_setters_replace_them() {
 async fn send_decodes_one_organization_from_201() {
     let expected = super::item_stream_tests::organization(1);
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(mock_transport(
                 StatusCode::CREATED,
@@ -254,7 +254,7 @@ async fn send_decodes_one_organization_from_201() {
 async fn direct_await_decodes_one_organization_from_201() {
     let expected = super::item_stream_tests::organization(2);
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(mock_transport(
                 StatusCode::CREATED,
@@ -276,7 +276,7 @@ async fn direct_await_decodes_one_organization_from_201() {
 async fn invalid_created_bodies_return_decode_errors() {
     for body in [b"not-json".as_slice(), b"{}".as_slice()] {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     StatusCode::CREATED,
@@ -294,7 +294,7 @@ async fn invalid_created_bodies_return_decode_errors() {
 
 #[tokio::test]
 async fn forbidden_response_is_a_typed_create_error_with_a_source() {
-    let client = PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+    let client = PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
         .environment(PolarEnvironment::Sandbox)
         .build_with(mock_transport(
             StatusCode::FORBIDDEN,
@@ -330,7 +330,7 @@ async fn invalid_forbidden_bodies_return_decode_errors() {
         br#"{"error":"CannotCreateOrganizationError","detail":null}"#.as_slice(),
     ] {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     StatusCode::FORBIDDEN,
@@ -349,7 +349,7 @@ async fn invalid_forbidden_bodies_return_decode_errors() {
 #[tokio::test]
 async fn validation_errors_are_typed() {
     let client = PolarClient::builder(
-        AccessToken::try_from("example-token").expect("valid test token"),
+        "example-token".parse::<AccessToken>().expect("valid test token"),
     )
     .environment(PolarEnvironment::Sandbox)
     .build_with(mock_transport(
@@ -379,7 +379,7 @@ async fn unexpected_statuses_preserve_the_response_including_200() {
         (StatusCode::INTERNAL_SERVER_ERROR, b"server failure".as_slice()),
     ] {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     status,
@@ -406,13 +406,13 @@ async fn invalid_authorization_fails_before_calling_transport() {
         std::future::ready(Ok::<_, Infallible>(Response::new(RequestBody::default())))
     });
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(transport)
             .unwrap();
     let result = create(&client, payload())
         .options(RequestOptions {
             access_token: Some(
-                AccessToken::try_from("invalid\ntoken").expect("nonempty test token"),
+                "invalid\ntoken".parse::<AccessToken>().expect("nonempty test token"),
             ),
             ..Default::default()
         })
@@ -430,7 +430,7 @@ async fn inherits_timeout_and_honors_request_override() {
             std::future::pending::<Result<Response<RequestBody>, Infallible>>()
         });
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .timeout(if overridden {
                     Duration::from_secs(60)
                 } else {

@@ -95,6 +95,25 @@ impl OrganizationDomainCreate {
     }
 }
 #[derive(Debug, Clone)]
+pub struct OrganizationDomainRequiredBySsoRequired {
+    pub detail: String,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+#[derive(thiserror::Error)]
+#[error("{self:?}")]
+pub struct OrganizationDomainRequiredBySso {
+    pub error: monostate::MustBe!("OrganizationDomainRequiredBySSO"),
+    pub detail: String,
+}
+#[allow(clippy::type_complexity)]
+impl OrganizationDomainRequiredBySso {
+    pub fn new(required: OrganizationDomainRequiredBySsoRequired) -> Self {
+        Self { error: Default::default(), detail: required.detail }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct OrganizationDomainVerificationFailedRequired {
     pub detail: String,
 }

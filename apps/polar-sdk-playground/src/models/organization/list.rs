@@ -132,7 +132,7 @@ impl<'a, ClientService> ListOrganizations<'a, ClientService> {
     pub(crate) fn build_request(&self) -> Result<http::Request<RequestBody>, BuildRequestError> {
         let query_params =
             self.params.as_ref().map_or_default(ListOrganizationsParams::encode_query);
-        let mut path = format!("v1/organizations/");
+        let mut path = "v1/organizations/".to_string();
 
         if !query_params.is_empty() {
             path.push_str(format!("?{query_params}").as_ref());
@@ -293,7 +293,7 @@ mod list_params_tests {
     #[test]
     fn encodes_filters_pagination_and_sorting_in_priority_order() {
         let params = ListOrganizationsParams {
-            slug: Some(OrganizationSlug::try_from("acme").expect("valid test slug")),
+            slug: Some("acme".parse::<OrganizationSlug>().expect("valid test slug")),
             page: NonZeroU64::new(2),
             limit: Some(PageLimit::try_from(20).expect("valid test limit")),
             sorting: vec![
@@ -311,7 +311,7 @@ mod list_params_tests {
     #[test]
     fn escapes_slug_and_omits_unspecified_parameters() {
         let params = ListOrganizationsParams {
-            slug: Some(OrganizationSlug::try_from("acme & sons+50%?x=1").expect("valid test slug")),
+            slug: Some("acme & sons+50%?x=1".parse::<OrganizationSlug>().expect("valid test slug")),
             ..Default::default()
         };
 
@@ -383,7 +383,7 @@ mod list_execution_tests {
     #[tokio::test]
     async fn send_decodes_an_empty_page() {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(http::StatusCode::OK, EMPTY_PAGE, None))
                 .unwrap();
@@ -397,7 +397,7 @@ mod list_execution_tests {
     #[tokio::test]
     async fn direct_await_decodes_an_empty_page_and_forwards_query_params() {
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(
                     http::StatusCode::OK,
@@ -406,7 +406,7 @@ mod list_execution_tests {
                 ))
                 .unwrap();
         let params = ListOrganizationsParams {
-            slug: Some(OrganizationSlug::try_from("acme & sons").unwrap()),
+            slug: Some("acme & sons".parse::<OrganizationSlug>().unwrap()),
             page: NonZeroU64::new(2),
             limit: Some(PageLimit::try_from(20).expect("valid test limit")),
             sorting: vec![
@@ -426,7 +426,7 @@ mod list_execution_tests {
         let body =
             br#"{"detail":[{"loc":["query","limit"],"msg":"Invalid limit","type":"value_error"}]}"#;
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .environment(PolarEnvironment::Sandbox)
                 .build_with(mock_transport(http::StatusCode::UNPROCESSABLE_ENTITY, body, None))
                 .unwrap();
@@ -451,7 +451,7 @@ mod list_execution_tests {
             (http::StatusCode::UNPROCESSABLE_ENTITY, b"not-json".as_slice()),
         ] {
             let client = PolarClient::builder(
-                AccessToken::try_from("example-token").expect("valid test token"),
+                "example-token".parse::<AccessToken>().expect("valid test token"),
             )
             .environment(PolarEnvironment::Sandbox)
             .build_with(mock_transport(status, body, None))
@@ -475,7 +475,7 @@ mod list_execution_tests {
             (http::StatusCode::INTERNAL_SERVER_ERROR, b"server failure".as_slice()),
         ] {
             let client = PolarClient::builder(
-                AccessToken::try_from("example-token").expect("valid test token"),
+                "example-token".parse::<AccessToken>().expect("valid test token"),
             )
             .environment(PolarEnvironment::Sandbox)
             .build_with(mock_transport(expected_status, expected_body, None))
@@ -500,7 +500,7 @@ mod list_execution_tests {
             std::future::pending::<Result<http::Response<RequestBody>, Infallible>>()
         });
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .timeout(Duration::from_millis(10))
                 .build_with(transport)
                 .unwrap();
@@ -518,7 +518,7 @@ mod list_execution_tests {
             std::future::pending::<Result<http::Response<RequestBody>, Infallible>>()
         });
         let client =
-            PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+            PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
                 .timeout(Duration::from_secs(60))
                 .build_with(transport)
                 .unwrap();
@@ -554,7 +554,7 @@ mod list_request_tests {
     };
 
     fn client() -> PolarClient<()> {
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .environment(PolarEnvironment::Sandbox)
             .build_with(())
             .unwrap()
@@ -593,7 +593,7 @@ mod list_request_tests {
     fn builds_encoded_query_preserving_sorting_order() {
         let client = client();
         let params = ListOrganizationsParams {
-            slug: Some(OrganizationSlug::try_from("acme & sons+").expect("valid test slug")),
+            slug: Some("acme & sons+".parse::<OrganizationSlug>().expect("valid test slug")),
             page: NonZeroU64::new(2),
             limit: Some(PageLimit::try_from(20).expect("valid test limit")),
             sorting: vec![
@@ -618,7 +618,7 @@ mod list_request_tests {
             .list()
             .options(RequestOptions {
                 access_token: Some(
-                    AccessToken::try_from("override-token").expect("nonempty test token"),
+                    "override-token".parse::<AccessToken>().expect("nonempty test token"),
                 ),
                 ..Default::default()
             })
@@ -641,20 +641,20 @@ mod list_request_tests {
             .list()
             .options(RequestOptions {
                 access_token: Some(
-                    AccessToken::try_from("invalid\ntoken").expect("nonempty test token"),
+                    "invalid\ntoken".parse::<AccessToken>().expect("nonempty test token"),
                 ),
                 ..Default::default()
             })
             .build_request();
 
-        assert!(matches!(result, Err(_)));
+        assert!(result.is_err());
     }
 
     #[test]
     fn params_replaces_the_previous_parameter_struct() {
         let client = client();
         let first = ListOrganizationsParams {
-            slug: Some(OrganizationSlug::try_from("old-slug").expect("valid test slug")),
+            slug: Some("old-slug".parse::<OrganizationSlug>().expect("valid test slug")),
             page: NonZeroU64::new(2),
             limit: Some(PageLimit::try_from(20).expect("valid test limit")),
             sorting: vec![(OrganizationSortField::Name, Sorting::Desc)],

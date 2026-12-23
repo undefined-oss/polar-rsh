@@ -218,7 +218,7 @@ pub struct CreateOrganization<'a, ClientService> {
 
 impl<'a, ClientService> CreateOrganization<'a, ClientService> {
     pub(crate) fn build_request(&self) -> Result<http::Request<RequestBody>, BuildRequestError> {
-        let path = format!("v1/organizations/");
+        let path = "v1/organizations/".to_string();
 
         let payload_bytes = serde_json::to_vec(&self.payload)?;
 
@@ -331,8 +331,8 @@ mod create_payload_tests {
 
     fn payload() -> OrganizationCreate {
         OrganizationCreate::new(OrganizationCreateRequired {
-            name: OrganizationName::try_from("Acme").expect("valid test name"),
-            slug: OrganizationSlug::try_from("acme").expect("valid test slug"),
+            name: "Acme".parse::<OrganizationName>().expect("valid test name"),
+            slug: "acme".parse::<OrganizationSlug>().expect("valid test slug"),
         })
     }
 

@@ -19,26 +19,6 @@ pub(super) fn resolve(
     if pagination.get("type").and_then(Value::as_str) != Some("page_limit") {
         return Err("unsupported Polar pagination type".into());
     }
-    if let Some(other) = operation.get("x-speakeasy-pagination") {
-        if other.get("type").and_then(Value::as_str) != Some("offsetLimit")
-            || other.pointer("/outputs/results").and_then(Value::as_str) != Some("$.items")
-            || other.pointer("/outputs/numPages").and_then(Value::as_str)
-                != Some("$.pagination.max_page")
-        {
-            return Err("pagination extensions disagree on the response layout".into());
-        }
-        let inputs =
-            other.get("inputs").and_then(Value::as_array).ok_or("pagination inputs are missing")?;
-        for field in ["page", "limit"] {
-            if !inputs.iter().any(|input| {
-                input.get("name").and_then(Value::as_str) == Some(field)
-                    && input.get("in").and_then(Value::as_str) == Some("parameters")
-                    && input.get("type").and_then(Value::as_str) == Some(field)
-            }) {
-                return Err(format!("pagination extension does not map {field}"));
-            }
-        }
-    }
     let item_schema = pagination.get("item_schema").ok_or("pagination item schema is missing")?;
     let (_, item_type) = component_type(item_schema, resolver.models, "pagination item")?;
     let mut pagination_fields = Vec::new();

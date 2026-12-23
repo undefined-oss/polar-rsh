@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CustomerCreate {
@@ -40,6 +41,7 @@ impl<'de> serde::Deserialize<'de> for CustomerCreate {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerIndividualCreateMetadataAdditionalPropertiesUnion {
@@ -48,6 +50,7 @@ pub enum CustomerIndividualCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerPaymentMethod {
@@ -55,6 +58,7 @@ pub enum CustomerPaymentMethod {
     PaymentMethodKrCard(crate::v2027_01::models::customers::types::PaymentMethodKrCard),
     PaymentMethodGeneric(crate::v2027_01::models::customers::types::PaymentMethodGeneric),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "status", deny_unknown_fields)]
 pub enum CustomerPaymentMethodCreateResponse {
@@ -63,6 +67,7 @@ pub enum CustomerPaymentMethodCreateResponse {
     #[serde(rename = "requires_action")]
     RequiresAction { client_secret: String },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum CustomerState {
@@ -216,6 +221,7 @@ pub enum CustomerState {
         active_meters: Vec<crate::v2027_01::models::customers::types::CustomerStateMeter>,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerStateBenefitGrantPropertiesUnion {
@@ -241,6 +247,7 @@ pub enum CustomerStateBenefitGrantPropertiesUnion {
         crate::v2027_01::models::common::types::BenefitGrantSlackSharedChannelProperties,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerStateSubscriptionCustomFieldDataAdditionalPropertiesUnion {
@@ -249,6 +256,7 @@ pub enum CustomerStateSubscriptionCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerTeamCreateMetadataAdditionalPropertiesUnion {
@@ -257,6 +265,7 @@ pub enum CustomerTeamCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerUpdateExternalIdMetadataAdditionalPropertiesUnion {
@@ -267,6 +276,7 @@ pub enum CustomerUpdateExternalIdMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerUpdateMetadataAdditionalPropertiesUnion {
@@ -275,6 +285,7 @@ pub enum CustomerUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum PaymentMethod {

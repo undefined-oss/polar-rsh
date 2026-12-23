@@ -51,9 +51,11 @@ impl<'a, ClientService> CustomerPortalOrders<'a, ClientService> {
         }
     }
 
-    /// Get an order by ID for the authenticated customer.
+    /// Get an order. Payment recovery tokens return only the amount, currency
+    /// and payment status.
     ///
     /// **Scopes**: `customer_portal:read` `customer_portal:write`
+    /// `payment_recovery`
     pub fn get(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,
@@ -97,9 +99,13 @@ impl<'a, ClientService> CustomerPortalOrders<'a, ClientService> {
         }
     }
 
-    /// Submit payment for an order for asynchronous settlement.
+    /// Submit payment for asynchronous settlement.
     ///
-    /// **Scopes**: `customer_portal:write`
+    /// A payment recovery token accepts only a replacement
+    /// shared_payment_token_id and returns the same limited fields as the
+    /// recovery order lookup.
+    ///
+    /// **Scopes**: `customer_portal:write` `payment_recovery`
     pub fn pay(
         &self,
         id: crate::v2027_01::models::common::ids::OrderId,

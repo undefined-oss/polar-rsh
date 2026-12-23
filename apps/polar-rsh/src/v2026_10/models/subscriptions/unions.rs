@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerSubscriptionUpdate {
@@ -23,6 +24,7 @@ pub enum CustomerSubscriptionUpdate {
         crate::v2026_10::models::subscriptions::types::CustomerSubscriptionUpdateClear,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionCreateCustomerMetadataAdditionalPropertiesUnion {
@@ -33,6 +35,7 @@ pub enum SubscriptionCreateCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionCreateExternalCustomerMetadataAdditionalPropertiesUnion {
@@ -43,6 +46,7 @@ pub enum SubscriptionCreateExternalCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionCustomFieldDataAdditionalPropertiesUnion {
@@ -51,6 +55,7 @@ pub enum SubscriptionCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum SubscriptionDiscountAnyOf0Union {
@@ -130,6 +135,7 @@ impl<'de> serde::Deserialize<'de> for SubscriptionDiscountAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum SubscriptionPricesItemsUnion {
@@ -177,6 +183,7 @@ impl<'de> serde::Deserialize<'de> for SubscriptionPricesItemsUnion {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdate {
@@ -192,6 +199,7 @@ pub enum SubscriptionUpdate {
     SubscriptionResume(crate::v2026_10::models::subscriptions::types::SubscriptionResume),
     SubscriptionUpdateClear(crate::v2026_10::models::subscriptions::types::SubscriptionUpdateClear),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdateBaseMetadataAdditionalPropertiesUnion {
@@ -202,12 +210,14 @@ pub enum SubscriptionUpdateBaseMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionUpdateBaseTrialEndAnyOf0Union {
     String(jiff::Timestamp),
     Now(monostate::MustBe!("now")),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum SubscriptionsCreateRequestUnion {

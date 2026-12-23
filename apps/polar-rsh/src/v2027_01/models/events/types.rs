@@ -2931,6 +2931,7 @@ pub struct EventCreateCustomerRequired {
     /// The name of the event.
     pub name: crate::v2027_01::models::events::newtypes::EventCreateCustomerName,
     /// ID of the customer in your Polar organization associated with the event.
+    /// Can't be combined with `external_customer_id` or `external_member_id`.
     pub customer_id: crate::v2027_01::models::common::ids::CustomerId,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -2979,9 +2980,11 @@ pub struct EventCreateCustomer {
     )]
     pub metadata: Option<crate::v2027_01::models::events::types::EventMetadataInput>,
     /// ID of the customer in your Polar organization associated with the event.
+    /// Can't be combined with `external_customer_id` or `external_member_id`.
     pub customer_id: crate::v2027_01::models::common::ids::CustomerId,
     /// ID of the member within the customer's organization who performed the
-    /// action. Used for member-level attribution in B2B.
+    /// action. Used for member-level attribution in B2B. Can't be combined with
+    /// `external_customer_id` or `external_member_id`.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub member_id: presence_rs::Presence<crate::v2027_01::models::common::ids::MemberId>,
 }
@@ -3057,7 +3060,8 @@ impl EventCreateCustomer {
     }
 
     /// ID of the member within the customer's organization who performed the
-    /// action. Used for member-level attribution in B2B.
+    /// action. Used for member-level attribution in B2B. Can't be combined with
+    /// `external_customer_id` or `external_member_id`.
     #[allow(clippy::should_implement_trait)]
     pub fn member_id(mut self, value: crate::v2027_01::models::common::ids::MemberId) -> Self {
         self.member_id = presence_rs::Presence::Some(value);
@@ -3068,7 +3072,8 @@ impl EventCreateCustomer {
 pub struct EventCreateExternalCustomerRequired {
     /// The name of the event.
     pub name: crate::v2027_01::models::events::newtypes::EventCreateExternalCustomerName,
-    /// ID of the customer in your system associated with the event.
+    /// ID of the customer in your system associated with the event. Can't be
+    /// combined with `customer_id` or `member_id`.
     pub external_customer_id: String,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -3116,10 +3121,12 @@ pub struct EventCreateExternalCustomer {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub metadata: Option<crate::v2027_01::models::events::types::EventMetadataInput>,
-    /// ID of the customer in your system associated with the event.
+    /// ID of the customer in your system associated with the event. Can't be
+    /// combined with `customer_id` or `member_id`.
     pub external_customer_id: String,
     /// ID of the member in your system within the customer's organization who
-    /// performed the action. Used for member-level attribution in B2B.
+    /// performed the action. Used for member-level attribution in B2B. Can't be
+    /// combined with `customer_id` or `member_id`.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub external_member_id: presence_rs::Presence<String>,
 }
@@ -3195,7 +3202,8 @@ impl EventCreateExternalCustomer {
     }
 
     /// ID of the member in your system within the customer's organization who
-    /// performed the action. Used for member-level attribution in B2B.
+    /// performed the action. Used for member-level attribution in B2B. Can't be
+    /// combined with `customer_id` or `member_id`.
     #[allow(clippy::should_implement_trait)]
     pub fn external_member_id(mut self, value: impl Into<String>) -> Self {
         self.external_member_id = presence_rs::Presence::Some(value.into());
@@ -3460,6 +3468,43 @@ pub struct LlmMetadata {
     pub response: presence_rs::Presence<String>,
     /// The number of LLM input tokens used for the event.
     pub input_tokens: crate::v2027_01::models::events::newtypes::LlmMetadataInputTokens,
+    /// The number of LLM input tokens neither read from nor written to the
+    /// cache. `input_tokens` is the sum of `uncached_input_tokens`,
+    /// `cache_read_input_tokens` and `cache_write_input_tokens`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub uncached_input_tokens:
+        Option<crate::v2027_01::models::events::newtypes::LlmMetadataUncachedInputTokens>,
+    /// The number of LLM input tokens read from the cache. Part of
+    /// `input_tokens`. Replaces the deprecated `cached_input_tokens`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub cache_read_input_tokens:
+        Option<crate::v2027_01::models::events::newtypes::LlmMetadataCacheReadInputTokens>,
+    /// The number of LLM input tokens written to the cache, with any retention.
+    /// Part of `input_tokens`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub cache_write_input_tokens:
+        Option<crate::v2027_01::models::events::newtypes::LlmMetadataCacheWriteInputTokens>,
+    /// The part of `cache_write_input_tokens` written to the cache with a
+    /// 1-hour retention.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub cache_write_1h_input_tokens:
+        Option<crate::v2027_01::models::events::newtypes::LlmMetadataCacheWrite1hInputTokens>,
     /// The number of LLM cached tokens that were used for the event.
     #[serde(
         default,
@@ -3470,6 +3515,15 @@ pub struct LlmMetadata {
         Option<crate::v2027_01::models::events::newtypes::LlmMetadataCachedInputTokens>,
     /// The number of LLM output tokens used for the event.
     pub output_tokens: crate::v2027_01::models::events::newtypes::LlmMetadataOutputTokens,
+    /// The number of LLM reasoning (thinking) tokens used for the event. Part
+    /// of `output_tokens`.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub reasoning_output_tokens:
+        Option<crate::v2027_01::models::events::newtypes::LlmMetadataReasoningOutputTokens>,
     /// The total number of LLM tokens used for the event.
     pub total_tokens: crate::v2027_01::models::events::newtypes::LlmMetadataTotalTokens,
 }
@@ -3482,8 +3536,13 @@ impl LlmMetadata {
             prompt: presence_rs::Presence::Absent,
             response: presence_rs::Presence::Absent,
             input_tokens: required.input_tokens,
+            uncached_input_tokens: None,
+            cache_read_input_tokens: None,
+            cache_write_input_tokens: None,
+            cache_write_1h_input_tokens: None,
             cached_input_tokens: None,
             output_tokens: required.output_tokens,
+            reasoning_output_tokens: None,
             total_tokens: required.total_tokens,
         }
     }
@@ -3502,6 +3561,51 @@ impl LlmMetadata {
         self
     }
 
+    /// The number of LLM input tokens neither read from nor written to the
+    /// cache. `input_tokens` is the sum of `uncached_input_tokens`,
+    /// `cache_read_input_tokens` and `cache_write_input_tokens`.
+    #[allow(clippy::should_implement_trait)]
+    pub fn uncached_input_tokens(
+        mut self,
+        value: crate::v2027_01::models::events::newtypes::LlmMetadataUncachedInputTokens,
+    ) -> Self {
+        self.uncached_input_tokens = Some(value);
+        self
+    }
+
+    /// The number of LLM input tokens read from the cache. Part of
+    /// `input_tokens`. Replaces the deprecated `cached_input_tokens`.
+    #[allow(clippy::should_implement_trait)]
+    pub fn cache_read_input_tokens(
+        mut self,
+        value: crate::v2027_01::models::events::newtypes::LlmMetadataCacheReadInputTokens,
+    ) -> Self {
+        self.cache_read_input_tokens = Some(value);
+        self
+    }
+
+    /// The number of LLM input tokens written to the cache, with any retention.
+    /// Part of `input_tokens`.
+    #[allow(clippy::should_implement_trait)]
+    pub fn cache_write_input_tokens(
+        mut self,
+        value: crate::v2027_01::models::events::newtypes::LlmMetadataCacheWriteInputTokens,
+    ) -> Self {
+        self.cache_write_input_tokens = Some(value);
+        self
+    }
+
+    /// The part of `cache_write_input_tokens` written to the cache with a
+    /// 1-hour retention.
+    #[allow(clippy::should_implement_trait)]
+    pub fn cache_write_1h_input_tokens(
+        mut self,
+        value: crate::v2027_01::models::events::newtypes::LlmMetadataCacheWrite1hInputTokens,
+    ) -> Self {
+        self.cache_write_1h_input_tokens = Some(value);
+        self
+    }
+
     /// The number of LLM cached tokens that were used for the event.
     #[allow(clippy::should_implement_trait)]
     pub fn cached_input_tokens(
@@ -3509,6 +3613,17 @@ impl LlmMetadata {
         value: crate::v2027_01::models::events::newtypes::LlmMetadataCachedInputTokens,
     ) -> Self {
         self.cached_input_tokens = Some(value);
+        self
+    }
+
+    /// The number of LLM reasoning (thinking) tokens used for the event. Part
+    /// of `output_tokens`.
+    #[allow(clippy::should_implement_trait)]
+    pub fn reasoning_output_tokens(
+        mut self,
+        value: crate::v2027_01::models::events::newtypes::LlmMetadataReasoningOutputTokens,
+    ) -> Self {
+        self.reasoning_output_tokens = Some(value);
         self
     }
 }
@@ -3643,11 +3758,23 @@ pub struct MeterResetMetadataRequired {
 #[serde(deny_unknown_fields)]
 pub struct MeterResetMetadata {
     pub meter_id: String,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub to_meter_id: Option<String>,
 }
 #[allow(clippy::type_complexity)]
 impl MeterResetMetadata {
     pub fn new(required: MeterResetMetadataRequired) -> Self {
-        Self { meter_id: required.meter_id }
+        Self { meter_id: required.meter_id, to_meter_id: None }
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn to_meter_id(mut self, value: impl Into<String>) -> Self {
+        self.to_meter_id = Some(value.into());
+        self
     }
 }
 #[derive(Debug, Clone)]

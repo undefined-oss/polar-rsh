@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutLinkCreate {
@@ -11,6 +12,7 @@ pub enum CheckoutLinkCreate {
         crate::v2026_10::models::checkout_links::types::CheckoutLinkCreateProducts,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutLinkCreateProductMetadataAdditionalPropertiesUnion {
@@ -21,6 +23,7 @@ pub enum CheckoutLinkCreateProductMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutLinkCreateProductPriceMetadataAdditionalPropertiesUnion {
@@ -31,6 +34,7 @@ pub enum CheckoutLinkCreateProductPriceMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutLinkCreateProductsMetadataAdditionalPropertiesUnion {
@@ -41,6 +45,7 @@ pub enum CheckoutLinkCreateProductsMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutLinkDiscountAnyOf0Union {
@@ -120,6 +125,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkDiscountAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutLinkProductPricesItemsUnion {
@@ -167,6 +173,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutLinkProductPricesItemsUnion {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutLinkUpdateMetadataAdditionalPropertiesUnion {

@@ -34,55 +34,6 @@ impl AsRef<str> for OrganizationDetailsInputSwitchingFrom {
     }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
-pub enum OrganizationSocialPlatforms {
-    #[serde(rename = "x")]
-    X,
-    #[serde(rename = "github")]
-    Github,
-    #[serde(rename = "facebook")]
-    Facebook,
-    #[serde(rename = "instagram")]
-    Instagram,
-    #[serde(rename = "youtube")]
-    Youtube,
-    #[serde(rename = "tiktok")]
-    Tiktok,
-    #[serde(rename = "linkedin")]
-    Linkedin,
-    #[serde(rename = "threads")]
-    Threads,
-    #[serde(rename = "discord")]
-    Discord,
-    #[serde(rename = "other")]
-    Other,
-}
-impl OrganizationSocialPlatforms {
-    pub fn as_str(&self) -> &'static str {
-        match self {
-            Self::X => "x",
-            Self::Github => "github",
-            Self::Facebook => "facebook",
-            Self::Instagram => "instagram",
-            Self::Youtube => "youtube",
-            Self::Tiktok => "tiktok",
-            Self::Linkedin => "linkedin",
-            Self::Threads => "threads",
-            Self::Discord => "discord",
-            Self::Other => "other",
-        }
-    }
-}
-impl ::std::fmt::Display for OrganizationSocialPlatforms {
-    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
-        f.write_str(self.as_str())
-    }
-}
-impl AsRef<str> for OrganizationSocialPlatforms {
-    fn as_ref(&self) -> &str {
-        self.as_str()
-    }
-}
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
 pub enum OrganizationSortProperty {
     #[serde(rename = "created_at")]
     CreatedAt,
@@ -160,7 +111,7 @@ impl AsRef<str> for OrganizationStatus {
     }
 }
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
-pub enum OrganizationSubscriptionSettingsProrationBehaviorAnyOf0 {
+pub enum OrganizationSubscriptionSettingsInputProrationBehaviorAnyOf0 {
     #[serde(rename = "invoice")]
     Invoice,
     #[serde(rename = "prorate")]
@@ -168,7 +119,7 @@ pub enum OrganizationSubscriptionSettingsProrationBehaviorAnyOf0 {
     #[serde(rename = "next_period")]
     NextPeriod,
 }
-impl OrganizationSubscriptionSettingsProrationBehaviorAnyOf0 {
+impl OrganizationSubscriptionSettingsInputProrationBehaviorAnyOf0 {
     pub fn as_str(&self) -> &'static str {
         match self {
             Self::Invoice => "invoice",
@@ -177,12 +128,40 @@ impl OrganizationSubscriptionSettingsProrationBehaviorAnyOf0 {
         }
     }
 }
-impl ::std::fmt::Display for OrganizationSubscriptionSettingsProrationBehaviorAnyOf0 {
+impl ::std::fmt::Display for OrganizationSubscriptionSettingsInputProrationBehaviorAnyOf0 {
     fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
         f.write_str(self.as_str())
     }
 }
-impl AsRef<str> for OrganizationSubscriptionSettingsProrationBehaviorAnyOf0 {
+impl AsRef<str> for OrganizationSubscriptionSettingsInputProrationBehaviorAnyOf0 {
+    fn as_ref(&self) -> &str {
+        self.as_str()
+    }
+}
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Deserialize, Serialize)]
+pub enum OrganizationSubscriptionSettingsOutputProrationBehaviorAnyOf0 {
+    #[serde(rename = "invoice")]
+    Invoice,
+    #[serde(rename = "prorate")]
+    Prorate,
+    #[serde(rename = "next_period")]
+    NextPeriod,
+}
+impl OrganizationSubscriptionSettingsOutputProrationBehaviorAnyOf0 {
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Invoice => "invoice",
+            Self::Prorate => "prorate",
+            Self::NextPeriod => "next_period",
+        }
+    }
+}
+impl ::std::fmt::Display for OrganizationSubscriptionSettingsOutputProrationBehaviorAnyOf0 {
+    fn fmt(&self, f: &mut ::std::fmt::Formatter<'_>) -> ::std::fmt::Result {
+        f.write_str(self.as_str())
+    }
+}
+impl AsRef<str> for OrganizationSubscriptionSettingsOutputProrationBehaviorAnyOf0 {
     fn as_ref(&self) -> &str {
         self.as_str()
     }

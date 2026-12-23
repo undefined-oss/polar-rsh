@@ -24,6 +24,9 @@ pub enum CustomerPortalOrdersPayError<TransportError> {
     /// Payment failed.
     #[error("{message}: {0}", message = "Payment failed.")]
     PaymentError(#[source] crate::v2027_01::models::common::types::PaymentError),
+    /// The organization can't accept this payment.
+    #[error("{message}: {0}", message = "The organization can't accept this payment.")]
+    PaymentNotReady(#[source] crate::v2027_01::models::common::types::PaymentNotReady),
     /// Order not found.
     #[error("{message}: {0}", message = "Order not found.")]
     ResourceNotFound(#[source] crate::v2027_01::models::common::types::ResourceNotFound),
@@ -55,6 +58,7 @@ pub enum CustomerPortalOrdersPayError<TransportError> {
 pub(super) type CustomerPortalOrdersPayErrors = (
     crate::v2027_01::error::RequestFailure,
     crate::v2027_01::models::common::types::PaymentError,
+    crate::v2027_01::models::common::types::PaymentNotReady,
     crate::v2027_01::models::common::types::ResourceNotFound,
     crate::v2027_01::models::orders::types::OrderNotEligibleForRetry,
     crate::v2027_01::models::orders::types::PaymentAlreadyInProgress,
@@ -64,7 +68,7 @@ pub(super) type CustomerPortalOrdersPayErrors = (
 impl<T> From<eros::ErrorUnion<CustomerPortalOrdersPayErrors>> for CustomerPortalOrdersPayError<T> {
     fn from(error: eros::ErrorUnion<CustomerPortalOrdersPayErrors>) -> Self {
         match error.into_enum() {
-            eros::E7::A(error) => match error {
+            eros::E8::A(error) => match error {
                 crate::v2027_01::error::RequestFailure::BuildRequest(error) => {
                     Self::BuildRequest(error)
                 }
@@ -80,12 +84,13 @@ impl<T> From<eros::ErrorUnion<CustomerPortalOrdersPayErrors>> for CustomerPortal
                 }
                 crate::v2027_01::error::RequestFailure::Timeout(error) => Self::Timeout(error),
             },
-            eros::E7::B(error) => Self::PaymentError(error),
-            eros::E7::C(error) => Self::ResourceNotFound(error),
-            eros::E7::D(error) => Self::OrderNotEligibleForRetry(error),
-            eros::E7::E(error) => Self::PaymentAlreadyInProgress(error),
-            eros::E7::F(error) => Self::ManualRetryLimitExceeded(error),
-            eros::E7::G(error) => Self::HttpValidationError(error),
+            eros::E8::B(error) => Self::PaymentError(error),
+            eros::E8::C(error) => Self::PaymentNotReady(error),
+            eros::E8::D(error) => Self::ResourceNotFound(error),
+            eros::E8::E(error) => Self::OrderNotEligibleForRetry(error),
+            eros::E8::F(error) => Self::PaymentAlreadyInProgress(error),
+            eros::E8::G(error) => Self::ManualRetryLimitExceeded(error),
+            eros::E8::H(error) => Self::HttpValidationError(error),
         }
     }
 }
@@ -95,9 +100,12 @@ impl<T> CustomerPortalOrdersPayError<T> {
         union.into()
     }
 }
-/// Submit payment for an order for asynchronous settlement.
+/// Submit payment for asynchronous settlement.
 ///
-/// **Scopes**: `customer_portal:write`
+/// A payment recovery token accepts only a replacement shared_payment_token_id
+/// and returns the same limited fields as the recovery order lookup.
+///
+/// **Scopes**: `customer_portal:write` `payment_recovery`
 pub struct CustomerPortalOrdersPay<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrderId,
@@ -126,7 +134,7 @@ where
     async fn execute(
         self,
     ) -> Result<
-        crate::v2027_01::models::orders::types::CustomerOrder,
+        crate::v2027_01::models::orders::unions::CustomerPortalOrdersPayResponse202Union,
         CustomerPortalOrdersPayError<ClientService::Error>,
     > {
         let request = self.build_request().map_err(|error| {
@@ -140,79 +148,108 @@ where
                 .into_body()
                 .collect()
                 .await
-                .map_err(|error| eros::ErrorUnion::new(RequestFailure::ReadBody(error.into())))?
+                .map_err(|error| eros::ErrorUnion::new(
+                    RequestFailure::ReadBody(error.into()),
+                ))?
                 .to_bytes();
             match response_code {
-                http::StatusCode::ACCEPTED => serde_json::from_slice::<
-                    crate::v2027_01::models::orders::types::CustomerOrder,
-                >(&body_slice)
-                .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
+                http::StatusCode::ACCEPTED => {
+                    serde_json::from_slice::<
+                        crate::v2027_01::models::orders::unions::CustomerPortalOrdersPayResponse202Union,
+                    >(&body_slice)
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))
+                }
                 http::StatusCode::PAYMENT_REQUIRED => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::PaymentError,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
+                    Err(eros::ErrorUnion::new(error))
+                }
+                http::StatusCode::FORBIDDEN => {
+                    let error = serde_json::from_slice::<
+                        crate::v2027_01::models::common::types::PaymentNotReady,
+                    >(&body_slice)
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
                 http::StatusCode::NOT_FOUND => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::ResourceNotFound,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
                 http::StatusCode::CONFLICT => {
                     #[derive(serde::Deserialize)]
                     #[serde(untagged)]
                     enum ResponseError {
-                        Payload0(crate::v2027_01::models::orders::types::OrderNotEligibleForRetry),
-                        Payload1(crate::v2027_01::models::orders::types::PaymentAlreadyInProgress),
+                        Payload0(
+                            crate::v2027_01::models::orders::types::OrderNotEligibleForRetry,
+                        ),
+                        Payload1(
+                            crate::v2027_01::models::orders::types::PaymentAlreadyInProgress,
+                        ),
                     }
-                    let error =
-                        serde_json::from_slice::<ResponseError>(&body_slice).map_err(|error| {
-                            eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                        })?;
-                    Err(match error {
-                        ResponseError::Payload0(error) => eros::ErrorUnion::new(error),
-                        ResponseError::Payload1(error) => eros::ErrorUnion::new(error),
-                    })
+                    let error = serde_json::from_slice::<ResponseError>(&body_slice)
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
+                    Err(
+                        match error {
+                            ResponseError::Payload0(error) => {
+                                eros::ErrorUnion::new(error)
+                            }
+                            ResponseError::Payload1(error) => {
+                                eros::ErrorUnion::new(error)
+                            }
+                        },
+                    )
                 }
                 http::StatusCode::UNPROCESSABLE_ENTITY => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::HttpValidationError,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
                 http::StatusCode::TOO_MANY_REQUESTS => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::orders::types::ManualRetryLimitExceeded,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
-                _ => Err(eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
-                    status: response_code,
-                    body: body_slice,
-                })),
+                _ => {
+                    Err(
+                        eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
+                            status: response_code,
+                            body: body_slice,
+                        }),
+                    )
+                }
             }
         }
-        .await;
+            .await;
         result.map_err(Into::into)
     }
 
     pub async fn send(
         self,
     ) -> Result<
-        crate::v2027_01::models::orders::types::CustomerOrder,
+        crate::v2027_01::models::orders::unions::CustomerPortalOrdersPayResponse202Union,
         CustomerPortalOrdersPayError<ClientService::Error>,
     > {
         let duration = self.options.timeout.unwrap_or_else(|| self.client.default_timeout());
@@ -232,7 +269,7 @@ where
 {
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
     type Output = Result<
-        crate::v2027_01::models::orders::types::CustomerOrder,
+        crate::v2027_01::models::orders::unions::CustomerPortalOrdersPayResponse202Union,
         CustomerPortalOrdersPayError<ClientService::Error>,
     >;
 

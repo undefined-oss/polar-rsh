@@ -11,7 +11,7 @@ pub struct WebhooksListWebhookDeliveriesParams {
     /// Filter by webhook endpoint ID.
     pub endpoint_id: Vec<crate::v2027_01::models::common::ids::EndpointId>,
     /// Filter by webhook event type.
-    pub event_type: Vec<crate::v2027_01::models::webhooks::enums::WebhookEventType>,
+    pub event_type: Vec<crate::v2027_01::models::common::enums::WebhookEventType>,
     /// Filter by HTTP response code class (2xx, 3xx, 4xx, 5xx).
     pub http_code_class: Option<
         crate::v2027_01::models::webhooks::enums::WebhooksListWebhookDeliveriesHttpCodeClass,
@@ -163,7 +163,7 @@ where
         self,
     ) -> Result<
         crate::v2027_01::models::pagination::ListResource<
-            crate::v2027_01::models::webhooks::types::WebhookDelivery,
+            crate::v2027_01::models::common::types::WebhookDelivery,
         >,
         WebhooksListWebhookDeliveriesError<ClientService::Error>,
     > {
@@ -186,7 +186,7 @@ where
             match response_code {
                 http::StatusCode::OK => serde_json::from_slice::<
                     crate::v2027_01::models::pagination::ListResource<
-                        crate::v2027_01::models::webhooks::types::WebhookDelivery,
+                        crate::v2027_01::models::common::types::WebhookDelivery,
                     >,
                 >(&body_slice)
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
@@ -213,7 +213,7 @@ where
         self,
     ) -> Result<
         crate::v2027_01::models::pagination::ListResource<
-            crate::v2027_01::models::webhooks::types::WebhookDelivery,
+            crate::v2027_01::models::common::types::WebhookDelivery,
         >,
         WebhooksListWebhookDeliveriesError<ClientService::Error>,
     > {
@@ -236,7 +236,7 @@ where
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
     type Output = Result<
         crate::v2027_01::models::pagination::ListResource<
-            crate::v2027_01::models::webhooks::types::WebhookDelivery,
+            crate::v2027_01::models::common::types::WebhookDelivery,
         >,
         WebhooksListWebhookDeliveriesError<ClientService::Error>,
     >;
@@ -260,7 +260,7 @@ where
     ) -> impl futures_util::Stream<
         Item = Result<
             crate::v2027_01::models::pagination::ListResource<
-                crate::v2027_01::models::webhooks::types::WebhookDelivery,
+                crate::v2027_01::models::common::types::WebhookDelivery,
             >,
             WebhooksListWebhookDeliveriesError<ClientService::Error>,
         >,
@@ -287,7 +287,7 @@ where
         self,
     ) -> impl futures_util::Stream<
         Item = Result<
-            crate::v2027_01::models::webhooks::types::WebhookDelivery,
+            crate::v2027_01::models::common::types::WebhookDelivery,
             WebhooksListWebhookDeliveriesError<ClientService::Error>,
         >,
     > + 'a {

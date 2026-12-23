@@ -203,7 +203,7 @@ where
                         #[derive(serde::Deserialize)]
                         #[serde(untagged)]
                         enum ResponseError {
-                            Payload0(
+                        Payload0(
                             crate::v2026_04::models::orders::types::OffSessionChargesNotEnabled,
                         ),
                         Payload1(

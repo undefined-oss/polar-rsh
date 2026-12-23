@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum BenefitCreate {
@@ -362,6 +363,7 @@ pub enum BenefitCreate {
         properties: crate::v2027_01::models::benefits::types::BenefitSlackSharedChannelCreateProperties,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitCustomCreateMetadataAdditionalPropertiesUnion {
@@ -370,6 +372,7 @@ pub enum BenefitCustomCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitCustomUpdateMetadataAdditionalPropertiesUnion {
@@ -378,6 +381,7 @@ pub enum BenefitCustomUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitDiscordCreateMetadataAdditionalPropertiesUnion {
@@ -386,6 +390,7 @@ pub enum BenefitDiscordCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitDiscordUpdateMetadataAdditionalPropertiesUnion {
@@ -394,6 +399,7 @@ pub enum BenefitDiscordUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitDownloadablesCreateMetadataAdditionalPropertiesUnion {
@@ -402,6 +408,7 @@ pub enum BenefitDownloadablesCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitDownloadablesUpdateMetadataAdditionalPropertiesUnion {
@@ -410,6 +417,7 @@ pub enum BenefitDownloadablesUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitFeatureFlagCreateMetadataAdditionalPropertiesUnion {
@@ -418,6 +426,7 @@ pub enum BenefitFeatureFlagCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitFeatureFlagUpdateMetadataAdditionalPropertiesUnion {
@@ -426,6 +435,7 @@ pub enum BenefitFeatureFlagUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitGitHubRepositoryCreateMetadataAdditionalPropertiesUnion {
@@ -434,6 +444,7 @@ pub enum BenefitGitHubRepositoryCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitGitHubRepositoryUpdateMetadataAdditionalPropertiesUnion {
@@ -442,6 +453,7 @@ pub enum BenefitGitHubRepositoryUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitLicenseKeysCreateMetadataAdditionalPropertiesUnion {
@@ -450,6 +462,7 @@ pub enum BenefitLicenseKeysCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitLicenseKeysUpdateMetadataAdditionalPropertiesUnion {
@@ -458,6 +471,7 @@ pub enum BenefitLicenseKeysUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitMeterCreditCreateMetadataAdditionalPropertiesUnion {
@@ -466,6 +480,7 @@ pub enum BenefitMeterCreditCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitMeterCreditUpdateMetadataAdditionalPropertiesUnion {
@@ -474,6 +489,7 @@ pub enum BenefitMeterCreditUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitSlackSharedChannelCreateMetadataAdditionalPropertiesUnion {
@@ -484,6 +500,7 @@ pub enum BenefitSlackSharedChannelCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitSlackSharedChannelUpdateMetadataAdditionalPropertiesUnion {
@@ -494,6 +511,7 @@ pub enum BenefitSlackSharedChannelUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitsUpdateRequestUnion {

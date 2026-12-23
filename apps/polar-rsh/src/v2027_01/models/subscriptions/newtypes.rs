@@ -186,10 +186,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionCreateCustomerMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionCreateCustomerMetadataKey {
-    type Error = SubscriptionCreateCustomerMetadataKeyValidationError;
+impl core::str::FromStr for SubscriptionCreateCustomerMetadataKey {
+    type Err = SubscriptionCreateCustomerMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -260,10 +260,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionCreateCustomerMetadataValueStr
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionCreateCustomerMetadataValueString {
-    type Error = SubscriptionCreateCustomerMetadataValueStringValidationError;
+impl core::str::FromStr for SubscriptionCreateCustomerMetadataValueString {
+    type Err = SubscriptionCreateCustomerMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -334,10 +334,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionCreateExternalCustomerMetadata
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionCreateExternalCustomerMetadataKey {
-    type Error = SubscriptionCreateExternalCustomerMetadataKeyValidationError;
+impl core::str::FromStr for SubscriptionCreateExternalCustomerMetadataKey {
+    type Err = SubscriptionCreateExternalCustomerMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -412,10 +412,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionCreateExternalCustomerMetadata
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionCreateExternalCustomerMetadataValueString {
-    type Error = SubscriptionCreateExternalCustomerMetadataValueStringValidationError;
+impl core::str::FromStr for SubscriptionCreateExternalCustomerMetadataValueString {
+    type Err = SubscriptionCreateExternalCustomerMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -425,7 +425,7 @@ impl AsRef<str> for SubscriptionCreateExternalCustomerMetadataValueString {
     }
 }
 /// The ID of the customer in your system to create the subscription for. It
-/// must already exist in Polar.
+/// must already exist in Polar. Can't be combined with `customer_id`.
 #[derive(
     Debug,
     Clone,
@@ -483,10 +483,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionCreateExternalExternalCustomer
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionCreateExternalExternalCustomerId {
-    type Error = SubscriptionCreateExternalExternalCustomerIdValidationError;
+impl core::str::FromStr for SubscriptionCreateExternalExternalCustomerId {
+    type Err = SubscriptionCreateExternalExternalCustomerIdValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -557,10 +557,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionCreateExternalMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionCreateExternalMetadataKey {
-    type Error = SubscriptionCreateExternalMetadataKeyValidationError;
+impl core::str::FromStr for SubscriptionCreateExternalMetadataKey {
+    type Err = SubscriptionCreateExternalMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -631,10 +631,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionCreateExternalMetadataValueStr
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionCreateExternalMetadataValueString {
-    type Error = SubscriptionCreateExternalMetadataValueStringValidationError;
+impl core::str::FromStr for SubscriptionCreateExternalMetadataValueString {
+    type Err = SubscriptionCreateExternalMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -705,10 +705,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionUpdateBaseMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionUpdateBaseMetadataKey {
-    type Error = SubscriptionUpdateBaseMetadataKeyValidationError;
+impl core::str::FromStr for SubscriptionUpdateBaseMetadataKey {
+    type Err = SubscriptionUpdateBaseMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -779,10 +779,10 @@ impl<'de> serde::Deserialize<'de> for SubscriptionUpdateBaseMetadataValueString 
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for SubscriptionUpdateBaseMetadataValueString {
-    type Error = SubscriptionUpdateBaseMetadataValueStringValidationError;
+impl core::str::FromStr for SubscriptionUpdateBaseMetadataValueString {
+    type Err = SubscriptionUpdateBaseMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

@@ -111,6 +111,9 @@ impl ToTokens for UnionFragment {
             };
             tokens.extend(quote! {
                 #(#[doc = #docs])*
+                // Variant membership mirrors the API schema, so size
+                // differences between variants are not actionable here.
+                #[allow(clippy::large_enum_variant)]
                 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
                 #representation
                 pub enum #name { #(#variants)* }
@@ -120,6 +123,9 @@ impl ToTokens for UnionFragment {
         let deserialize = self.deserialize();
         tokens.extend(quote! {
             #(#[doc = #docs])*
+            // Variant membership mirrors the API schema, so size differences
+            // between variants are not actionable here.
+            #[allow(clippy::large_enum_variant)]
             #[derive(Debug, Clone, serde::Serialize)]
             #[serde(untagged)]
             pub enum #name { #(#variants)* }

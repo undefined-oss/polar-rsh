@@ -21,6 +21,11 @@ pub enum CustomerSessionsCreateError<TransportError> {
     UnexpectedStatus { status: http::StatusCode, body: bytes::Bytes },
     #[error("request timed out")]
     Timeout(#[source] tokio::time::error::Elapsed),
+    /// Hosted portal unavailable.
+    #[error("{message}: {0}", message = "Hosted portal unavailable.")]
+    HostedPortalUnavailable(
+        #[source] crate::v2027_01::models::customer_sessions::types::HostedPortalUnavailable,
+    ),
     /// The external customer ID matches customers in several accessible
     /// organizations.
     #[error(
@@ -36,13 +41,14 @@ pub enum CustomerSessionsCreateError<TransportError> {
 }
 pub(super) type CustomerSessionsCreateErrors = (
     crate::v2027_01::error::RequestFailure,
+    crate::v2027_01::models::customer_sessions::types::HostedPortalUnavailable,
     crate::v2027_01::models::common::types::AmbiguousExternalCustomerId,
     crate::v2027_01::models::common::types::HttpValidationError,
 );
 impl<T> From<eros::ErrorUnion<CustomerSessionsCreateErrors>> for CustomerSessionsCreateError<T> {
     fn from(error: eros::ErrorUnion<CustomerSessionsCreateErrors>) -> Self {
         match error.into_enum() {
-            eros::E3::A(error) => match error {
+            eros::E4::A(error) => match error {
                 crate::v2027_01::error::RequestFailure::BuildRequest(error) => {
                     Self::BuildRequest(error)
                 }
@@ -58,8 +64,9 @@ impl<T> From<eros::ErrorUnion<CustomerSessionsCreateErrors>> for CustomerSession
                 }
                 crate::v2027_01::error::RequestFailure::Timeout(error) => Self::Timeout(error),
             },
-            eros::E3::B(error) => Self::AmbiguousExternalCustomerId(error),
-            eros::E3::C(error) => Self::HttpValidationError(error),
+            eros::E4::B(error) => Self::HostedPortalUnavailable(error),
+            eros::E4::C(error) => Self::AmbiguousExternalCustomerId(error),
+            eros::E4::D(error) => Self::HttpValidationError(error),
         }
     }
 }
@@ -71,8 +78,9 @@ impl<T> CustomerSessionsCreateError<T> {
 }
 /// Create a customer session.
 ///
-/// For organizations with `member_model_enabled`, this will automatically
-/// create a member session for the owner member of the customer.
+/// Pass `member_id` or `external_member_id` to create a member session for a
+/// specific member of a team customer. If you omit both, Polar creates a member
+/// session for the customer's owner.
 ///
 /// **Scopes**: `customer_sessions:write`
 pub struct CustomerSessionsCreate<'a, ClientService> {
@@ -124,6 +132,15 @@ where
                     crate::v2027_01::models::customer_sessions::types::CustomerSession,
                 >(&body_slice)
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
+                http::StatusCode::FORBIDDEN => {
+                    let error = serde_json::from_slice::<
+                        crate::v2027_01::models::customer_sessions::types::HostedPortalUnavailable,
+                    >(&body_slice)
+                    .map_err(|error| {
+                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
+                    })?;
+                    Err(eros::ErrorUnion::new(error))
+                }
                 http::StatusCode::CONFLICT => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::AmbiguousExternalCustomerId,

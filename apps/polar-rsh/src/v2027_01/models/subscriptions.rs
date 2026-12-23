@@ -26,8 +26,7 @@ impl<'a, ClientService> Subscriptions<'a, ClientService> {
     /// checkout flow.
     ///
     /// Reference the customer by Polar ID or external ID. Reference the product
-    /// by Polar ID, or by external ID together with an external customer
-    /// ID.
+    /// by Polar ID, or by external ID together with an external customer ID.
     ///
     /// No initial order will be created and no confirmation email will be sent.
     ///

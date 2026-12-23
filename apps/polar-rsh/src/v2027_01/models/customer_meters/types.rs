@@ -13,7 +13,7 @@ pub struct CustomerCustomerMeterRequired {
     /// The number of consumed units.
     pub consumed_units: f64,
     /// The number of credited units.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The balance of the meter, i.e. the difference between credited and
     /// consumed units.
     pub balance: f64,
@@ -39,7 +39,7 @@ pub struct CustomerCustomerMeter {
     /// The number of consumed units.
     pub consumed_units: f64,
     /// The number of credited units.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The balance of the meter, i.e. the difference between credited and
     /// consumed units.
     pub balance: f64,
@@ -114,7 +114,7 @@ pub struct CustomerMeterRequired {
     /// The number of consumed units.
     pub consumed_units: f64,
     /// The number of credited units.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The balance of the meter, i.e. the difference between credited and
     /// consumed units.
     pub balance: f64,
@@ -144,7 +144,7 @@ pub struct CustomerMeter {
     /// The number of consumed units.
     pub consumed_units: f64,
     /// The number of credited units.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The balance of the meter, i.e. the difference between credited and
     /// consumed units.
     pub balance: f64,

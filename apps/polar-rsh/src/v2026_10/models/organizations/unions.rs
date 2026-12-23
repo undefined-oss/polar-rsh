@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CustomerProductPricesItemsUnion {
@@ -45,6 +46,7 @@ impl<'de> serde::Deserialize<'de> for CustomerProductPricesItemsUnion {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum OrganizationCreateLegalEntityAnyOf0Union {

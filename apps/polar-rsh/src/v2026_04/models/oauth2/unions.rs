@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "sub_type", deny_unknown_fields)]
 pub enum Oauth2AuthorizeResponse200Union {
@@ -46,16 +47,17 @@ pub enum Oauth2AuthorizeResponse200Union {
         scope_display_names: Option<std::collections::BTreeMap<String, String>>,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
-pub enum Oauth2Oauth2RequestTokenRequestUnion {
+pub enum Oauth2RequestTokenRequestUnion {
     AuthorizationCodeTokenRequest(
         crate::v2026_04::models::oauth2::types::AuthorizationCodeTokenRequest,
     ),
     RefreshTokenRequest(crate::v2026_04::models::oauth2::types::RefreshTokenRequest),
     WebTokenRequest(crate::v2026_04::models::oauth2::types::WebTokenRequest),
 }
-impl<'de> serde::Deserialize<'de> for Oauth2Oauth2RequestTokenRequestUnion {
+impl<'de> serde::Deserialize<'de> for Oauth2RequestTokenRequestUnion {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: serde::Deserializer<'de>,
@@ -69,7 +71,7 @@ impl<'de> serde::Deserialize<'de> for Oauth2Oauth2RequestTokenRequestUnion {
             if matched.is_some() {
                 return Err(serde::de::Error::custom(concat!(
                     "ambiguous oneOf value for ",
-                    "Oauth2Oauth2RequestTokenRequestUnion"
+                    "Oauth2RequestTokenRequestUnion"
                 )));
             }
             matched = Some(Self::AuthorizationCodeTokenRequest(payload));
@@ -81,7 +83,7 @@ impl<'de> serde::Deserialize<'de> for Oauth2Oauth2RequestTokenRequestUnion {
             if matched.is_some() {
                 return Err(serde::de::Error::custom(concat!(
                     "ambiguous oneOf value for ",
-                    "Oauth2Oauth2RequestTokenRequestUnion"
+                    "Oauth2RequestTokenRequestUnion"
                 )));
             }
             matched = Some(Self::RefreshTokenRequest(payload));
@@ -93,7 +95,7 @@ impl<'de> serde::Deserialize<'de> for Oauth2Oauth2RequestTokenRequestUnion {
             if matched.is_some() {
                 return Err(serde::de::Error::custom(concat!(
                     "ambiguous oneOf value for ",
-                    "Oauth2Oauth2RequestTokenRequestUnion"
+                    "Oauth2RequestTokenRequestUnion"
                 )));
             }
             matched = Some(Self::WebTokenRequest(payload));
@@ -101,11 +103,12 @@ impl<'de> serde::Deserialize<'de> for Oauth2Oauth2RequestTokenRequestUnion {
         matched.ok_or_else(|| {
             serde::de::Error::custom(concat!(
                 "no matching oneOf variant for ",
-                "Oauth2Oauth2RequestTokenRequestUnion"
+                "Oauth2RequestTokenRequestUnion"
             ))
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum Oauth2UserinfoResponse200Union {

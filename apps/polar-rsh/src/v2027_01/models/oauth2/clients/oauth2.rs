@@ -1,0 +1,75 @@
+pub mod create_client;
+pub mod delete_client;
+pub mod get_client;
+pub mod update_client;
+pub use self::{create_client::*, delete_client::*, get_client::*, update_client::*};
+pub struct Oauth2ClientsOauth2<'a, ClientService> {
+    client: &'a crate::v2027_01::client::PolarClient<ClientService>,
+}
+impl<'a, ClientService> Oauth2ClientsOauth2<'a, ClientService> {
+    pub(crate) fn new(client: &'a crate::v2027_01::client::PolarClient<ClientService>) -> Self {
+        Self { client }
+    }
+
+    /// Create an OAuth2 client.
+    pub fn create_client(
+        &self,
+        payload: crate::v2027_01::models::oauth2::types::OAuth2ClientConfiguration,
+    ) -> crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2CreateClient<
+        'a,
+        ClientService,
+    > {
+        crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2CreateClient {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            payload,
+        }
+    }
+
+    /// Delete an OAuth2 client.
+    pub fn delete_client(
+        &self,
+        client_id: String,
+    ) -> crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2DeleteClient<
+        'a,
+        ClientService,
+    > {
+        crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2DeleteClient {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            client_id,
+        }
+    }
+
+    /// Get an OAuth2 client by Client ID.
+    pub fn get_client(
+        &self,
+        client_id: String,
+    ) -> crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2GetClient<
+        'a,
+        ClientService,
+    > {
+        crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2GetClient {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            client_id,
+        }
+    }
+
+    /// Update an OAuth2 client.
+    pub fn update_client(
+        &self,
+        client_id: String,
+        payload: crate::v2027_01::models::oauth2::types::OAuth2ClientConfigurationUpdate,
+    ) -> crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2UpdateClient<
+        'a,
+        ClientService,
+    > {
+        crate::v2027_01::models::oauth2::clients::oauth2::Oauth2ClientsOauth2UpdateClient {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            client_id,
+            payload,
+        }
+    }
+}

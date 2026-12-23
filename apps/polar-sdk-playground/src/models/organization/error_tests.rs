@@ -20,14 +20,14 @@ async fn preserves_unrestricted_transport_errors_across_all_operation_interfaces
     let transport = tower::service_fn(move |_: http::Request<RequestBody>| {
         std::future::ready(Err::<http::Response<RequestBody>, _>(LocalTransportError(marker_ref)))
     });
-    let client = PolarClient::builder(AccessToken::try_from("test-token").unwrap())
+    let client = PolarClient::builder("test-token".parse::<AccessToken>().unwrap())
         .build_with(transport)
         .unwrap();
     let id = OrganizationId::from(uuid::Uuid::from_u128(1));
     let payload = || {
         OrganizationCreate::new(OrganizationCreateRequired {
-            name: OrganizationName::try_from("Acme").unwrap(),
-            slug: OrganizationSlug::try_from("acme").unwrap(),
+            name: "Acme".parse::<OrganizationName>().unwrap(),
+            slug: "acme".parse::<OrganizationSlug>().unwrap(),
         })
     };
 

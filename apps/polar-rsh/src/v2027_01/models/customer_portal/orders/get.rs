@@ -63,9 +63,11 @@ impl<T> CustomerPortalOrdersGetError<T> {
         union.into()
     }
 }
-/// Get an order by ID for the authenticated customer.
+/// Get an order. Payment recovery tokens return only the amount, currency and
+/// payment status.
 ///
 /// **Scopes**: `customer_portal:read` `customer_portal:write`
+/// `payment_recovery`
 pub struct CustomerPortalOrdersGet<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
     pub(super) id: crate::v2027_01::models::common::ids::OrderId,
@@ -92,7 +94,7 @@ where
     async fn execute(
         self,
     ) -> Result<
-        crate::v2027_01::models::orders::types::CustomerOrder,
+        crate::v2027_01::models::orders::unions::CustomerPortalOrdersGetResponse200Union,
         CustomerPortalOrdersGetError<ClientService::Error>,
     > {
         let request = self.build_request().map_err(|error| {
@@ -106,45 +108,55 @@ where
                 .into_body()
                 .collect()
                 .await
-                .map_err(|error| eros::ErrorUnion::new(RequestFailure::ReadBody(error.into())))?
+                .map_err(|error| eros::ErrorUnion::new(
+                    RequestFailure::ReadBody(error.into()),
+                ))?
                 .to_bytes();
             match response_code {
-                http::StatusCode::OK => serde_json::from_slice::<
-                    crate::v2027_01::models::orders::types::CustomerOrder,
-                >(&body_slice)
-                .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
+                http::StatusCode::OK => {
+                    serde_json::from_slice::<
+                        crate::v2027_01::models::orders::unions::CustomerPortalOrdersGetResponse200Union,
+                    >(&body_slice)
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))
+                }
                 http::StatusCode::NOT_FOUND => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::ResourceNotFound,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
                 http::StatusCode::UNPROCESSABLE_ENTITY => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::HttpValidationError,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
-                _ => Err(eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
-                    status: response_code,
-                    body: body_slice,
-                })),
+                _ => {
+                    Err(
+                        eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
+                            status: response_code,
+                            body: body_slice,
+                        }),
+                    )
+                }
             }
         }
-        .await;
+            .await;
         result.map_err(Into::into)
     }
 
     pub async fn send(
         self,
     ) -> Result<
-        crate::v2027_01::models::orders::types::CustomerOrder,
+        crate::v2027_01::models::orders::unions::CustomerPortalOrdersGetResponse200Union,
         CustomerPortalOrdersGetError<ClientService::Error>,
     > {
         let duration = self.options.timeout.unwrap_or_else(|| self.client.default_timeout());
@@ -164,7 +176,7 @@ where
 {
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
     type Output = Result<
-        crate::v2027_01::models::orders::types::CustomerOrder,
+        crate::v2027_01::models::orders::unions::CustomerPortalOrdersGetResponse200Union,
         CustomerPortalOrdersGetError<ClientService::Error>,
     >;
 

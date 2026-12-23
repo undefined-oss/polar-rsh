@@ -5,7 +5,7 @@ use crate::v2026_10::{
     error::{BuildRequestError, RequestFailure},
 };
 #[derive(Debug, thiserror::Error)]
-pub enum Oauth2Oauth2RevokeTokenError<TransportError> {
+pub enum Oauth2IntrospectTokenError<TransportError> {
     #[error("HTTP transport failed: {0}")]
     Transport(#[source] TransportError),
     #[error("failed to build request: {0}")]
@@ -22,9 +22,9 @@ pub enum Oauth2Oauth2RevokeTokenError<TransportError> {
     #[error("request timed out")]
     Timeout(#[source] tokio::time::error::Elapsed),
 }
-pub(super) type Oauth2Oauth2RevokeTokenErrors = (crate::v2026_10::error::RequestFailure,);
-impl<T> From<eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors>> for Oauth2Oauth2RevokeTokenError<T> {
-    fn from(error: eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors>) -> Self {
+pub(super) type Oauth2IntrospectTokenErrors = (crate::v2026_10::error::RequestFailure,);
+impl<T> From<eros::ErrorUnion<Oauth2IntrospectTokenErrors>> for Oauth2IntrospectTokenError<T> {
+    fn from(error: eros::ErrorUnion<Oauth2IntrospectTokenErrors>) -> Self {
         match error.into_enum() {
             eros::E1::A(error) => match error {
                 crate::v2026_10::error::RequestFailure::BuildRequest(error) => {
@@ -45,21 +45,21 @@ impl<T> From<eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors>> for Oauth2Oauth2Re
         }
     }
 }
-impl<T> Oauth2Oauth2RevokeTokenError<T> {
+impl<T> Oauth2IntrospectTokenError<T> {
     pub(super) fn from_failure(error: crate::v2026_10::error::RequestFailure) -> Self {
-        let union: eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors> = eros::ErrorUnion::new(error);
+        let union: eros::ErrorUnion<Oauth2IntrospectTokenErrors> = eros::ErrorUnion::new(error);
         union.into()
     }
 }
-/// Revoke an access token or a refresh token.
-pub struct Oauth2Oauth2RevokeToken<'a, ClientService> {
+/// Get information about an access token.
+pub struct Oauth2IntrospectToken<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
-    pub(super) payload: crate::v2026_10::models::oauth2::types::RevokeTokenRequest,
+    pub(super) payload: crate::v2026_10::models::oauth2::types::IntrospectTokenRequest,
     pub(super) options: RequestOptions,
 }
-impl<'a, ClientService> Oauth2Oauth2RevokeToken<'a, ClientService> {
+impl<'a, ClientService> Oauth2IntrospectToken<'a, ClientService> {
     pub(crate) fn build_request(&self) -> Result<http::Request<RequestBody>, BuildRequestError> {
-        let path = "v1/oauth2/revoke".to_owned();
+        let path = "v1/oauth2/introspect".to_owned();
         let body = serde_urlencoded::to_string(&self.payload)?;
         let mut request = self.client.build_request(
             http::Method::POST,
@@ -79,7 +79,7 @@ impl<'a, ClientService> Oauth2Oauth2RevokeToken<'a, ClientService> {
         self
     }
 }
-impl<'a, ClientService, Body> Oauth2Oauth2RevokeToken<'a, ClientService>
+impl<'a, ClientService, Body> Oauth2IntrospectToken<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone,
@@ -89,15 +89,15 @@ where
     async fn execute(
         self,
     ) -> Result<
-        crate::v2026_10::models::oauth2::types::RevokeTokenResponse,
-        Oauth2Oauth2RevokeTokenError<ClientService::Error>,
+        crate::v2026_10::models::oauth2::types::IntrospectTokenResponse,
+        Oauth2IntrospectTokenError<ClientService::Error>,
     > {
         let request = self.build_request().map_err(|error| {
-            Oauth2Oauth2RevokeTokenError::from_failure(RequestFailure::BuildRequest(error))
+            Oauth2IntrospectTokenError::from_failure(RequestFailure::BuildRequest(error))
         })?;
         let response =
-            self.client.send(request).await.map_err(Oauth2Oauth2RevokeTokenError::Transport)?;
-        let result: eros::Result<_, Oauth2Oauth2RevokeTokenErrors> = async {
+            self.client.send(request).await.map_err(Oauth2IntrospectTokenError::Transport)?;
+        let result: eros::Result<_, Oauth2IntrospectTokenErrors> = async {
             let response_code = response.status();
             let body_slice = response
                 .into_body()
@@ -107,7 +107,7 @@ where
                 .to_bytes();
             match response_code {
                 http::StatusCode::OK => serde_json::from_slice::<
-                    crate::v2026_10::models::oauth2::types::RevokeTokenResponse,
+                    crate::v2026_10::models::oauth2::types::IntrospectTokenResponse,
                 >(&body_slice)
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
                 _ => Err(eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
@@ -123,16 +123,16 @@ where
     pub async fn send(
         self,
     ) -> Result<
-        crate::v2026_10::models::oauth2::types::RevokeTokenResponse,
-        Oauth2Oauth2RevokeTokenError<ClientService::Error>,
+        crate::v2026_10::models::oauth2::types::IntrospectTokenResponse,
+        Oauth2IntrospectTokenError<ClientService::Error>,
     > {
         let duration = self.options.timeout.unwrap_or_else(|| self.client.default_timeout());
         tokio::time::timeout(duration, self.execute()).await.map_err(|error| {
-            Oauth2Oauth2RevokeTokenError::from_failure(RequestFailure::Timeout(error))
+            Oauth2IntrospectTokenError::from_failure(RequestFailure::Timeout(error))
         })?
     }
 }
-impl<'a, ClientService, Body> std::future::IntoFuture for Oauth2Oauth2RevokeToken<'a, ClientService>
+impl<'a, ClientService, Body> std::future::IntoFuture for Oauth2IntrospectToken<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone + 'a,
@@ -143,8 +143,8 @@ where
 {
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
     type Output = Result<
-        crate::v2026_10::models::oauth2::types::RevokeTokenResponse,
-        Oauth2Oauth2RevokeTokenError<ClientService::Error>,
+        crate::v2026_10::models::oauth2::types::IntrospectTokenResponse,
+        Oauth2IntrospectTokenError<ClientService::Error>,
     >;
 
     fn into_future(self) -> Self::IntoFuture {

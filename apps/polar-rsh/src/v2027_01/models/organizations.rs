@@ -2,16 +2,18 @@ pub mod add_embed_hosts;
 pub mod create;
 pub mod enums;
 pub mod get;
+pub mod get_external;
+pub mod list;
 pub mod list_embed_hosts;
-pub mod list_organizations;
 pub mod newtypes;
 pub mod remove_embed_host;
 pub mod types;
 pub mod unions;
 pub mod update;
+pub mod update_external;
 pub use self::{
-    add_embed_hosts::*, create::*, enums::*, get::*, list_embed_hosts::*, list_organizations::*,
-    newtypes::*, remove_embed_host::*, types::*, unions::*, update::*,
+    add_embed_hosts::*, create::*, enums::*, get::*, get_external::*, list::*, list_embed_hosts::*,
+    newtypes::*, remove_embed_host::*, types::*, unions::*, update::*, update_external::*,
 };
 pub struct Organizations<'a, ClientService> {
     client: &'a crate::v2027_01::client::PolarClient<ClientService>,
@@ -67,6 +69,33 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
         }
     }
 
+    /// Get an organization by external ID.
+    ///
+    /// **Scopes**: `organizations:read` `organizations:write`
+    pub fn get_external(
+        &self,
+        external_id: String,
+    ) -> crate::v2027_01::models::organizations::OrganizationsGetExternal<'a, ClientService> {
+        crate::v2027_01::models::organizations::OrganizationsGetExternal {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            external_id,
+        }
+    }
+
+    /// List organizations.
+    ///
+    /// **Scopes**: `organizations:read` `organizations:write`
+    pub fn list(
+        &self,
+    ) -> crate::v2027_01::models::organizations::OrganizationsList<'a, ClientService> {
+        crate::v2027_01::models::organizations::OrganizationsList {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            params: None,
+        }
+    }
+
     /// List the hosts allowed to embed an organization's checkout.
     ///
     /// **Scopes**: `organizations:read` `organizations:write`
@@ -79,20 +108,6 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
             client: self.client,
             options: crate::v2027_01::client::RequestOptions::default(),
             id,
-        }
-    }
-
-    /// List organizations.
-    ///
-    /// **Scopes**: `organizations:read` `organizations:write`
-    pub fn list_organizations(
-        &self,
-    ) -> crate::v2027_01::models::organizations::OrganizationsListOrganizations<'a, ClientService>
-    {
-        crate::v2027_01::models::organizations::OrganizationsListOrganizations {
-            client: self.client,
-            options: crate::v2027_01::client::RequestOptions::default(),
-            params: None,
         }
     }
 
@@ -127,6 +142,23 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
             client: self.client,
             options: crate::v2027_01::client::RequestOptions::default(),
             id,
+            payload,
+        }
+    }
+
+    /// Update an organization by external ID.
+    ///
+    /// **Scopes**: `organizations:write`
+    pub fn update_external(
+        &self,
+        external_id: String,
+        payload: crate::v2027_01::models::organizations::types::OrganizationUpdate,
+    ) -> crate::v2027_01::models::organizations::OrganizationsUpdateExternal<'a, ClientService>
+    {
+        crate::v2027_01::models::organizations::OrganizationsUpdateExternal {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            external_id,
             payload,
         }
     }

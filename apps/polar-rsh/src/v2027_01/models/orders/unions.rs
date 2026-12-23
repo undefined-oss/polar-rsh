@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerOrderPay {
@@ -14,6 +15,21 @@ pub enum CustomerOrderPay {
         crate::v2027_01::models::orders::types::CustomerOrderPayWithoutCredentials,
     ),
 }
+#[allow(clippy::large_enum_variant)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum CustomerPortalOrdersGetResponse200Union {
+    CustomerOrder(crate::v2027_01::models::orders::types::CustomerOrder),
+    PaymentRecoveryOrder(crate::v2027_01::models::orders::types::PaymentRecoveryOrder),
+}
+#[allow(clippy::large_enum_variant)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum CustomerPortalOrdersPayResponse202Union {
+    CustomerOrder(crate::v2027_01::models::orders::types::CustomerOrder),
+    PaymentRecoveryOrder(crate::v2027_01::models::orders::types::PaymentRecoveryOrder),
+}
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateCustomFieldDataAdditionalPropertiesUnion {
@@ -22,6 +38,7 @@ pub enum OrderCreateCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateExternalCustomFieldDataAdditionalPropertiesUnion {
@@ -30,6 +47,7 @@ pub enum OrderCreateExternalCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateExternalCustomerCustomFieldDataAdditionalPropertiesUnion {
@@ -38,6 +56,7 @@ pub enum OrderCreateExternalCustomerCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateExternalCustomerMetadataAdditionalPropertiesUnion {
@@ -48,6 +67,7 @@ pub enum OrderCreateExternalCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateExternalMetadataAdditionalPropertiesUnion {
@@ -56,6 +76,7 @@ pub enum OrderCreateExternalMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateExternalProductCustomFieldDataAdditionalPropertiesUnion {
@@ -64,6 +85,7 @@ pub enum OrderCreateExternalProductCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateExternalProductMetadataAdditionalPropertiesUnion {
@@ -74,6 +96,7 @@ pub enum OrderCreateExternalProductMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCreateMetadataAdditionalPropertiesUnion {
@@ -82,6 +105,7 @@ pub enum OrderCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrderCustomFieldDataAdditionalPropertiesUnion {
@@ -90,6 +114,7 @@ pub enum OrderCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum OrderDiscountAnyOf0Union {
@@ -169,6 +194,7 @@ impl<'de> serde::Deserialize<'de> for OrderDiscountAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum OrdersCreateRequestUnion {

@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum CustomFieldCreate {
@@ -177,6 +178,7 @@ pub enum CustomFieldCreate {
         properties: crate::v2027_01::models::common::types::CustomFieldSelectProperties,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldCreateCheckboxMetadataAdditionalPropertiesUnion {
@@ -187,6 +189,7 @@ pub enum CustomFieldCreateCheckboxMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldCreateDateMetadataAdditionalPropertiesUnion {
@@ -197,6 +200,7 @@ pub enum CustomFieldCreateDateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldCreateNumberMetadataAdditionalPropertiesUnion {
@@ -207,6 +211,7 @@ pub enum CustomFieldCreateNumberMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldCreateSelectMetadataAdditionalPropertiesUnion {
@@ -217,6 +222,7 @@ pub enum CustomFieldCreateSelectMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldCreateTextMetadataAdditionalPropertiesUnion {
@@ -227,6 +233,7 @@ pub enum CustomFieldCreateTextMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum CustomFieldUpdate {
@@ -486,6 +493,7 @@ pub enum CustomFieldUpdate {
         >,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldUpdateCheckboxMetadataAdditionalPropertiesUnion {
@@ -496,6 +504,7 @@ pub enum CustomFieldUpdateCheckboxMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldUpdateDateMetadataAdditionalPropertiesUnion {
@@ -506,6 +515,7 @@ pub enum CustomFieldUpdateDateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldUpdateNumberMetadataAdditionalPropertiesUnion {
@@ -516,6 +526,7 @@ pub enum CustomFieldUpdateNumberMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldUpdateSelectMetadataAdditionalPropertiesUnion {
@@ -526,6 +537,7 @@ pub enum CustomFieldUpdateSelectMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomFieldUpdateTextMetadataAdditionalPropertiesUnion {

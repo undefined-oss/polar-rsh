@@ -59,10 +59,10 @@ impl<'de> serde::Deserialize<'de> for EventTypeLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventTypeLabel {
-    type Error = EventTypeLabelValidationError;
+impl core::str::FromStr for EventTypeLabel {
+    type Err = EventTypeLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -135,10 +135,10 @@ impl<'de> serde::Deserialize<'de> for EventTypeLabelPropertySelector {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventTypeLabelPropertySelector {
-    type Error = EventTypeLabelPropertySelectorValidationError;
+impl core::str::FromStr for EventTypeLabelPropertySelector {
+    type Err = EventTypeLabelPropertySelectorValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

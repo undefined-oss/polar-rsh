@@ -234,10 +234,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalCustomerDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalCustomerDescription {
-    type Error = OrderCreateExternalCustomerDescriptionValidationError;
+impl core::str::FromStr for OrderCreateExternalCustomerDescription {
+    type Err = OrderCreateExternalCustomerDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -305,10 +305,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalCustomerExternalCustome
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalCustomerExternalCustomerId {
-    type Error = OrderCreateExternalCustomerExternalCustomerIdValidationError;
+impl core::str::FromStr for OrderCreateExternalCustomerExternalCustomerId {
+    type Err = OrderCreateExternalCustomerExternalCustomerIdValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -379,10 +379,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalCustomerMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalCustomerMetadataKey {
-    type Error = OrderCreateExternalCustomerMetadataKeyValidationError;
+impl core::str::FromStr for OrderCreateExternalCustomerMetadataKey {
+    type Err = OrderCreateExternalCustomerMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -453,10 +453,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalCustomerMetadataValueSt
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalCustomerMetadataValueString {
-    type Error = OrderCreateExternalCustomerMetadataValueStringValidationError;
+impl core::str::FromStr for OrderCreateExternalCustomerMetadataValueString {
+    type Err = OrderCreateExternalCustomerMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -587,10 +587,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalDescription {
-    type Error = OrderCreateExternalDescriptionValidationError;
+impl core::str::FromStr for OrderCreateExternalDescription {
+    type Err = OrderCreateExternalDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -658,10 +658,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalExternalCustomerId {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalExternalCustomerId {
-    type Error = OrderCreateExternalExternalCustomerIdValidationError;
+impl core::str::FromStr for OrderCreateExternalExternalCustomerId {
+    type Err = OrderCreateExternalExternalCustomerIdValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -732,10 +732,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalMetadataKey {
-    type Error = OrderCreateExternalMetadataKeyValidationError;
+impl core::str::FromStr for OrderCreateExternalMetadataKey {
+    type Err = OrderCreateExternalMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -806,10 +806,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalMetadataValueString {
-    type Error = OrderCreateExternalMetadataValueStringValidationError;
+impl core::str::FromStr for OrderCreateExternalMetadataValueString {
+    type Err = OrderCreateExternalMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -936,10 +936,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalProductDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalProductDescription {
-    type Error = OrderCreateExternalProductDescriptionValidationError;
+impl core::str::FromStr for OrderCreateExternalProductDescription {
+    type Err = OrderCreateExternalProductDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1010,10 +1010,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalProductMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalProductMetadataKey {
-    type Error = OrderCreateExternalProductMetadataKeyValidationError;
+impl core::str::FromStr for OrderCreateExternalProductMetadataKey {
+    type Err = OrderCreateExternalProductMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1084,10 +1084,10 @@ impl<'de> serde::Deserialize<'de> for OrderCreateExternalProductMetadataValueStr
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderCreateExternalProductMetadataValueString {
-    type Error = OrderCreateExternalProductMetadataValueStringValidationError;
+impl core::str::FromStr for OrderCreateExternalProductMetadataValueString {
+    type Err = OrderCreateExternalProductMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1279,10 +1279,10 @@ impl<'de> serde::Deserialize<'de> for OrderDescription {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderDescription {
-    type Error = OrderDescriptionValidationError;
+impl core::str::FromStr for OrderDescription {
+    type Err = OrderDescriptionValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1351,10 +1351,10 @@ impl<'de> serde::Deserialize<'de> for OrderMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderMetadataKey {
-    type Error = OrderMetadataKeyValidationError;
+impl core::str::FromStr for OrderMetadataKey {
+    type Err = OrderMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1425,10 +1425,10 @@ impl<'de> serde::Deserialize<'de> for OrderMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for OrderMetadataValueString {
-    type Error = OrderMetadataValueStringValidationError;
+impl core::str::FromStr for OrderMetadataValueString {
+    type Err = OrderMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

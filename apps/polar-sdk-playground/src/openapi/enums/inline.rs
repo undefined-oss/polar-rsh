@@ -191,14 +191,12 @@ impl Collector<'_> {
         }
         // Preserve explicit component identity (for example CountryAlpha2).
         // Equal values without that identity still produce separate types.
-        if let Some(title) = schema.get("title").and_then(Value::as_str) {
-            if let Some(path) = self.catalog.type_paths.get(title) {
-                if self.schemas.get(title).and_then(|value| value.get("enum")) == schema.get("enum")
-                {
-                    self.catalog.inline_type_paths.insert(location.into(), path.clone());
-                    return Ok(());
-                }
-            }
+        if let Some(title) = schema.get("title").and_then(Value::as_str)
+            && let Some(path) = self.catalog.type_paths.get(title)
+            && self.schemas.get(title).and_then(|value| value.get("enum")) == schema.get("enum")
+        {
+            self.catalog.inline_type_paths.insert(location.into(), path.clone());
+            return Ok(());
         }
         syn::parse_str::<syn::Ident>(name).map_err(|cause| fail(&cause.to_string()))?;
         let variants = schema

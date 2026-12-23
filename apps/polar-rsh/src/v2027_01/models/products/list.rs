@@ -12,6 +12,8 @@ pub struct ProductsListParams {
     pub catalog_id: Vec<crate::v2027_01::models::common::ids::CatalogId>,
     /// Filter by catalog status.
     pub catalog_status: Vec<crate::v2027_01::models::common::enums::CatalogStatus>,
+    /// Filter products with one of these custom fields attached.
+    pub custom_field_slug: Vec<String>,
     /// Filter by product external ID.
     pub external_id: Vec<String>,
     /// Filter by product ID.
@@ -60,6 +62,9 @@ impl crate::v2027_01::query::EncodeQuery for ProductsListParams {
         }
         for value in &self.catalog_status {
             params.push(("catalog_status", value.to_string()));
+        }
+        for value in &self.custom_field_slug {
+            params.push(("custom_field_slug", value.to_string()));
         }
         for value in &self.external_id {
             params.push(("external_id", value.to_string()));

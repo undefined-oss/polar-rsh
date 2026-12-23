@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutConfirmStripeCustomFieldDataAdditionalPropertiesUnion {
@@ -6,6 +7,7 @@ pub enum CheckoutConfirmStripeCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutCustomFieldDataAdditionalPropertiesUnion {
@@ -14,6 +16,7 @@ pub enum CheckoutCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutCustomerMetadataAdditionalPropertiesUnion {
@@ -21,6 +24,7 @@ pub enum CheckoutCustomerMetadataAdditionalPropertiesUnion {
     Integer(i64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutDiscountAnyOf0Union {
@@ -102,6 +106,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutDiscountAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutForbiddenError {
@@ -116,6 +121,7 @@ pub enum CheckoutForbiddenError {
         crate::v2026_04::models::checkouts::types::DiscountRedemptionLimitReached,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutPricesAnyOf0AdditionalPropertiesItemsUnion {
@@ -163,6 +169,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutPricesAnyOf0AdditionalPropertiesIt
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutProductPriceAnyOf0Union {
@@ -210,6 +217,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductPriceAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutProductPricesItemsUnion {
@@ -257,6 +265,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductPricesItemsUnion {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutProductsCreateCustomFieldDataAdditionalPropertiesUnion {
@@ -265,6 +274,7 @@ pub enum CheckoutProductsCreateCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutProductsCreateCustomerMetadataAdditionalPropertiesUnion {
@@ -275,6 +285,7 @@ pub enum CheckoutProductsCreateCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutProductsCreateMetadataAdditionalPropertiesUnion {
@@ -283,6 +294,7 @@ pub enum CheckoutProductsCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "amount_type", deny_unknown_fields)]
 pub enum CheckoutProductsCreatePricesAnyOf0AdditionalPropertiesItemsUnion {
@@ -839,6 +851,7 @@ pub enum CheckoutProductsCreatePricesAnyOf0AdditionalPropertiesItemsUnion {
         >,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicConfirmedCustomFieldDataAdditionalPropertiesUnion {
@@ -847,6 +860,7 @@ pub enum CheckoutPublicConfirmedCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicConfirmedDiscountAnyOf0Union {
@@ -929,6 +943,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutPublicConfirmedDiscountAnyOf0Union
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicConfirmedPricesAnyOf0AdditionalPropertiesItemsUnion {
@@ -978,6 +993,7 @@ impl<'de> serde::Deserialize<'de>
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicConfirmedProductPriceAnyOf0Union {
@@ -1025,6 +1041,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutPublicConfirmedProductPriceAnyOf0U
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicCustomFieldDataAdditionalPropertiesUnion {
@@ -1033,6 +1050,7 @@ pub enum CheckoutPublicCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicDiscountAnyOf0Union {
@@ -1115,6 +1133,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutPublicDiscountAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicPricesAnyOf0AdditionalPropertiesItemsUnion {
@@ -1162,6 +1181,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutPublicPricesAnyOf0AdditionalProper
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CheckoutPublicProductPriceAnyOf0Union {
@@ -1209,6 +1229,7 @@ impl<'de> serde::Deserialize<'de> for CheckoutPublicProductPriceAnyOf0Union {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutUpdateCustomFieldDataAdditionalPropertiesUnion {
@@ -1217,6 +1238,7 @@ pub enum CheckoutUpdateCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutUpdateCustomerMetadataAnyOf0AdditionalPropertiesUnion {
@@ -1225,6 +1247,7 @@ pub enum CheckoutUpdateCustomerMetadataAnyOf0AdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutUpdateMetadataAdditionalPropertiesUnion {
@@ -1233,6 +1256,7 @@ pub enum CheckoutUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutUpdatePublicCustomFieldDataAdditionalPropertiesUnion {

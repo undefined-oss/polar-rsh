@@ -4440,14 +4440,13 @@ pub struct CustomerSeatRequired {
     pub order_id: Option<crate::v2026_04::models::common::ids::OrderId>,
     /// Status of the seat
     pub status: crate::v2026_04::models::common::enums::SeatStatus,
-    /// The customer ID. When member_model_enabled is true, this is the billing
-    /// customer (purchaser). When false, this is the seat member customer.
+    /// The billing customer ID (purchaser).
     pub customer_id: Option<crate::v2026_04::models::common::ids::CustomerId>,
     /// The member ID of the seat occupant
     pub member_id: Option<crate::v2026_04::models::common::ids::MemberId>,
     /// The member associated with this seat
     pub member: Option<crate::v2026_04::models::common::types::Member>,
-    /// Email of the seat member (set when member_model_enabled is true)
+    /// Email of the seat member
     pub email: Option<String>,
     /// The assigned customer email
     pub customer_email: Option<String>,
@@ -4485,8 +4484,7 @@ pub struct CustomerSeat {
     pub order_id: Option<crate::v2026_04::models::common::ids::OrderId>,
     /// Status of the seat
     pub status: crate::v2026_04::models::common::enums::SeatStatus,
-    /// The customer ID. When member_model_enabled is true, this is the billing
-    /// customer (purchaser). When false, this is the seat member customer.
+    /// The billing customer ID (purchaser).
     #[serde(
         deserialize_with = "crate::v2026_04::models::common::serde_helpers::deserialize_required_nullable"
     )]
@@ -4501,7 +4499,7 @@ pub struct CustomerSeat {
         deserialize_with = "crate::v2026_04::models::common::serde_helpers::deserialize_required_nullable"
     )]
     pub member: Option<crate::v2026_04::models::common::types::Member>,
-    /// Email of the seat member (set when member_model_enabled is true)
+    /// Email of the seat member
     #[serde(
         deserialize_with = "crate::v2026_04::models::common::serde_helpers::deserialize_required_nullable"
     )]

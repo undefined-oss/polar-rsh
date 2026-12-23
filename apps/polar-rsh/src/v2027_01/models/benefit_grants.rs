@@ -20,8 +20,8 @@ impl<'a, ClientService> BenefitGrants<'a, ClientService> {
     /// Manually grant a benefit to a customer or one of their members.
     ///
     /// Use either Polar IDs for every reference or external IDs for every
-    /// reference. Fulfillment is asynchronous: the returned grant may not
-    /// yet be granted. Meter-credit benefits cannot be granted manually.
+    /// reference. Fulfillment is asynchronous: the returned grant may not yet
+    /// be granted. Meter-credit benefits cannot be granted manually.
     ///
     /// **Scopes**: `benefits:write`
     pub fn create(

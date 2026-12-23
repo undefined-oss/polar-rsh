@@ -55,10 +55,10 @@ impl<'de> serde::Deserialize<'de> for MeterCustomLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MeterCustomLabel {
-    type Error = MeterCustomLabelValidationError;
+impl core::str::FromStr for MeterCustomLabel {
+    type Err = MeterCustomLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -184,10 +184,10 @@ impl<'de> serde::Deserialize<'de> for MeterMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MeterMetadataKey {
-    type Error = MeterMetadataKeyValidationError;
+impl core::str::FromStr for MeterMetadataKey {
+    type Err = MeterMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -258,10 +258,10 @@ impl<'de> serde::Deserialize<'de> for MeterMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MeterMetadataValueString {
-    type Error = MeterMetadataValueStringValidationError;
+impl core::str::FromStr for MeterMetadataValueString {
+    type Err = MeterMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -331,10 +331,10 @@ impl<'de> serde::Deserialize<'de> for MeterName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MeterName {
-    type Error = MeterNameValidationError;
+impl core::str::FromStr for MeterName {
+    type Err = MeterNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

@@ -71,9 +71,9 @@ impl<'a, ClientService> OrganizationDomains<'a, ClientService> {
     /// Verify a domain by looking up its DNS TXT record.
     ///
     /// Adds the domain and its subdomains to the embed hosts. Once the
-    /// organization can take payments, Apple Pay and Google Pay work on
-    /// them. DNS changes can take a few minutes to propagate: retry on a
-    /// 400. Verifying a verified domain returns it unchanged.
+    /// organization can take payments, Apple Pay and Google Pay work on them.
+    /// DNS changes can take a few minutes to propagate: retry on a 400.
+    /// Verifying a verified domain returns it unchanged.
     ///
     /// **Scopes**: `organizations:write`
     pub fn verify(

@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum OrganizationCreateLegalEntityAnyOf0Union {
@@ -8,6 +9,7 @@ pub enum OrganizationCreateLegalEntityAnyOf0Union {
 }
 /// Proration behavior applied when customer updates their subscription from the
 /// portal.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum OrganizationProrationBehaviorUnion {
@@ -16,11 +18,21 @@ pub enum OrganizationProrationBehaviorUnion {
     ),
     Auto(monostate::MustBe!("auto")),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
-pub enum OrganizationSubscriptionSettingsProrationBehaviorUnion {
+pub enum OrganizationSubscriptionSettingsInputProrationBehaviorUnion {
     String(
-        crate::v2027_01::models::organizations::enums::OrganizationSubscriptionSettingsProrationBehaviorAnyOf0,
+        crate::v2027_01::models::organizations::enums::OrganizationSubscriptionSettingsInputProrationBehaviorAnyOf0,
+    ),
+    Auto(monostate::MustBe!("auto")),
+}
+#[allow(clippy::large_enum_variant)]
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
+#[serde(untagged)]
+pub enum OrganizationSubscriptionSettingsOutputProrationBehaviorUnion {
+    String(
+        crate::v2027_01::models::organizations::enums::OrganizationSubscriptionSettingsOutputProrationBehaviorAnyOf0,
     ),
     Auto(monostate::MustBe!("auto")),
 }

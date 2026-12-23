@@ -3,7 +3,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use heck::{ToSnakeCase, ToUpperCamelCase};
+use heck::ToUpperCamelCase;
 use serde_json::{Map, Value};
 
 use super::{ConversionError, EnumCatalog, StringEnum, StringVariant, domains};
@@ -54,10 +54,16 @@ fn collect_parameters(
     for (path, item) in document.get("paths").and_then(Value::as_object).into_iter().flatten() {
         for method in ["get", "post", "patch", "put", "delete", "head", "options", "trace"] {
             let Some(operation) = item.get(method) else { continue };
-            let Some(group) = operation.get("x-speakeasy-group").and_then(Value::as_str) else {
+            if super::super::naming::is_private_value(operation) {
+                continue;
+            }
+            let Some(operation_id) = operation.get("operationId").and_then(Value::as_str) else {
                 continue;
             };
-            let domain = group.split('.').next().unwrap().to_snake_case();
+            let Ok(names) = super::super::naming::parse_operation_id(operation_id) else {
+                continue;
+            };
+            let domain = names.schema_domain;
             let operation_name = operation
                 .get("operationId")
                 .and_then(Value::as_str)

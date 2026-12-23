@@ -1,6 +1,7 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum MeterAggregation {

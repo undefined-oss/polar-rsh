@@ -76,10 +76,10 @@ pub fn generate_string_enums(
         if definition.derives.iter().any(|derive| derive == "Default") {
             return Err(fail("specify Default through default_value"));
         }
-        if let Some(default) = &definition.default_value {
-            if !definition.variants.iter().any(|variant| &variant.wire_value == default) {
-                return Err(fail("default_value must match an existing wire value"));
-            }
+        if let Some(default) = &definition.default_value
+            && !definition.variants.iter().any(|variant| &variant.wire_value == default)
+        {
+            return Err(fail("default_value must match an existing wire value"));
         }
         let mut variant_names = BTreeSet::new();
         let mut wire_values = BTreeSet::new();

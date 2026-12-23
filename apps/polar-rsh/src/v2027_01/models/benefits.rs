@@ -3,6 +3,7 @@ pub mod delete;
 pub mod enums;
 pub mod files;
 pub mod get;
+pub mod get_external;
 pub mod grants;
 pub mod list;
 pub mod newtypes;
@@ -10,8 +11,8 @@ pub mod types;
 pub mod unions;
 pub mod update;
 pub use self::{
-    create::*, delete::*, enums::*, files::*, get::*, grants::*, list::*, newtypes::*, types::*,
-    unions::*, update::*,
+    create::*, delete::*, enums::*, files::*, get::*, get_external::*, grants::*, list::*,
+    newtypes::*, types::*, unions::*, update::*,
 };
 pub struct Benefits<'a, ClientService> {
     client: &'a crate::v2027_01::client::PolarClient<ClientService>,
@@ -81,6 +82,20 @@ impl<'a, ClientService> Benefits<'a, ClientService> {
             client: self.client,
             options: crate::v2027_01::client::RequestOptions::default(),
             id,
+        }
+    }
+
+    /// Get a benefit by external ID.
+    ///
+    /// **Scopes**: `benefits:read` `benefits:write`
+    pub fn get_external(
+        &self,
+        external_id: String,
+    ) -> crate::v2027_01::models::benefits::BenefitsGetExternal<'a, ClientService> {
+        crate::v2027_01::models::benefits::BenefitsGetExternal {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            external_id,
         }
     }
 

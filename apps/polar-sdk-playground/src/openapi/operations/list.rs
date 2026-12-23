@@ -75,13 +75,12 @@ pub(super) fn pagination_type(field: &str, schema: &Value) -> Result<&'static st
     if schema.get("type").and_then(Value::as_str) != Some("integer") {
         return Err("pagination parameters must be integers".into());
     }
-    if field == "page" {
-        if schema.get("default").and_then(Value::as_u64) != Some(1)
+    if field == "page"
+        && (schema.get("default").and_then(Value::as_u64) != Some(1)
             || !(schema.get("exclusiveMinimum").and_then(Value::as_f64) == Some(0.0)
-                || schema.get("minimum").and_then(Value::as_f64) == Some(1.0))
-        {
-            return Err("page must default to 1 and start at 1".into());
-        }
+                || schema.get("minimum").and_then(Value::as_f64) == Some(1.0)))
+    {
+        return Err("page must default to 1 and start at 1".into());
     }
     Ok(if field == "page" {
         "std::num::NonZeroU64"

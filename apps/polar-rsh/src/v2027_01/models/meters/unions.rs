@@ -1,4 +1,5 @@
 /// The aggregation to apply on the filtered events to calculate the meter.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum MeterCreateAggregationUnion {
@@ -47,6 +48,7 @@ impl<'de> serde::Deserialize<'de> for MeterCreateAggregationUnion {
         }
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum MeterCreateMetadataAdditionalPropertiesUnion {
@@ -56,6 +58,7 @@ pub enum MeterCreateMetadataAdditionalPropertiesUnion {
     Boolean(bool),
 }
 /// The aggregation to apply on the filtered events to calculate the meter.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum MeterUpdateAggregationUnion {
@@ -104,6 +107,7 @@ impl<'de> serde::Deserialize<'de> for MeterUpdateAggregationUnion {
         }
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum MeterUpdateMetadataAdditionalPropertiesUnion {

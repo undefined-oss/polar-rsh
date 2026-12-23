@@ -56,10 +56,10 @@ impl<'de> serde::Deserialize<'de> for EventCreateCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventCreateCustomerName {
-    type Error = EventCreateCustomerNameValidationError;
+impl core::str::FromStr for EventCreateCustomerName {
+    type Err = EventCreateCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -126,10 +126,10 @@ impl<'de> serde::Deserialize<'de> for EventCreateExternalCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventCreateExternalCustomerName {
-    type Error = EventCreateExternalCustomerNameValidationError;
+impl core::str::FromStr for EventCreateExternalCustomerName {
+    type Err = EventCreateExternalCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -322,16 +322,202 @@ impl<'de> serde::Deserialize<'de> for EventMetadataInputValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventMetadataInputValueString {
-    type Error = EventMetadataInputValueStringValidationError;
+impl core::str::FromStr for EventMetadataInputValueString {
+    type Err = EventMetadataInputValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
 impl AsRef<str> for EventMetadataInputValueString {
     fn as_ref(&self) -> &str {
         &self.0
+    }
+}
+/// The number of LLM input tokens read from the cache. Part of `input_tokens`.
+/// Replaces the deprecated `cached_input_tokens`.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Copy,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct LlmMetadataCacheReadInputTokens(i64);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum LlmMetadataCacheReadInputTokensValidationError {
+    #[error("must be at least -9007199254740990")]
+    BelowMinimum,
+    #[error("must be at most 9007199254740990")]
+    AboveMaximum,
+}
+impl LlmMetadataCacheReadInputTokens {
+    /// Validate a value.
+    pub fn try_new(value: i64) -> Result<Self, LlmMetadataCacheReadInputTokensValidationError> {
+        Self::try_from(value)
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> i64 {
+        self.0
+    }
+}
+impl TryFrom<i64> for LlmMetadataCacheReadInputTokens {
+    type Error = LlmMetadataCacheReadInputTokensValidationError;
+
+    fn try_from(value: i64) -> Result<Self, Self::Error> {
+        if i128::from(value) < -9007199254740990i128 {
+            return Err(LlmMetadataCacheReadInputTokensValidationError::BelowMinimum);
+        }
+        if i128::from(value) > 9007199254740990i128 {
+            return Err(LlmMetadataCacheReadInputTokensValidationError::AboveMaximum);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<LlmMetadataCacheReadInputTokens> for i64 {
+    fn from(value: LlmMetadataCacheReadInputTokens) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for LlmMetadataCacheReadInputTokens {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
+/// The part of `cache_write_input_tokens` written to the cache with a 1-hour
+/// retention.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Copy,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct LlmMetadataCacheWrite1hInputTokens(i64);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum LlmMetadataCacheWrite1hInputTokensValidationError {
+    #[error("must be at least -9007199254740990")]
+    BelowMinimum,
+    #[error("must be at most 9007199254740990")]
+    AboveMaximum,
+}
+impl LlmMetadataCacheWrite1hInputTokens {
+    /// Validate a value.
+    pub fn try_new(value: i64) -> Result<Self, LlmMetadataCacheWrite1hInputTokensValidationError> {
+        Self::try_from(value)
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> i64 {
+        self.0
+    }
+}
+impl TryFrom<i64> for LlmMetadataCacheWrite1hInputTokens {
+    type Error = LlmMetadataCacheWrite1hInputTokensValidationError;
+
+    fn try_from(value: i64) -> Result<Self, Self::Error> {
+        if i128::from(value) < -9007199254740990i128 {
+            return Err(LlmMetadataCacheWrite1hInputTokensValidationError::BelowMinimum);
+        }
+        if i128::from(value) > 9007199254740990i128 {
+            return Err(LlmMetadataCacheWrite1hInputTokensValidationError::AboveMaximum);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<LlmMetadataCacheWrite1hInputTokens> for i64 {
+    fn from(value: LlmMetadataCacheWrite1hInputTokens) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for LlmMetadataCacheWrite1hInputTokens {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
+/// The number of LLM input tokens written to the cache, with any retention.
+/// Part of `input_tokens`.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Copy,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct LlmMetadataCacheWriteInputTokens(i64);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum LlmMetadataCacheWriteInputTokensValidationError {
+    #[error("must be at least -9007199254740990")]
+    BelowMinimum,
+    #[error("must be at most 9007199254740990")]
+    AboveMaximum,
+}
+impl LlmMetadataCacheWriteInputTokens {
+    /// Validate a value.
+    pub fn try_new(value: i64) -> Result<Self, LlmMetadataCacheWriteInputTokensValidationError> {
+        Self::try_from(value)
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> i64 {
+        self.0
+    }
+}
+impl TryFrom<i64> for LlmMetadataCacheWriteInputTokens {
+    type Error = LlmMetadataCacheWriteInputTokensValidationError;
+
+    fn try_from(value: i64) -> Result<Self, Self::Error> {
+        if i128::from(value) < -9007199254740990i128 {
+            return Err(LlmMetadataCacheWriteInputTokensValidationError::BelowMinimum);
+        }
+        if i128::from(value) > 9007199254740990i128 {
+            return Err(LlmMetadataCacheWriteInputTokensValidationError::AboveMaximum);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<LlmMetadataCacheWriteInputTokens> for i64 {
+    fn from(value: LlmMetadataCacheWriteInputTokens) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for LlmMetadataCacheWriteInputTokens {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
 /// The number of LLM cached tokens that were used for the event.
@@ -517,6 +703,68 @@ impl<'de> serde::Deserialize<'de> for LlmMetadataOutputTokens {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
+/// The number of LLM reasoning (thinking) tokens used for the event. Part of
+/// `output_tokens`.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Copy,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct LlmMetadataReasoningOutputTokens(i64);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum LlmMetadataReasoningOutputTokensValidationError {
+    #[error("must be at least -9007199254740990")]
+    BelowMinimum,
+    #[error("must be at most 9007199254740990")]
+    AboveMaximum,
+}
+impl LlmMetadataReasoningOutputTokens {
+    /// Validate a value.
+    pub fn try_new(value: i64) -> Result<Self, LlmMetadataReasoningOutputTokensValidationError> {
+        Self::try_from(value)
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> i64 {
+        self.0
+    }
+}
+impl TryFrom<i64> for LlmMetadataReasoningOutputTokens {
+    type Error = LlmMetadataReasoningOutputTokensValidationError;
+
+    fn try_from(value: i64) -> Result<Self, Self::Error> {
+        if i128::from(value) < -9007199254740990i128 {
+            return Err(LlmMetadataReasoningOutputTokensValidationError::BelowMinimum);
+        }
+        if i128::from(value) > 9007199254740990i128 {
+            return Err(LlmMetadataReasoningOutputTokensValidationError::AboveMaximum);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<LlmMetadataReasoningOutputTokens> for i64 {
+    fn from(value: LlmMetadataReasoningOutputTokens) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for LlmMetadataReasoningOutputTokens {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
 /// The total number of LLM tokens used for the event.
 #[derive(
     Debug,
@@ -570,6 +818,69 @@ impl From<LlmMetadataTotalTokens> for i64 {
     }
 }
 impl<'de> serde::Deserialize<'de> for LlmMetadataTotalTokens {
+    fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        let value = <i64 as serde::Deserialize>::deserialize(deserializer)?;
+        Self::try_from(value).map_err(serde::de::Error::custom)
+    }
+}
+/// The number of LLM input tokens neither read from nor written to the cache.
+/// `input_tokens` is the sum of `uncached_input_tokens`,
+/// `cache_read_input_tokens` and `cache_write_input_tokens`.
+#[derive(
+    Debug,
+    Clone,
+    PartialEq,
+    PartialOrd,
+    Copy,
+    Eq,
+    Ord,
+    Hash,
+    serde::Serialize,
+    derive_more::Display,
+    derive_more::Deref,
+)]
+#[serde(transparent)]
+pub struct LlmMetadataUncachedInputTokens(i64);
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+pub enum LlmMetadataUncachedInputTokensValidationError {
+    #[error("must be at least -9007199254740990")]
+    BelowMinimum,
+    #[error("must be at most 9007199254740990")]
+    AboveMaximum,
+}
+impl LlmMetadataUncachedInputTokens {
+    /// Validate a value.
+    pub fn try_new(value: i64) -> Result<Self, LlmMetadataUncachedInputTokensValidationError> {
+        Self::try_from(value)
+    }
+
+    /// Take the underlying value.
+    pub fn into_inner(self) -> i64 {
+        self.0
+    }
+}
+impl TryFrom<i64> for LlmMetadataUncachedInputTokens {
+    type Error = LlmMetadataUncachedInputTokensValidationError;
+
+    fn try_from(value: i64) -> Result<Self, Self::Error> {
+        if i128::from(value) < -9007199254740990i128 {
+            return Err(LlmMetadataUncachedInputTokensValidationError::BelowMinimum);
+        }
+        if i128::from(value) > 9007199254740990i128 {
+            return Err(LlmMetadataUncachedInputTokensValidationError::AboveMaximum);
+        }
+        Ok(Self(value))
+    }
+}
+impl From<LlmMetadataUncachedInputTokens> for i64 {
+    fn from(value: LlmMetadataUncachedInputTokens) -> Self {
+        value.0
+    }
+}
+impl<'de> serde::Deserialize<'de> for LlmMetadataUncachedInputTokens {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: serde::Deserializer<'de>,

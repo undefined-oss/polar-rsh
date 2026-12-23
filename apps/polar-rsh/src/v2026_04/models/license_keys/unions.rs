@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum LicenseKeyActivateConditionsAdditionalPropertiesUnion {
@@ -8,6 +9,7 @@ pub enum LicenseKeyActivateConditionsAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum LicenseKeyActivateMetaAdditionalPropertiesUnion {
@@ -16,6 +18,7 @@ pub enum LicenseKeyActivateMetaAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum LicenseKeyActivationBaseMetaAdditionalPropertiesUnion {
@@ -24,6 +27,7 @@ pub enum LicenseKeyActivationBaseMetaAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum LicenseKeyActivationCreatedMetaAdditionalPropertiesUnion {
@@ -32,6 +36,7 @@ pub enum LicenseKeyActivationCreatedMetaAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum LicenseKeyActivationReadMetaAdditionalPropertiesUnion {
@@ -40,6 +45,7 @@ pub enum LicenseKeyActivationReadMetaAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum LicenseKeyValidateConditionsAdditionalPropertiesUnion {

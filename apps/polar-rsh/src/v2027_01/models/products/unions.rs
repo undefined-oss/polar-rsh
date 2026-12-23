@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum ProductCreate {
@@ -40,6 +41,7 @@ impl<'de> serde::Deserialize<'de> for ProductCreate {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ProductCreateOneTimeMetadataAdditionalPropertiesUnion {
@@ -48,6 +50,7 @@ pub enum ProductCreateOneTimeMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "amount_type", deny_unknown_fields)]
 pub enum ProductCreateOneTimePricesItemsUnion {
@@ -610,6 +613,7 @@ pub enum ProductCreateOneTimePricesItemsUnion {
         >,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ProductCreateRecurringMetadataAdditionalPropertiesUnion {
@@ -618,6 +622,7 @@ pub enum ProductCreateRecurringMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "amount_type", deny_unknown_fields)]
 pub enum ProductCreateRecurringPricesItemsUnion {
@@ -1180,6 +1185,7 @@ pub enum ProductCreateRecurringPricesItemsUnion {
         >,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ProductUpdateMetadataAdditionalPropertiesUnion {
@@ -1188,6 +1194,7 @@ pub enum ProductUpdateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "amount_type", deny_unknown_fields)]
 pub enum ProductUpdatePricesItemsAnyOf1Union {
@@ -1750,6 +1757,7 @@ pub enum ProductUpdatePricesItemsAnyOf1Union {
         >,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ProductUpdatePricesItemsUnion {

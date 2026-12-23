@@ -1943,12 +1943,29 @@ pub struct BenefitMeterCreditPropertiesRequired {
 pub struct BenefitMeterCreditProperties {
     pub units: i64,
     pub rollover: bool,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub prorate: Option<bool>,
     pub meter_id: crate::v2027_01::models::common::ids::MeterId,
 }
 #[allow(clippy::type_complexity)]
 impl BenefitMeterCreditProperties {
     pub fn new(required: BenefitMeterCreditPropertiesRequired) -> Self {
-        Self { units: required.units, rollover: required.rollover, meter_id: required.meter_id }
+        Self {
+            units: required.units,
+            rollover: required.rollover,
+            prorate: None,
+            meter_id: required.meter_id,
+        }
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn prorate(mut self, value: bool) -> Self {
+        self.prorate = Some(value);
+        self
     }
 }
 #[derive(Debug, Clone)]
@@ -2139,7 +2156,7 @@ impl BenefitSlackSharedChannel {
 pub struct BenefitSlackSharedChannelPropertiesRequired {
     ///Polar Slack integration linked to this benefit.
     pub slack_integration_id: crate::v2027_01::models::common::ids::SlackIntegrationId,
-    ///Template for the channel name. Supports placeholders: {customer_name}, {customer_email_local}, and {metadata.<key>} for any value stored in customer user metadata.
+    ///The channel name template supports {customer_name}, {customer_email_local}, {customer_email_domain} (acme for admin@acme.com), and {metadata.<key>} for any value stored in customer user metadata.
     pub channel_name_template: crate::v2027_01::models::common::newtypes::BenefitSlackSharedChannelPropertiesChannelNameTemplate,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -2148,7 +2165,7 @@ pub struct BenefitSlackSharedChannelPropertiesRequired {
 pub struct BenefitSlackSharedChannelProperties {
     ///Polar Slack integration linked to this benefit.
     pub slack_integration_id: crate::v2027_01::models::common::ids::SlackIntegrationId,
-    ///Template for the channel name. Supports placeholders: {customer_name}, {customer_email_local}, and {metadata.<key>} for any value stored in customer user metadata.
+    ///The channel name template supports {customer_name}, {customer_email_local}, {customer_email_domain} (acme for admin@acme.com), and {metadata.<key>} for any value stored in customer user metadata.
     pub channel_name_template: crate::v2027_01::models::common::newtypes::BenefitSlackSharedChannelPropertiesChannelNameTemplate,
     ///Create the channel as private (recommended).
     #[serde(
@@ -3273,11 +3290,13 @@ pub struct CustomerOrganizationRequired {
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     /// Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    /// Unique organization slug in checkout, customer portal and credit card
+    pub name: Option<String>,
+    /// Organization slug used in checkout, the customer portal and card
     /// statements.
-    pub slug: String,
+    pub slug: Option<String>,
     /// Avatar URL shown in checkout, customer portal, emails etc.
     pub avatar_url: Option<String>,
     /// Proration behavior applied when customer updates their subscription from
@@ -3304,11 +3323,19 @@ pub struct CustomerOrganization {
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     /// Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    /// Unique organization slug in checkout, customer portal and credit card
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub name: Option<String>,
+    /// Organization slug used in checkout, the customer portal and card
     /// statements.
-    pub slug: String,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub slug: Option<String>,
     /// Avatar URL shown in checkout, customer portal, emails etc.
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
@@ -3340,6 +3367,7 @@ impl CustomerOrganization {
             created_at: required.created_at,
             modified_at: required.modified_at,
             id: required.id,
+            display_name: required.display_name,
             name: required.name,
             slug: required.slug,
             avatar_url: required.avatar_url,
@@ -3615,14 +3643,13 @@ pub struct CustomerSeatRequired {
     pub order_id: Option<crate::v2027_01::models::common::ids::OrderId>,
     /// Status of the seat
     pub status: crate::v2027_01::models::common::enums::SeatStatus,
-    /// The customer ID. When member_model_enabled is true, this is the billing
-    /// customer (purchaser). When false, this is the seat member customer.
+    /// The billing customer ID (purchaser).
     pub customer_id: Option<crate::v2027_01::models::common::ids::CustomerId>,
     /// The member ID of the seat occupant
     pub member_id: Option<crate::v2027_01::models::common::ids::MemberId>,
     /// The member associated with this seat
     pub member: Option<crate::v2027_01::models::common::types::Member>,
-    /// Email of the seat member (set when member_model_enabled is true)
+    /// Email of the seat member
     pub email: Option<String>,
     /// The assigned customer email
     pub customer_email: Option<String>,
@@ -3660,8 +3687,7 @@ pub struct CustomerSeat {
     pub order_id: Option<crate::v2027_01::models::common::ids::OrderId>,
     /// Status of the seat
     pub status: crate::v2027_01::models::common::enums::SeatStatus,
-    /// The customer ID. When member_model_enabled is true, this is the billing
-    /// customer (purchaser). When false, this is the seat member customer.
+    /// The billing customer ID (purchaser).
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
@@ -3676,7 +3702,7 @@ pub struct CustomerSeat {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
     pub member: Option<crate::v2027_01::models::common::types::Member>,
-    /// Email of the seat member (set when member_model_enabled is true)
+    /// Email of the seat member
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
     )]
@@ -4016,7 +4042,7 @@ pub struct CustomerSubscriptionMeterRequired {
     /// The number of consumed units so far in this billing period.
     pub consumed_units: f64,
     /// The number of credited units so far in this billing period.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The amount due in cents so far in this billing period.
     pub amount: i64,
     /// The ID of the meter.
@@ -4039,7 +4065,7 @@ pub struct CustomerSubscriptionMeter {
     /// The number of consumed units so far in this billing period.
     pub consumed_units: f64,
     /// The number of credited units so far in this billing period.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The amount due in cents so far in this billing period.
     pub amount: i64,
     /// The ID of the meter.
@@ -4135,6 +4161,9 @@ pub struct CustomerSubscriptionProductRequired {
     pub is_archived: bool,
     /// The ID of the organization owning the product.
     pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// An ID from your own system to reference this resource. It must be unique
+    /// within the organization for this type of resource.
+    pub external_id: Option<String>,
     /// List of prices for this product.
     pub prices: Vec<crate::v2027_01::models::common::unions::ProductPrice>,
     /// List of benefits granted by the product.
@@ -4205,6 +4234,12 @@ pub struct CustomerSubscriptionProduct {
     pub is_archived: bool,
     /// The ID of the organization owning the product.
     pub organization_id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// An ID from your own system to reference this resource. It must be unique
+    /// within the organization for this type of resource.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub external_id: Option<String>,
     /// List of prices for this product.
     pub prices: Vec<crate::v2027_01::models::common::unions::ProductPrice>,
     /// List of benefits granted by the product.
@@ -4232,6 +4267,7 @@ impl CustomerSubscriptionProduct {
             is_recurring: required.is_recurring,
             is_archived: required.is_archived,
             organization_id: required.organization_id,
+            external_id: required.external_id,
             prices: required.prices,
             benefits: required.benefits,
             medias: required.medias,
@@ -5210,7 +5246,7 @@ impl MeterCreditEvent {
 #[derive(Debug, Clone)]
 pub struct MeterCreditedMetadataRequired {
     pub meter_id: String,
-    pub units: i64,
+    pub units: f64,
     pub rollover: bool,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
@@ -5218,7 +5254,7 @@ pub struct MeterCreditedMetadataRequired {
 #[serde(deny_unknown_fields)]
 pub struct MeterCreditedMetadata {
     pub meter_id: String,
-    pub units: i64,
+    pub units: f64,
     pub rollover: bool,
     #[serde(
         default,
@@ -5226,6 +5262,24 @@ pub struct MeterCreditedMetadata {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub reason: Option<crate::v2027_01::models::common::enums::MeterCreditedMetadataReason>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub from_meter_id: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub subscription_id: Option<String>,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub catalog_migration_id: Option<String>,
 }
 #[allow(clippy::type_complexity)]
 impl MeterCreditedMetadata {
@@ -5235,6 +5289,9 @@ impl MeterCreditedMetadata {
             units: required.units,
             rollover: required.rollover,
             reason: None,
+            from_meter_id: None,
+            subscription_id: None,
+            catalog_migration_id: None,
         }
     }
 
@@ -5244,6 +5301,24 @@ impl MeterCreditedMetadata {
         value: crate::v2027_01::models::common::enums::MeterCreditedMetadataReason,
     ) -> Self {
         self.reason = Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn from_meter_id(mut self, value: impl Into<String>) -> Self {
+        self.from_meter_id = Some(value.into());
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn subscription_id(mut self, value: impl Into<String>) -> Self {
+        self.subscription_id = Some(value.into());
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn catalog_migration_id(mut self, value: impl Into<String>) -> Self {
+        self.catalog_migration_id = Some(value.into());
         self
     }
 }
@@ -5465,6 +5540,9 @@ pub struct PendingSubscriptionUpdateRequired {
     pub discount_id: Option<crate::v2027_01::models::common::ids::DiscountId>,
     /// Whether the subscription's current discount will be removed.
     pub discount_unset: bool,
+    /// ID of the catalog migration that scheduled this update. `null` if the
+    /// update wasn't scheduled by a catalog migration.
+    pub catalog_migration_id: Option<crate::v2027_01::models::common::ids::CatalogMigrationId>,
 }
 /// Pending update to be applied to a subscription at the beginning of the next
 /// period.
@@ -5509,6 +5587,12 @@ pub struct PendingSubscriptionUpdate {
     pub discount_id: Option<crate::v2027_01::models::common::ids::DiscountId>,
     /// Whether the subscription's current discount will be removed.
     pub discount_unset: bool,
+    /// ID of the catalog migration that scheduled this update. `null` if the
+    /// update wasn't scheduled by a catalog migration.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub catalog_migration_id: Option<crate::v2027_01::models::common::ids::CatalogMigrationId>,
 }
 #[allow(clippy::type_complexity)]
 impl PendingSubscriptionUpdate {
@@ -5523,6 +5607,7 @@ impl PendingSubscriptionUpdate {
             units: required.units,
             discount_id: required.discount_id,
             discount_unset: required.discount_unset,
+            catalog_migration_id: required.catalog_migration_id,
         }
     }
 }
@@ -7943,6 +8028,168 @@ impl ValidationError {
     #[allow(clippy::should_implement_trait)]
     pub fn ctx(mut self, value: std::collections::BTreeMap<String, serde_json::Value>) -> Self {
         self.ctx = Some(value);
+        self
+    }
+}
+#[derive(Debug, Clone)]
+pub struct WebhookDeliveryRequired {
+    /// Creation timestamp of the object.
+    pub created_at: jiff::Timestamp,
+    /// Last modification timestamp of the object.
+    pub modified_at: Option<jiff::Timestamp>,
+    /// The ID of the object.
+    pub id: crate::v2027_01::models::common::ids::DeliveryId,
+    /// Whether the delivery was successful.
+    pub succeeded: bool,
+    /// The HTTP code returned by the URL. `null` if the endpoint was
+    /// unreachable.
+    pub http_code: Option<i64>,
+    /// The response body returned by the URL, or the error message if the
+    /// endpoint was unreachable.
+    pub response: Option<String>,
+    /// The webhook event sent by this delivery.
+    pub webhook_event: crate::v2027_01::models::common::types::WebhookEvent,
+}
+/// A webhook delivery for a webhook event.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct WebhookDelivery {
+    /// Creation timestamp of the object.
+    pub created_at: jiff::Timestamp,
+    /// Last modification timestamp of the object.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub modified_at: Option<jiff::Timestamp>,
+    /// The ID of the object.
+    pub id: crate::v2027_01::models::common::ids::DeliveryId,
+    /// Whether the delivery was successful.
+    pub succeeded: bool,
+    /// The HTTP code returned by the URL. `null` if the endpoint was
+    /// unreachable.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub http_code: Option<i64>,
+    /// The response body returned by the URL, or the error message if the
+    /// endpoint was unreachable.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub response: Option<String>,
+    /// The webhook event sent by this delivery.
+    pub webhook_event: crate::v2027_01::models::common::types::WebhookEvent,
+}
+#[allow(clippy::type_complexity)]
+impl WebhookDelivery {
+    pub fn new(required: WebhookDeliveryRequired) -> Self {
+        Self {
+            created_at: required.created_at,
+            modified_at: required.modified_at,
+            id: required.id,
+            succeeded: required.succeeded,
+            http_code: required.http_code,
+            response: required.response,
+            webhook_event: required.webhook_event,
+        }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct WebhookEventRequired {
+    /// Creation timestamp of the object.
+    pub created_at: jiff::Timestamp,
+    /// Last modification timestamp of the object.
+    pub modified_at: Option<jiff::Timestamp>,
+    /// The ID of the object.
+    pub id: crate::v2027_01::models::common::ids::EventId,
+    /// Whether this event was skipped because the webhook endpoint was
+    /// disabled.
+    pub skipped: bool,
+    /// The API version used in the payload of this event.
+    pub api_version: String,
+    /// The payload of the webhook event.
+    pub payload: Option<String>,
+    /// The type of the webhook event.
+    pub r#type: crate::v2027_01::models::common::enums::WebhookEventType,
+    /// Whether this event is archived. Archived events can't be redelivered,
+    /// and the payload is not accessible anymore.
+    pub is_archived: bool,
+}
+/// A webhook event.
+///
+/// An event represent something that happened in the system
+/// that should be sent to the webhook endpoint.
+///
+/// It can be delivered multiple times until it's marked as succeeded,
+/// each one creating a new delivery.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct WebhookEvent {
+    /// Creation timestamp of the object.
+    pub created_at: jiff::Timestamp,
+    /// Last modification timestamp of the object.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub modified_at: Option<jiff::Timestamp>,
+    /// The ID of the object.
+    pub id: crate::v2027_01::models::common::ids::EventId,
+    /// Last HTTP code returned by the URL. `null` if no delviery has been
+    /// attempted or if the endpoint was unreachable.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub last_http_code: presence_rs::Presence<i64>,
+    /// Whether this event was successfully delivered. `null` if no delivery has
+    /// been attempted.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub succeeded: presence_rs::Presence<bool>,
+    /// Whether this event was skipped because the webhook endpoint was
+    /// disabled.
+    pub skipped: bool,
+    /// The API version used in the payload of this event.
+    pub api_version: String,
+    /// The payload of the webhook event.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub payload: Option<String>,
+    /// The type of the webhook event.
+    pub r#type: crate::v2027_01::models::common::enums::WebhookEventType,
+    /// Whether this event is archived. Archived events can't be redelivered,
+    /// and the payload is not accessible anymore.
+    pub is_archived: bool,
+}
+#[allow(clippy::type_complexity)]
+impl WebhookEvent {
+    pub fn new(required: WebhookEventRequired) -> Self {
+        Self {
+            created_at: required.created_at,
+            modified_at: required.modified_at,
+            id: required.id,
+            last_http_code: presence_rs::Presence::Absent,
+            succeeded: presence_rs::Presence::Absent,
+            skipped: required.skipped,
+            api_version: required.api_version,
+            payload: required.payload,
+            r#type: required.r#type,
+            is_archived: required.is_archived,
+        }
+    }
+
+    /// Last HTTP code returned by the URL. `null` if no delviery has been
+    /// attempted or if the endpoint was unreachable.
+    #[allow(clippy::should_implement_trait)]
+    pub fn last_http_code(mut self, value: i64) -> Self {
+        self.last_http_code = presence_rs::Presence::Some(value);
+        self
+    }
+
+    /// Whether this event was successfully delivered. `null` if no delivery has
+    /// been attempted.
+    #[allow(clippy::should_implement_trait)]
+    pub fn succeeded(mut self, value: bool) -> Self {
+        self.succeeded = presence_rs::Presence::Some(value);
         self
     }
 }

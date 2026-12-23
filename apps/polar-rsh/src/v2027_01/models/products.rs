@@ -2,6 +2,7 @@ pub mod create;
 pub mod delete;
 pub mod enums;
 pub mod get;
+pub mod get_external;
 pub mod list;
 pub mod newtypes;
 pub mod types;
@@ -9,8 +10,8 @@ pub mod unions;
 pub mod update;
 pub mod update_benefits;
 pub use self::{
-    create::*, delete::*, enums::*, get::*, list::*, newtypes::*, types::*, unions::*, update::*,
-    update_benefits::*,
+    create::*, delete::*, enums::*, get::*, get_external::*, list::*, newtypes::*, types::*,
+    unions::*, update::*, update_benefits::*,
 };
 pub struct Products<'a, ClientService> {
     client: &'a crate::v2027_01::client::PolarClient<ClientService>,
@@ -62,6 +63,20 @@ impl<'a, ClientService> Products<'a, ClientService> {
             client: self.client,
             options: crate::v2027_01::client::RequestOptions::default(),
             id,
+        }
+    }
+
+    /// Get a product by external ID.
+    ///
+    /// **Scopes**: `products:read` `products:write`
+    pub fn get_external(
+        &self,
+        external_id: String,
+    ) -> crate::v2027_01::models::products::ProductsGetExternal<'a, ClientService> {
+        crate::v2027_01::models::products::ProductsGetExternal {
+            client: self.client,
+            options: crate::v2027_01::client::RequestOptions::default(),
+            external_id,
         }
     }
 

@@ -60,10 +60,10 @@ impl<'de> serde::Deserialize<'de> for ProductCreateOneTimeMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductCreateOneTimeMetadataKey {
-    type Error = ProductCreateOneTimeMetadataKeyValidationError;
+impl core::str::FromStr for ProductCreateOneTimeMetadataKey {
+    type Err = ProductCreateOneTimeMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -134,10 +134,10 @@ impl<'de> serde::Deserialize<'de> for ProductCreateOneTimeMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductCreateOneTimeMetadataValueString {
-    type Error = ProductCreateOneTimeMetadataValueStringValidationError;
+impl core::str::FromStr for ProductCreateOneTimeMetadataValueString {
+    type Err = ProductCreateOneTimeMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -209,10 +209,10 @@ impl<'de> serde::Deserialize<'de> for ProductCreateOneTimeName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductCreateOneTimeName {
-    type Error = ProductCreateOneTimeNameValidationError;
+impl core::str::FromStr for ProductCreateOneTimeName {
+    type Err = ProductCreateOneTimeNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -283,10 +283,10 @@ impl<'de> serde::Deserialize<'de> for ProductCreateRecurringMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductCreateRecurringMetadataKey {
-    type Error = ProductCreateRecurringMetadataKeyValidationError;
+impl core::str::FromStr for ProductCreateRecurringMetadataKey {
+    type Err = ProductCreateRecurringMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -357,10 +357,10 @@ impl<'de> serde::Deserialize<'de> for ProductCreateRecurringMetadataValueString 
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductCreateRecurringMetadataValueString {
-    type Error = ProductCreateRecurringMetadataValueStringValidationError;
+impl core::str::FromStr for ProductCreateRecurringMetadataValueString {
+    type Err = ProductCreateRecurringMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -496,10 +496,10 @@ impl<'de> serde::Deserialize<'de> for ProductCreateRecurringName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductCreateRecurringName {
-    type Error = ProductCreateRecurringNameValidationError;
+impl core::str::FromStr for ProductCreateRecurringName {
+    type Err = ProductCreateRecurringNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -696,10 +696,10 @@ impl<'de> serde::Deserialize<'de> for ProductMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductMetadataKey {
-    type Error = ProductMetadataKeyValidationError;
+impl core::str::FromStr for ProductMetadataKey {
+    type Err = ProductMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -770,10 +770,10 @@ impl<'de> serde::Deserialize<'de> for ProductMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductMetadataValueString {
-    type Error = ProductMetadataValueStringValidationError;
+impl core::str::FromStr for ProductMetadataValueString {
+    type Err = ProductMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -843,10 +843,10 @@ impl<'de> serde::Deserialize<'de> for ProductName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for ProductName {
-    type Error = ProductNameValidationError;
+impl core::str::FromStr for ProductName {
+    type Err = ProductNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

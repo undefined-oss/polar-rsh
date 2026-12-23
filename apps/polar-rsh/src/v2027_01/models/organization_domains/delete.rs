@@ -30,6 +30,15 @@ pub enum OrganizationDomainsDeleteError<TransportError> {
     /// Organization or domain not found.
     #[error("{message}: {0}", message = "Organization or domain not found.")]
     ResourceNotFound(#[source] crate::v2027_01::models::common::types::ResourceNotFound),
+    /// The organization enforces SSO and this is its last verified domain.
+    #[error(
+        "{message}: {0}",
+        message = "The organization enforces SSO and this is its last verified domain."
+    )]
+    OrganizationDomainRequiredBySso(
+        #[source]
+        crate::v2027_01::models::organization_domains::types::OrganizationDomainRequiredBySso,
+    ),
     /// Validation Error
     #[error("{message}: {0}", message = "Validation Error")]
     HttpValidationError(#[source] crate::v2027_01::models::common::types::HttpValidationError),
@@ -38,6 +47,7 @@ pub(super) type OrganizationDomainsDeleteErrors = (
     crate::v2027_01::error::RequestFailure,
     crate::v2027_01::models::common::types::NotPermitted,
     crate::v2027_01::models::common::types::ResourceNotFound,
+    crate::v2027_01::models::organization_domains::types::OrganizationDomainRequiredBySso,
     crate::v2027_01::models::common::types::HttpValidationError,
 );
 impl<T> From<eros::ErrorUnion<OrganizationDomainsDeleteErrors>>
@@ -45,7 +55,7 @@ impl<T> From<eros::ErrorUnion<OrganizationDomainsDeleteErrors>>
 {
     fn from(error: eros::ErrorUnion<OrganizationDomainsDeleteErrors>) -> Self {
         match error.into_enum() {
-            eros::E4::A(error) => match error {
+            eros::E5::A(error) => match error {
                 crate::v2027_01::error::RequestFailure::BuildRequest(error) => {
                     Self::BuildRequest(error)
                 }
@@ -61,9 +71,10 @@ impl<T> From<eros::ErrorUnion<OrganizationDomainsDeleteErrors>>
                 }
                 crate::v2027_01::error::RequestFailure::Timeout(error) => Self::Timeout(error),
             },
-            eros::E4::B(error) => Self::NotPermitted(error),
-            eros::E4::C(error) => Self::ResourceNotFound(error),
-            eros::E4::D(error) => Self::HttpValidationError(error),
+            eros::E5::B(error) => Self::NotPermitted(error),
+            eros::E5::C(error) => Self::ResourceNotFound(error),
+            eros::E5::D(error) => Self::OrganizationDomainRequiredBySso(error),
+            eros::E5::E(error) => Self::HttpValidationError(error),
         }
     }
 }
@@ -115,7 +126,9 @@ where
                 .into_body()
                 .collect()
                 .await
-                .map_err(|error| eros::ErrorUnion::new(RequestFailure::ReadBody(error.into())))?
+                .map_err(|error| eros::ErrorUnion::new(
+                    RequestFailure::ReadBody(error.into()),
+                ))?
                 .to_bytes();
             match response_code {
                 http::StatusCode::NO_CONTENT => Ok(()),
@@ -123,36 +136,49 @@ where
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::NotPermitted,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
                 http::StatusCode::NOT_FOUND => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::ResourceNotFound,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
+                    Err(eros::ErrorUnion::new(error))
+                }
+                http::StatusCode::CONFLICT => {
+                    let error = serde_json::from_slice::<
+                        crate::v2027_01::models::organization_domains::types::OrganizationDomainRequiredBySso,
+                    >(&body_slice)
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
                 http::StatusCode::UNPROCESSABLE_ENTITY => {
                     let error = serde_json::from_slice::<
                         crate::v2027_01::models::common::types::HttpValidationError,
                     >(&body_slice)
-                    .map_err(|error| {
-                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
-                    })?;
+                        .map_err(|error| eros::ErrorUnion::new(
+                            RequestFailure::DecodeResponse(error),
+                        ))?;
                     Err(eros::ErrorUnion::new(error))
                 }
-                _ => Err(eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
-                    status: response_code,
-                    body: body_slice,
-                })),
+                _ => {
+                    Err(
+                        eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
+                            status: response_code,
+                            body: body_slice,
+                        }),
+                    )
+                }
             }
         }
-        .await;
+            .await;
         result.map_err(Into::into)
     }
 

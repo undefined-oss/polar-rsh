@@ -1,4 +1,23 @@
 #[derive(Debug, Clone)]
+pub struct AmbiguousExternalProductIdRequired {
+    pub detail: String,
+}
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+#[derive(thiserror::Error)]
+#[error("{self:?}")]
+pub struct AmbiguousExternalProductId {
+    pub error: monostate::MustBe!("AmbiguousExternalProductID"),
+    pub detail: String,
+}
+#[allow(clippy::type_complexity)]
+impl AmbiguousExternalProductId {
+    pub fn new(required: AmbiguousExternalProductIdRequired) -> Self {
+        Self { error: Default::default(), detail: required.detail }
+    }
+}
+#[derive(Debug, Clone)]
 pub struct AttachedCustomFieldCreateRequired {
     /// ID of the custom field to attach.
     pub custom_field_id: crate::v2027_01::models::common::ids::CustomFieldId,

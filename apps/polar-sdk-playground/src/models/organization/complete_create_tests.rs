@@ -19,8 +19,8 @@ use crate::{
 
 fn payload() -> OrganizationCreate {
     OrganizationCreate::new(OrganizationCreateRequired {
-        name: OrganizationName::try_from("Acme").expect("valid test name"),
-        slug: OrganizationSlug::try_from("acme").expect("valid test slug"),
+        name: "Acme".parse::<OrganizationName>().expect("valid test name"),
+        slug: "acme".parse::<OrganizationSlug>().expect("valid test slug"),
     })
 }
 
@@ -97,7 +97,7 @@ async fn complete_payload_covers_every_create_property_and_encodes_the_expected_
         "default_presentment_currency":"eur", "default_tax_behavior":"inclusive"
     });
     let client =
-        PolarClient::builder(AccessToken::try_from("example-token").expect("valid test token"))
+        PolarClient::builder("example-token".parse::<AccessToken>().expect("valid test token"))
             .build_with(())
             .unwrap();
     let request = client.organizations().create(payload).build_request().unwrap();

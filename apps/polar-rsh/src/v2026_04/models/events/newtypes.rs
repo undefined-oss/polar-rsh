@@ -56,10 +56,10 @@ impl<'de> serde::Deserialize<'de> for EventCreateCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventCreateCustomerName {
-    type Error = EventCreateCustomerNameValidationError;
+impl core::str::FromStr for EventCreateCustomerName {
+    type Err = EventCreateCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -126,10 +126,10 @@ impl<'de> serde::Deserialize<'de> for EventCreateExternalCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventCreateExternalCustomerName {
-    type Error = EventCreateExternalCustomerNameValidationError;
+impl core::str::FromStr for EventCreateExternalCustomerName {
+    type Err = EventCreateExternalCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -322,10 +322,10 @@ impl<'de> serde::Deserialize<'de> for EventMetadataInputValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for EventMetadataInputValueString {
-    type Error = EventMetadataInputValueStringValidationError;
+impl core::str::FromStr for EventMetadataInputValueString {
+    type Err = EventMetadataInputValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

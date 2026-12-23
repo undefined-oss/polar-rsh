@@ -821,12 +821,29 @@ pub struct BenefitMeterCreditSubscriberPropertiesRequired {
 pub struct BenefitMeterCreditSubscriberProperties {
     pub units: i64,
     pub rollover: bool,
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub prorate: Option<bool>,
     pub meter_id: crate::v2027_01::models::common::ids::MeterId,
 }
 #[allow(clippy::type_complexity)]
 impl BenefitMeterCreditSubscriberProperties {
     pub fn new(required: BenefitMeterCreditSubscriberPropertiesRequired) -> Self {
-        Self { units: required.units, rollover: required.rollover, meter_id: required.meter_id }
+        Self {
+            units: required.units,
+            rollover: required.rollover,
+            prorate: None,
+            meter_id: required.meter_id,
+        }
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn prorate(mut self, value: bool) -> Self {
+        self.prorate = Some(value);
+        self
     }
 }
 #[derive(Debug, Clone)]
@@ -914,10 +931,12 @@ pub struct BenefitSubscriberOrganizationRequired {
     pub modified_at: Option<jiff::Timestamp>,
     ///The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    ///Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     ///Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    ///Unique organization slug in checkout, customer portal and credit card statements.
-    pub slug: String,
+    pub name: Option<String>,
+    ///Organization slug used in checkout, the customer portal and card statements.
+    pub slug: Option<String>,
     ///Avatar URL shown in checkout, customer portal, emails etc.
     pub avatar_url: Option<String>,
     ///Proration behavior applied when customer updates their subscription from the portal.
@@ -938,10 +957,18 @@ pub struct BenefitSubscriberOrganization {
     pub modified_at: Option<jiff::Timestamp>,
     ///The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    ///Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     ///Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    ///Unique organization slug in checkout, customer portal and credit card statements.
-    pub slug: String,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub name: Option<String>,
+    ///Organization slug used in checkout, the customer portal and card statements.
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub slug: Option<String>,
     ///Avatar URL shown in checkout, customer portal, emails etc.
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
@@ -959,6 +986,7 @@ impl BenefitSubscriberOrganization {
             created_at: required.created_at,
             modified_at: required.modified_at,
             id: required.id,
+            display_name: required.display_name,
             name: required.name,
             slug: required.slug,
             avatar_url: required.avatar_url,

@@ -734,8 +734,6 @@ impl RefreshTokenRequest {
 #[derive(Debug, Clone)]
 pub struct RevokeTokenRequestRequired {
     pub token: String,
-    pub client_id: String,
-    pub client_secret: String,
 }
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
@@ -746,8 +744,10 @@ pub struct RevokeTokenRequest {
     pub token_type_hint: presence_rs::Presence<
         crate::v2026_10::models::oauth2::enums::RevokeTokenRequestTokenTypeHint,
     >,
-    pub client_id: String,
-    pub client_secret: String,
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub client_id: presence_rs::Presence<String>,
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub client_secret: presence_rs::Presence<String>,
 }
 #[allow(clippy::type_complexity)]
 impl RevokeTokenRequest {
@@ -755,8 +755,8 @@ impl RevokeTokenRequest {
         Self {
             token: required.token,
             token_type_hint: presence_rs::Presence::Absent,
-            client_id: required.client_id,
-            client_secret: required.client_secret,
+            client_id: presence_rs::Presence::Absent,
+            client_secret: presence_rs::Presence::Absent,
         }
     }
 
@@ -766,6 +766,18 @@ impl RevokeTokenRequest {
         value: crate::v2026_10::models::oauth2::enums::RevokeTokenRequestTokenTypeHint,
     ) -> Self {
         self.token_type_hint = presence_rs::Presence::Some(value);
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn client_id(mut self, value: impl Into<String>) -> Self {
+        self.client_id = presence_rs::Presence::Some(value.into());
+        self
+    }
+
+    #[allow(clippy::should_implement_trait)]
+    pub fn client_secret(mut self, value: impl Into<String>) -> Self {
+        self.client_secret = presence_rs::Presence::Some(value.into());
         self
     }
 }

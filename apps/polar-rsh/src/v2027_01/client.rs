@@ -90,9 +90,9 @@ impl PolarBuilder {
     /// Build a client that owns the caller-supplied transport.
     ///
     /// Construction places no service bounds on `S`. Sending requires a
-    /// cloneable Tower service accepting `http::Request<RequestBody>`;
-    /// response body bounds apply at the operation level. Passing `()`
-    /// supports request construction only.
+    /// cloneable Tower service accepting `http::Request<RequestBody>`; response
+    /// body bounds apply at the operation level. Passing `()` supports request
+    /// construction only.
     ///
     /// # Errors
     /// Returns an error if the access token cannot form a valid HTTP header
@@ -327,6 +327,13 @@ impl<ClientService> PolarClient<ClientService> {
         crate::v2027_01::models::payments::Payments::new(self)
     }
 
+    /// Access platform_webhooks operations borrowing this client.
+    pub fn platform_webhooks(
+        &self,
+    ) -> crate::v2027_01::models::platform_webhooks::PlatformWebhooks<'_, ClientService> {
+        crate::v2027_01::models::platform_webhooks::PlatformWebhooks::new(self)
+    }
+
     /// Access products operations borrowing this client.
     pub fn products(&self) -> crate::v2027_01::models::products::Products<'_, ClientService> {
         crate::v2027_01::models::products::Products::new(self)
@@ -414,10 +421,10 @@ impl TryFrom<String> for AccessToken {
         AccessToken::try_new(value.as_ref())
     }
 }
-impl TryFrom<&str> for AccessToken {
-    type Error = AccessTokenValidationError;
+impl core::str::FromStr for AccessToken {
+    type Err = AccessTokenValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         AccessToken::try_new(value)
     }
 }

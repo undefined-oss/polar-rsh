@@ -67,6 +67,8 @@ pub struct CustomerOrderRequired {
     /// even if the order has no amount due.
     pub is_payment_setup_required: bool,
     pub payment_processor_metadata: std::collections::BTreeMap<String, String>,
+    /// Payment method types to offer in the payment form.
+    pub payment_method_types: Vec<String>,
     /// Amount in cents that can still be refunded (net, before taxes). Accounts
     /// for any applied customer balance and previous refunds.
     pub refundable_amount: i64,
@@ -194,6 +196,8 @@ pub struct CustomerOrder {
     /// even if the order has no amount due.
     pub is_payment_setup_required: bool,
     pub payment_processor_metadata: std::collections::BTreeMap<String, String>,
+    /// Payment method types to offer in the payment form.
+    pub payment_method_types: Vec<String>,
     /// Amount in cents that can still be refunded (net, before taxes). Accounts
     /// for any applied customer balance and previous refunds.
     pub refundable_amount: i64,
@@ -243,6 +247,7 @@ impl CustomerOrder {
             is_payment_required: required.is_payment_required,
             is_payment_setup_required: required.is_payment_setup_required,
             payment_processor_metadata: required.payment_processor_metadata,
+            payment_method_types: required.payment_method_types,
             refundable_amount: required.refundable_amount,
             refundable_tax_amount: required.refundable_tax_amount,
         }
@@ -329,6 +334,11 @@ pub struct CustomerOrderPayConfirmationToken {
     pub discount_code: presence_rs::Presence<String>,
     pub payment_processor: crate::v2027_01::models::common::enums::PaymentProcessor,
     pub confirmation_token_id: String,
+    /// Where to send the customer back after authorizing the payment with their
+    /// bank. Defaults to the order's payment confirmation page in the customer
+    /// portal.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub return_url: presence_rs::Presence<String>,
 }
 #[allow(clippy::type_complexity)]
 impl CustomerOrderPayConfirmationToken {
@@ -340,6 +350,7 @@ impl CustomerOrderPayConfirmationToken {
             discount_code: presence_rs::Presence::Absent,
             payment_processor: required.payment_processor,
             confirmation_token_id: required.confirmation_token_id,
+            return_url: presence_rs::Presence::Absent,
         }
     }
 
@@ -373,6 +384,15 @@ impl CustomerOrderPayConfirmationToken {
     #[allow(clippy::should_implement_trait)]
     pub fn discount_code(mut self, value: impl Into<String>) -> Self {
         self.discount_code = presence_rs::Presence::Some(value.into());
+        self
+    }
+
+    /// Where to send the customer back after authorizing the payment with their
+    /// bank. Defaults to the order's payment confirmation page in the customer
+    /// portal.
+    #[allow(clippy::should_implement_trait)]
+    pub fn return_url(mut self, value: impl Into<String>) -> Self {
+        self.return_url = presence_rs::Presence::Some(value.into());
         self
     }
 }
@@ -403,6 +423,11 @@ pub struct CustomerOrderPayPaymentMethod {
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub discount_code: presence_rs::Presence<String>,
     pub payment_method_id: crate::v2027_01::models::common::ids::PaymentMethodId,
+    /// Where to send the customer back after authorizing the payment with their
+    /// bank. Defaults to the order's payment confirmation page in the customer
+    /// portal.
+    #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
+    pub return_url: presence_rs::Presence<String>,
 }
 #[allow(clippy::type_complexity)]
 impl CustomerOrderPayPaymentMethod {
@@ -413,6 +438,7 @@ impl CustomerOrderPayPaymentMethod {
             tax_id: presence_rs::Presence::Absent,
             discount_code: presence_rs::Presence::Absent,
             payment_method_id: required.payment_method_id,
+            return_url: presence_rs::Presence::Absent,
         }
     }
 
@@ -446,6 +472,15 @@ impl CustomerOrderPayPaymentMethod {
     #[allow(clippy::should_implement_trait)]
     pub fn discount_code(mut self, value: impl Into<String>) -> Self {
         self.discount_code = presence_rs::Presence::Some(value.into());
+        self
+    }
+
+    /// Where to send the customer back after authorizing the payment with their
+    /// bank. Defaults to the order's payment confirmation page in the customer
+    /// portal.
+    #[allow(clippy::should_implement_trait)]
+    pub fn return_url(mut self, value: impl Into<String>) -> Self {
+        self.return_url = presence_rs::Presence::Some(value.into());
         self
     }
 }
@@ -3028,5 +3063,35 @@ pub struct PaymentAlreadyInProgress {
 impl PaymentAlreadyInProgress {
     pub fn new(required: PaymentAlreadyInProgressRequired) -> Self {
         Self { error: Default::default(), detail: required.detail }
+    }
+}
+#[derive(Debug, Clone)]
+pub struct PaymentRecoveryOrderRequired {
+    pub due_amount: i64,
+    pub currency: String,
+    pub status: crate::v2027_01::models::common::enums::OrderStatus,
+    pub payment_processor_metadata: std::collections::BTreeMap<String, String>,
+}
+/// Unpaid order details available with a payment recovery token.
+#[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
+#[serde(deny_unknown_fields)]
+pub struct PaymentRecoveryOrder {
+    pub r#type: monostate::MustBe!("payment_recovery_order"),
+    pub due_amount: i64,
+    pub currency: String,
+    pub status: crate::v2027_01::models::common::enums::OrderStatus,
+    pub payment_processor_metadata: std::collections::BTreeMap<String, String>,
+}
+#[allow(clippy::type_complexity)]
+impl PaymentRecoveryOrder {
+    pub fn new(required: PaymentRecoveryOrderRequired) -> Self {
+        Self {
+            r#type: Default::default(),
+            due_amount: required.due_amount,
+            currency: required.currency,
+            status: required.status,
+            payment_processor_metadata: required.payment_processor_metadata,
+        }
     }
 }

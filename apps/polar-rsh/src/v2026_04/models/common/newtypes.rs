@@ -58,10 +58,10 @@ impl<'de> serde::Deserialize<'de> for AggregateFieldValue {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for AggregateFieldValue {
-    type Error = AggregateFieldValueValidationError;
+impl core::str::FromStr for AggregateFieldValue {
+    type Err = AggregateFieldValueValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -196,10 +196,10 @@ impl<'de> serde::Deserialize<'de> for BenefitSlackSharedChannelPropertiesChannel
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitSlackSharedChannelPropertiesChannelNameTemplate {
-    type Error = BenefitSlackSharedChannelPropertiesChannelNameTemplateValidationError;
+impl core::str::FromStr for BenefitSlackSharedChannelPropertiesChannelNameTemplate {
+    type Err = BenefitSlackSharedChannelPropertiesChannelNameTemplateValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -266,10 +266,10 @@ impl<'de> serde::Deserialize<'de> for BenefitSlackSharedChannelPropertiesWelcome
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for BenefitSlackSharedChannelPropertiesWelcomeMessage {
-    type Error = BenefitSlackSharedChannelPropertiesWelcomeMessageValidationError;
+impl core::str::FromStr for BenefitSlackSharedChannelPropertiesWelcomeMessage {
+    type Err = BenefitSlackSharedChannelPropertiesWelcomeMessageValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -392,10 +392,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutPriceCreateCustomerBillingName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutPriceCreateCustomerBillingName {
-    type Error = CheckoutPriceCreateCustomerBillingNameValidationError;
+impl core::str::FromStr for CheckoutPriceCreateCustomerBillingName {
+    type Err = CheckoutPriceCreateCustomerBillingNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -466,10 +466,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutPriceCreateCustomerMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutPriceCreateCustomerMetadataKey {
-    type Error = CheckoutPriceCreateCustomerMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutPriceCreateCustomerMetadataKey {
+    type Err = CheckoutPriceCreateCustomerMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -540,10 +540,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutPriceCreateCustomerMetadataValueSt
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutPriceCreateCustomerMetadataValueString {
-    type Error = CheckoutPriceCreateCustomerMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutPriceCreateCustomerMetadataValueString {
+    type Err = CheckoutPriceCreateCustomerMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -610,10 +610,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutPriceCreateCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutPriceCreateCustomerName {
-    type Error = CheckoutPriceCreateCustomerNameValidationError;
+impl core::str::FromStr for CheckoutPriceCreateCustomerName {
+    type Err = CheckoutPriceCreateCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -806,10 +806,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutPriceCreateMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutPriceCreateMetadataKey {
-    type Error = CheckoutPriceCreateMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutPriceCreateMetadataKey {
+    type Err = CheckoutPriceCreateMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -880,10 +880,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutPriceCreateMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutPriceCreateMetadataValueString {
-    type Error = CheckoutPriceCreateMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutPriceCreateMetadataValueString {
+    type Err = CheckoutPriceCreateMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1447,10 +1447,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductCustomerBillingName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutProductCustomerBillingName {
-    type Error = CheckoutProductCustomerBillingNameValidationError;
+impl core::str::FromStr for CheckoutProductCustomerBillingName {
+    type Err = CheckoutProductCustomerBillingNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1521,10 +1521,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductCustomerMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutProductCustomerMetadataKey {
-    type Error = CheckoutProductCustomerMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutProductCustomerMetadataKey {
+    type Err = CheckoutProductCustomerMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1595,10 +1595,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductCustomerMetadataValueString
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutProductCustomerMetadataValueString {
-    type Error = CheckoutProductCustomerMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutProductCustomerMetadataValueString {
+    type Err = CheckoutProductCustomerMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1665,10 +1665,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutProductCustomerName {
-    type Error = CheckoutProductCustomerNameValidationError;
+impl core::str::FromStr for CheckoutProductCustomerName {
+    type Err = CheckoutProductCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1861,10 +1861,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutProductMetadataKey {
-    type Error = CheckoutProductMetadataKeyValidationError;
+impl core::str::FromStr for CheckoutProductMetadataKey {
+    type Err = CheckoutProductMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1935,10 +1935,10 @@ impl<'de> serde::Deserialize<'de> for CheckoutProductMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CheckoutProductMetadataValueString {
-    type Error = CheckoutProductMetadataValueStringValidationError;
+impl core::str::FromStr for CheckoutProductMetadataValueString {
+    type Err = CheckoutProductMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2443,10 +2443,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCheckboxPropertiesFormHelpText 
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCheckboxPropertiesFormHelpText {
-    type Error = CustomFieldCheckboxPropertiesFormHelpTextValidationError;
+impl core::str::FromStr for CustomFieldCheckboxPropertiesFormHelpText {
+    type Err = CustomFieldCheckboxPropertiesFormHelpTextValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2512,10 +2512,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCheckboxPropertiesFormLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCheckboxPropertiesFormLabel {
-    type Error = CustomFieldCheckboxPropertiesFormLabelValidationError;
+impl core::str::FromStr for CustomFieldCheckboxPropertiesFormLabel {
+    type Err = CustomFieldCheckboxPropertiesFormLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2581,10 +2581,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCheckboxPropertiesFormPlacehold
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCheckboxPropertiesFormPlaceholder {
-    type Error = CustomFieldCheckboxPropertiesFormPlaceholderValidationError;
+impl core::str::FromStr for CustomFieldCheckboxPropertiesFormPlaceholder {
+    type Err = CustomFieldCheckboxPropertiesFormPlaceholderValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2650,10 +2650,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldDatePropertiesFormHelpText {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldDatePropertiesFormHelpText {
-    type Error = CustomFieldDatePropertiesFormHelpTextValidationError;
+impl core::str::FromStr for CustomFieldDatePropertiesFormHelpText {
+    type Err = CustomFieldDatePropertiesFormHelpTextValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2719,10 +2719,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldDatePropertiesFormLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldDatePropertiesFormLabel {
-    type Error = CustomFieldDatePropertiesFormLabelValidationError;
+impl core::str::FromStr for CustomFieldDatePropertiesFormLabel {
+    type Err = CustomFieldDatePropertiesFormLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2788,10 +2788,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldDatePropertiesFormPlaceholder {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldDatePropertiesFormPlaceholder {
-    type Error = CustomFieldDatePropertiesFormPlaceholderValidationError;
+impl core::str::FromStr for CustomFieldDatePropertiesFormPlaceholder {
+    type Err = CustomFieldDatePropertiesFormPlaceholderValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2977,10 +2977,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldNumberPropertiesFormHelpText {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldNumberPropertiesFormHelpText {
-    type Error = CustomFieldNumberPropertiesFormHelpTextValidationError;
+impl core::str::FromStr for CustomFieldNumberPropertiesFormHelpText {
+    type Err = CustomFieldNumberPropertiesFormHelpTextValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3046,10 +3046,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldNumberPropertiesFormLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldNumberPropertiesFormLabel {
-    type Error = CustomFieldNumberPropertiesFormLabelValidationError;
+impl core::str::FromStr for CustomFieldNumberPropertiesFormLabel {
+    type Err = CustomFieldNumberPropertiesFormLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3115,10 +3115,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldNumberPropertiesFormPlaceholder
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldNumberPropertiesFormPlaceholder {
-    type Error = CustomFieldNumberPropertiesFormPlaceholderValidationError;
+impl core::str::FromStr for CustomFieldNumberPropertiesFormPlaceholder {
+    type Err = CustomFieldNumberPropertiesFormPlaceholderValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3304,10 +3304,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldSelectOptionLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldSelectOptionLabel {
-    type Error = CustomFieldSelectOptionLabelValidationError;
+impl core::str::FromStr for CustomFieldSelectOptionLabel {
+    type Err = CustomFieldSelectOptionLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3373,10 +3373,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldSelectOptionValue {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldSelectOptionValue {
-    type Error = CustomFieldSelectOptionValueValidationError;
+impl core::str::FromStr for CustomFieldSelectOptionValue {
+    type Err = CustomFieldSelectOptionValueValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3442,10 +3442,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldSelectPropertiesFormHelpText {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldSelectPropertiesFormHelpText {
-    type Error = CustomFieldSelectPropertiesFormHelpTextValidationError;
+impl core::str::FromStr for CustomFieldSelectPropertiesFormHelpText {
+    type Err = CustomFieldSelectPropertiesFormHelpTextValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3511,10 +3511,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldSelectPropertiesFormLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldSelectPropertiesFormLabel {
-    type Error = CustomFieldSelectPropertiesFormLabelValidationError;
+impl core::str::FromStr for CustomFieldSelectPropertiesFormLabel {
+    type Err = CustomFieldSelectPropertiesFormLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3580,10 +3580,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldSelectPropertiesFormPlaceholder
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldSelectPropertiesFormPlaceholder {
-    type Error = CustomFieldSelectPropertiesFormPlaceholderValidationError;
+impl core::str::FromStr for CustomFieldSelectPropertiesFormPlaceholder {
+    type Err = CustomFieldSelectPropertiesFormPlaceholderValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3649,10 +3649,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldTextPropertiesFormHelpText {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldTextPropertiesFormHelpText {
-    type Error = CustomFieldTextPropertiesFormHelpTextValidationError;
+impl core::str::FromStr for CustomFieldTextPropertiesFormHelpText {
+    type Err = CustomFieldTextPropertiesFormHelpTextValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3718,10 +3718,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldTextPropertiesFormLabel {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldTextPropertiesFormLabel {
-    type Error = CustomFieldTextPropertiesFormLabelValidationError;
+impl core::str::FromStr for CustomFieldTextPropertiesFormLabel {
+    type Err = CustomFieldTextPropertiesFormLabelValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -3787,10 +3787,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldTextPropertiesFormPlaceholder {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldTextPropertiesFormPlaceholder {
-    type Error = CustomFieldTextPropertiesFormPlaceholderValidationError;
+impl core::str::FromStr for CustomFieldTextPropertiesFormPlaceholder {
+    type Err = CustomFieldTextPropertiesFormPlaceholderValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -4036,10 +4036,10 @@ impl<'de> serde::Deserialize<'de> for FilterClauseValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for FilterClauseValueString {
-    type Error = FilterClauseValueStringValidationError;
+impl core::str::FromStr for FilterClauseValueString {
+    type Err = FilterClauseValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

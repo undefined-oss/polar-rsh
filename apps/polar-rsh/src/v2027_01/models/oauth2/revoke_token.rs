@@ -1,15 +1,15 @@
 use http_body_util::BodyExt;
 
-use crate::v2026_04::{
+use crate::v2027_01::{
     client::{PolarClient, RequestBody, RequestOptions},
     error::{BuildRequestError, RequestFailure},
 };
 #[derive(Debug, thiserror::Error)]
-pub enum Oauth2Oauth2RequestTokenError<TransportError> {
+pub enum Oauth2RevokeTokenError<TransportError> {
     #[error("HTTP transport failed: {0}")]
     Transport(#[source] TransportError),
     #[error("failed to build request: {0}")]
-    BuildRequest(#[source] crate::v2026_04::error::BuildRequestError),
+    BuildRequest(#[source] crate::v2027_01::error::BuildRequestError),
     #[error("failed to read response body: {0}")]
     ReadBody(#[source] tower::BoxError),
     #[error("failed to decode response: {0}")]
@@ -22,47 +22,44 @@ pub enum Oauth2Oauth2RequestTokenError<TransportError> {
     #[error("request timed out")]
     Timeout(#[source] tokio::time::error::Elapsed),
 }
-pub(super) type Oauth2Oauth2RequestTokenErrors = (crate::v2026_04::error::RequestFailure,);
-impl<T> From<eros::ErrorUnion<Oauth2Oauth2RequestTokenErrors>>
-    for Oauth2Oauth2RequestTokenError<T>
-{
-    fn from(error: eros::ErrorUnion<Oauth2Oauth2RequestTokenErrors>) -> Self {
+pub(super) type Oauth2RevokeTokenErrors = (crate::v2027_01::error::RequestFailure,);
+impl<T> From<eros::ErrorUnion<Oauth2RevokeTokenErrors>> for Oauth2RevokeTokenError<T> {
+    fn from(error: eros::ErrorUnion<Oauth2RevokeTokenErrors>) -> Self {
         match error.into_enum() {
             eros::E1::A(error) => match error {
-                crate::v2026_04::error::RequestFailure::BuildRequest(error) => {
+                crate::v2027_01::error::RequestFailure::BuildRequest(error) => {
                     Self::BuildRequest(error)
                 }
-                crate::v2026_04::error::RequestFailure::ReadBody(error) => Self::ReadBody(error),
-                crate::v2026_04::error::RequestFailure::DecodeResponse(error) => {
+                crate::v2027_01::error::RequestFailure::ReadBody(error) => Self::ReadBody(error),
+                crate::v2027_01::error::RequestFailure::DecodeResponse(error) => {
                     Self::DecodeResponse(error)
                 }
-                crate::v2026_04::error::RequestFailure::HttpStatus { status, body } => {
+                crate::v2027_01::error::RequestFailure::HttpStatus { status, body } => {
                     Self::HttpStatus { status, body }
                 }
-                crate::v2026_04::error::RequestFailure::UnexpectedStatus { status, body } => {
+                crate::v2027_01::error::RequestFailure::UnexpectedStatus { status, body } => {
                     Self::UnexpectedStatus { status, body }
                 }
-                crate::v2026_04::error::RequestFailure::Timeout(error) => Self::Timeout(error),
+                crate::v2027_01::error::RequestFailure::Timeout(error) => Self::Timeout(error),
             },
         }
     }
 }
-impl<T> Oauth2Oauth2RequestTokenError<T> {
-    pub(super) fn from_failure(error: crate::v2026_04::error::RequestFailure) -> Self {
-        let union: eros::ErrorUnion<Oauth2Oauth2RequestTokenErrors> = eros::ErrorUnion::new(error);
+impl<T> Oauth2RevokeTokenError<T> {
+    pub(super) fn from_failure(error: crate::v2027_01::error::RequestFailure) -> Self {
+        let union: eros::ErrorUnion<Oauth2RevokeTokenErrors> = eros::ErrorUnion::new(error);
         union.into()
     }
 }
-/// Request an access token using a valid grant.
-pub struct Oauth2Oauth2RequestToken<'a, ClientService> {
+/// Revoke an access token or a refresh token.
+pub struct Oauth2RevokeToken<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
-    pub(super) payload:
-        crate::v2026_04::models::oauth2::unions::Oauth2Oauth2RequestTokenRequestUnion,
+    pub(super) payload: crate::v2027_01::models::oauth2::types::RevokeTokenRequest,
     pub(super) options: RequestOptions,
 }
-impl<'a, ClientService> Oauth2Oauth2RequestToken<'a, ClientService> {
+impl<'a, ClientService> Oauth2RevokeToken<'a, ClientService> {
     pub(crate) fn build_request(&self) -> Result<http::Request<RequestBody>, BuildRequestError> {
-        let path = "v1/oauth2/token".to_owned();
+        let path = "v1/oauth2/revoke".to_owned();
         let body = serde_urlencoded::to_string(&self.payload)?;
         let mut request = self.client.build_request(
             http::Method::POST,
@@ -82,7 +79,7 @@ impl<'a, ClientService> Oauth2Oauth2RequestToken<'a, ClientService> {
         self
     }
 }
-impl<'a, ClientService, Body> Oauth2Oauth2RequestToken<'a, ClientService>
+impl<'a, ClientService, Body> Oauth2RevokeToken<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone,
@@ -92,15 +89,15 @@ where
     async fn execute(
         self,
     ) -> Result<
-        crate::v2026_04::models::oauth2::types::TokenResponse,
-        Oauth2Oauth2RequestTokenError<ClientService::Error>,
+        crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
+        Oauth2RevokeTokenError<ClientService::Error>,
     > {
         let request = self.build_request().map_err(|error| {
-            Oauth2Oauth2RequestTokenError::from_failure(RequestFailure::BuildRequest(error))
+            Oauth2RevokeTokenError::from_failure(RequestFailure::BuildRequest(error))
         })?;
         let response =
-            self.client.send(request).await.map_err(Oauth2Oauth2RequestTokenError::Transport)?;
-        let result: eros::Result<_, Oauth2Oauth2RequestTokenErrors> = async {
+            self.client.send(request).await.map_err(Oauth2RevokeTokenError::Transport)?;
+        let result: eros::Result<_, Oauth2RevokeTokenErrors> = async {
             let response_code = response.status();
             let body_slice = response
                 .into_body()
@@ -110,7 +107,7 @@ where
                 .to_bytes();
             match response_code {
                 http::StatusCode::OK => serde_json::from_slice::<
-                    crate::v2026_04::models::oauth2::types::TokenResponse,
+                    crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
                 >(&body_slice)
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
                 _ => Err(eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
@@ -126,17 +123,16 @@ where
     pub async fn send(
         self,
     ) -> Result<
-        crate::v2026_04::models::oauth2::types::TokenResponse,
-        Oauth2Oauth2RequestTokenError<ClientService::Error>,
+        crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
+        Oauth2RevokeTokenError<ClientService::Error>,
     > {
         let duration = self.options.timeout.unwrap_or_else(|| self.client.default_timeout());
-        tokio::time::timeout(duration, self.execute()).await.map_err(|error| {
-            Oauth2Oauth2RequestTokenError::from_failure(RequestFailure::Timeout(error))
-        })?
+        tokio::time::timeout(duration, self.execute())
+            .await
+            .map_err(|error| Oauth2RevokeTokenError::from_failure(RequestFailure::Timeout(error)))?
     }
 }
-impl<'a, ClientService, Body> std::future::IntoFuture
-    for Oauth2Oauth2RequestToken<'a, ClientService>
+impl<'a, ClientService, Body> std::future::IntoFuture for Oauth2RevokeToken<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone + 'a,
@@ -147,8 +143,8 @@ where
 {
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
     type Output = Result<
-        crate::v2026_04::models::oauth2::types::TokenResponse,
-        Oauth2Oauth2RequestTokenError<ClientService::Error>,
+        crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
+        Oauth2RevokeTokenError<ClientService::Error>,
     >;
 
     fn into_future(self) -> Self::IntoFuture {

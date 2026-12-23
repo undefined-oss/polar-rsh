@@ -709,7 +709,8 @@ pub struct SubscriptionCreateCustomerRequired {
     /// or have a trial with no upfront payment setup required. Otherwise, the
     /// customer should go through a checkout flow.
     pub product_id: crate::v2027_01::models::common::ids::ProductId,
-    /// The ID of the customer to create the subscription for.
+    /// The ID of the customer to create the subscription for. Can't be combined
+    /// with `external_customer_id`.
     pub customer_id: crate::v2027_01::models::common::ids::CustomerId,
 }
 /// Create a subscription for an existing customer.
@@ -748,7 +749,7 @@ pub struct SubscriptionCreateCustomer {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub currency: Option<crate::v2027_01::models::common::enums::PresentmentCurrency>,
-    ///The ID of the customer to create the subscription for.
+    ///The ID of the customer to create the subscription for. Can't be combined with `external_customer_id`.
     pub customer_id: crate::v2027_01::models::common::ids::CustomerId,
 }
 #[allow(clippy::type_complexity)]
@@ -799,7 +800,7 @@ impl SubscriptionCreateCustomer {
 }
 #[derive(Debug, Clone)]
 pub struct SubscriptionCreateExternalRequired {
-    ///The ID of the customer in your system to create the subscription for. It must already exist in Polar.
+    ///The ID of the customer in your system to create the subscription for. It must already exist in Polar. Can't be combined with `customer_id`.
     pub external_customer_id: crate::v2027_01::models::subscriptions::newtypes::SubscriptionCreateExternalExternalCustomerId,
     ///The ID of the recurring product in your system to subscribe to. Resolves to the current version of the product. Must be a free product or have a trial with no upfront payment setup required. Otherwise, the customer should go through a checkout flow.
     pub external_product_id: String,
@@ -831,7 +832,7 @@ pub struct SubscriptionCreateExternal {
             crate::v2027_01::models::subscriptions::unions::SubscriptionCreateExternalMetadataAdditionalPropertiesUnion,
         >,
     >,
-    ///The ID of the customer in your system to create the subscription for. It must already exist in Polar.
+    ///The ID of the customer in your system to create the subscription for. It must already exist in Polar. Can't be combined with `customer_id`.
     pub external_customer_id: crate::v2027_01::models::subscriptions::newtypes::SubscriptionCreateExternalExternalCustomerId,
     ///The ID of the recurring product in your system to subscribe to. Resolves to the current version of the product. Must be a free product or have a trial with no upfront payment setup required. Otherwise, the customer should go through a checkout flow.
     pub external_product_id: String,
@@ -914,7 +915,7 @@ pub struct SubscriptionCreateExternalCustomerRequired {
     /// customer should go through a checkout flow.
     pub product_id: crate::v2027_01::models::common::ids::ProductId,
     /// The ID of the customer in your system to create the subscription for. It
-    /// must already exist in Polar.
+    /// must already exist in Polar. Can't be combined with `customer_id`.
     pub external_customer_id: String,
 }
 /// Create a subscription for an existing customer identified by an external ID.
@@ -953,7 +954,7 @@ pub struct SubscriptionCreateExternalCustomer {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub currency: Option<crate::v2027_01::models::common::enums::PresentmentCurrency>,
-    ///The ID of the customer in your system to create the subscription for. It must already exist in Polar.
+    ///The ID of the customer in your system to create the subscription for. It must already exist in Polar. Can't be combined with `customer_id`.
     pub external_customer_id: String,
 }
 #[allow(clippy::type_complexity)]
@@ -1195,7 +1196,7 @@ pub struct SubscriptionMeterRequired {
     /// The number of consumed units so far in this billing period.
     pub consumed_units: f64,
     /// The number of credited units so far in this billing period.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The amount due in cents so far in this billing period.
     pub amount: i64,
     /// The ID of the meter.
@@ -1220,7 +1221,7 @@ pub struct SubscriptionMeter {
     /// The number of consumed units so far in this billing period.
     pub consumed_units: f64,
     /// The number of credited units so far in this billing period.
-    pub credited_units: i64,
+    pub credited_units: f64,
     /// The amount due in cents so far in this billing period.
     pub amount: i64,
     /// The ID of the meter.
@@ -1597,11 +1598,41 @@ pub struct SubscriptionUpdateClear {
     /// Clear the pending subscription update. Set to null to remove scheduled
     /// changes.
     pub pending_update: (),
+    /// Which part of the pending update to clear.
+    ///
+    /// * `all`: Clear the whole pending update.
+    /// * `migration`: Clear only the product change a catalog migration
+    ///   scheduled. Seat, unit and discount changes stay scheduled.
+    /// * `changes`: Clear the seat, unit and discount changes, and keep the
+    ///   product change a catalog migration scheduled.
+    #[serde(
+        default,
+        skip_serializing_if = "Option::is_none",
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
+    )]
+    pub scope:
+        Option<crate::v2027_01::models::subscriptions::enums::SubscriptionPendingUpdateScope>,
 }
 #[allow(clippy::type_complexity)]
 impl SubscriptionUpdateClear {
     pub fn new(required: SubscriptionUpdateClearRequired) -> Self {
-        Self { pending_update: required.pending_update }
+        Self { pending_update: required.pending_update, scope: None }
+    }
+
+    /// Which part of the pending update to clear.
+    ///
+    /// * `all`: Clear the whole pending update.
+    /// * `migration`: Clear only the product change a catalog migration
+    ///   scheduled. Seat, unit and discount changes stay scheduled.
+    /// * `changes`: Clear the seat, unit and discount changes, and keep the
+    ///   product change a catalog migration scheduled.
+    #[allow(clippy::should_implement_trait)]
+    pub fn scope(
+        mut self,
+        value: crate::v2027_01::models::subscriptions::enums::SubscriptionPendingUpdateScope,
+    ) -> Self {
+        self.scope = Some(value);
+        self
     }
 }
 #[derive(Debug, Clone)]

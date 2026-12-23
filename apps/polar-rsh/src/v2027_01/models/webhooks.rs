@@ -28,6 +28,9 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
 
     /// Create a webhook endpoint.
     ///
+    /// Save the signing secret now. You can only retrieve it when creating the
+    /// endpoint or rotating the secret.
+    ///
     /// **Scopes**: `webhooks:write`
     pub fn create_webhook_endpoint(
         &self,
@@ -112,6 +115,8 @@ impl<'a, ClientService> Webhooks<'a, ClientService> {
     }
 
     /// Regenerate a webhook endpoint secret.
+    ///
+    /// Save the new signing secret now. You cannot retrieve it again.
     ///
     /// **Scopes**: `webhooks:write`
     pub fn reset_webhook_endpoint_secret(

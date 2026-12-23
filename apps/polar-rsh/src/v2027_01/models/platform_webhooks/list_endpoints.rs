@@ -1,33 +1,21 @@
 use http_body_util::BodyExt;
 
-use crate::v2026_10::{
+use crate::v2027_01::{
     client::{PolarClient, RequestBody, RequestOptions},
     error::{BuildRequestError, RequestFailure},
 };
 #[derive(Debug, Clone, Default)]
-pub struct OrganizationsListOrganizationsParams {
-    /// Filter by slug.
-    pub slug: Option<String>,
+pub struct PlatformWebhooksListEndpointsParams {
     /// Page number, defaults to 1.
     pub page: Option<std::num::NonZeroU64>,
     /// Size of a page, defaults to 10. Maximum is 100.
-    pub limit: Option<crate::v2026_10::models::pagination::PageLimit>,
-    /// Sorting criterion. Several criteria can be used simultaneously and will
-    /// be applied in order. Add a minus sign `-` before the criteria name to
-    /// sort by descending order.
-    pub sorting: Vec<(
-        crate::v2026_10::models::organizations::enums::OrganizationSortProperty,
-        crate::v2026_10::query::Sorting,
-    )>,
+    pub limit: Option<crate::v2027_01::models::pagination::PageLimit>,
 }
 #[allow(deprecated)]
-impl crate::v2026_10::query::EncodeQuery for OrganizationsListOrganizationsParams {
+impl crate::v2027_01::query::EncodeQuery for PlatformWebhooksListEndpointsParams {
     #[allow(clippy::vec_init_then_push)]
     fn scalar_params(&self) -> Vec<(&'static str, String)> {
         let mut params = Vec::new();
-        if let Some(value) = &self.slug {
-            params.push(("slug", value.to_string()));
-        }
         if let Some(value) = &self.page {
             params.push(("page", value.to_string()));
         }
@@ -36,17 +24,13 @@ impl crate::v2026_10::query::EncodeQuery for OrganizationsListOrganizationsParam
         }
         params
     }
-
-    fn sorting_values(&self) -> Vec<String> {
-        self.sorting.iter().map(|(field, direction)| direction.encode(field.as_str())).collect()
-    }
 }
 #[derive(Debug, thiserror::Error)]
-pub enum OrganizationsListOrganizationsError<TransportError> {
+pub enum PlatformWebhooksListEndpointsError<TransportError> {
     #[error("HTTP transport failed: {0}")]
     Transport(#[source] TransportError),
     #[error("failed to build request: {0}")]
-    BuildRequest(#[source] crate::v2026_10::error::BuildRequestError),
+    BuildRequest(#[source] crate::v2027_01::error::BuildRequestError),
     #[error("failed to read response body: {0}")]
     ReadBody(#[source] tower::BoxError),
     #[error("failed to decode response: {0}")]
@@ -60,59 +44,59 @@ pub enum OrganizationsListOrganizationsError<TransportError> {
     Timeout(#[source] tokio::time::error::Elapsed),
     /// Validation Error
     #[error("{message}: {0}", message = "Validation Error")]
-    HttpValidationError(#[source] crate::v2026_10::models::common::types::HttpValidationError),
+    HttpValidationError(#[source] crate::v2027_01::models::common::types::HttpValidationError),
 }
-pub(super) type OrganizationsListOrganizationsErrors = (
-    crate::v2026_10::error::RequestFailure,
-    crate::v2026_10::models::common::types::HttpValidationError,
+pub(super) type PlatformWebhooksListEndpointsErrors = (
+    crate::v2027_01::error::RequestFailure,
+    crate::v2027_01::models::common::types::HttpValidationError,
 );
-impl<T> From<eros::ErrorUnion<OrganizationsListOrganizationsErrors>>
-    for OrganizationsListOrganizationsError<T>
+impl<T> From<eros::ErrorUnion<PlatformWebhooksListEndpointsErrors>>
+    for PlatformWebhooksListEndpointsError<T>
 {
-    fn from(error: eros::ErrorUnion<OrganizationsListOrganizationsErrors>) -> Self {
+    fn from(error: eros::ErrorUnion<PlatformWebhooksListEndpointsErrors>) -> Self {
         match error.into_enum() {
             eros::E2::A(error) => match error {
-                crate::v2026_10::error::RequestFailure::BuildRequest(error) => {
+                crate::v2027_01::error::RequestFailure::BuildRequest(error) => {
                     Self::BuildRequest(error)
                 }
-                crate::v2026_10::error::RequestFailure::ReadBody(error) => Self::ReadBody(error),
-                crate::v2026_10::error::RequestFailure::DecodeResponse(error) => {
+                crate::v2027_01::error::RequestFailure::ReadBody(error) => Self::ReadBody(error),
+                crate::v2027_01::error::RequestFailure::DecodeResponse(error) => {
                     Self::DecodeResponse(error)
                 }
-                crate::v2026_10::error::RequestFailure::HttpStatus { status, body } => {
+                crate::v2027_01::error::RequestFailure::HttpStatus { status, body } => {
                     Self::HttpStatus { status, body }
                 }
-                crate::v2026_10::error::RequestFailure::UnexpectedStatus { status, body } => {
+                crate::v2027_01::error::RequestFailure::UnexpectedStatus { status, body } => {
                     Self::UnexpectedStatus { status, body }
                 }
-                crate::v2026_10::error::RequestFailure::Timeout(error) => Self::Timeout(error),
+                crate::v2027_01::error::RequestFailure::Timeout(error) => Self::Timeout(error),
             },
             eros::E2::B(error) => Self::HttpValidationError(error),
         }
     }
 }
-impl<T> OrganizationsListOrganizationsError<T> {
-    pub(super) fn from_failure(error: crate::v2026_10::error::RequestFailure) -> Self {
-        let union: eros::ErrorUnion<OrganizationsListOrganizationsErrors> =
+impl<T> PlatformWebhooksListEndpointsError<T> {
+    pub(super) fn from_failure(error: crate::v2027_01::error::RequestFailure) -> Self {
+        let union: eros::ErrorUnion<PlatformWebhooksListEndpointsErrors> =
             eros::ErrorUnion::new(error);
         union.into()
     }
 }
-/// List organizations.
+/// List webhook endpoints owned by the platform.
 ///
-/// **Scopes**: `organizations:read` `organizations:write`
-pub struct OrganizationsListOrganizations<'a, ClientService> {
+/// **Scopes**: `platform:webhooks:read` `platform:webhooks:write`
+pub struct PlatformWebhooksListEndpoints<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
-    pub(super) params: Option<OrganizationsListOrganizationsParams>,
+    pub(super) params: Option<PlatformWebhooksListEndpointsParams>,
     pub(super) options: RequestOptions,
 }
-impl<'a, ClientService> OrganizationsListOrganizations<'a, ClientService> {
+impl<'a, ClientService> PlatformWebhooksListEndpoints<'a, ClientService> {
     pub(crate) fn build_request(&self) -> Result<http::Request<RequestBody>, BuildRequestError> {
         let query_params = self
             .params
             .as_ref()
-            .map_or_else(String::new, crate::v2026_10::query::EncodeQuery::encode_query);
-        let mut path = "v1/organizations/".to_owned();
+            .map_or_else(String::new, crate::v2027_01::query::EncodeQuery::encode_query);
+        let mut path = "v1/platforms/webhooks/endpoints".to_owned();
         if !query_params.is_empty() {
             path.push_str(format!("?{query_params}").as_ref());
         }
@@ -124,12 +108,12 @@ impl<'a, ClientService> OrganizationsListOrganizations<'a, ClientService> {
         self
     }
 
-    pub fn params(mut self, params: OrganizationsListOrganizationsParams) -> Self {
+    pub fn params(mut self, params: PlatformWebhooksListEndpointsParams) -> Self {
         self.params = Some(params);
         self
     }
 }
-impl<'a, ClientService, Body> OrganizationsListOrganizations<'a, ClientService>
+impl<'a, ClientService, Body> PlatformWebhooksListEndpoints<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone,
@@ -139,20 +123,20 @@ where
     async fn execute(
         self,
     ) -> Result<
-        crate::v2026_10::models::pagination::ListResource<
-            crate::v2026_10::models::organizations::types::Organization,
+        crate::v2027_01::models::pagination::ListResource<
+            crate::v2027_01::models::platform_webhooks::types::PlatformWebhookEndpoint,
         >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        PlatformWebhooksListEndpointsError<ClientService::Error>,
     > {
         let request = self.build_request().map_err(|error| {
-            OrganizationsListOrganizationsError::from_failure(RequestFailure::BuildRequest(error))
+            PlatformWebhooksListEndpointsError::from_failure(RequestFailure::BuildRequest(error))
         })?;
         let response = self
             .client
             .send(request)
             .await
-            .map_err(OrganizationsListOrganizationsError::Transport)?;
-        let result: eros::Result<_, OrganizationsListOrganizationsErrors> = async {
+            .map_err(PlatformWebhooksListEndpointsError::Transport)?;
+        let result: eros::Result<_, PlatformWebhooksListEndpointsErrors> = async {
             let response_code = response.status();
             let body_slice = response
                 .into_body()
@@ -162,14 +146,14 @@ where
                 .to_bytes();
             match response_code {
                 http::StatusCode::OK => serde_json::from_slice::<
-                    crate::v2026_10::models::pagination::ListResource<
-                        crate::v2026_10::models::organizations::types::Organization,
+                    crate::v2027_01::models::pagination::ListResource<
+                        crate::v2027_01::models::platform_webhooks::types::PlatformWebhookEndpoint,
                     >,
                 >(&body_slice)
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
                 http::StatusCode::UNPROCESSABLE_ENTITY => {
                     let error = serde_json::from_slice::<
-                        crate::v2026_10::models::common::types::HttpValidationError,
+                        crate::v2027_01::models::common::types::HttpValidationError,
                     >(&body_slice)
                     .map_err(|error| {
                         eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
@@ -189,19 +173,19 @@ where
     pub async fn send(
         self,
     ) -> Result<
-        crate::v2026_10::models::pagination::ListResource<
-            crate::v2026_10::models::organizations::types::Organization,
+        crate::v2027_01::models::pagination::ListResource<
+            crate::v2027_01::models::platform_webhooks::types::PlatformWebhookEndpoint,
         >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        PlatformWebhooksListEndpointsError<ClientService::Error>,
     > {
         let duration = self.options.timeout.unwrap_or_else(|| self.client.default_timeout());
         tokio::time::timeout(duration, self.execute()).await.map_err(|error| {
-            OrganizationsListOrganizationsError::from_failure(RequestFailure::Timeout(error))
+            PlatformWebhooksListEndpointsError::from_failure(RequestFailure::Timeout(error))
         })?
     }
 }
 impl<'a, ClientService, Body> std::future::IntoFuture
-    for OrganizationsListOrganizations<'a, ClientService>
+    for PlatformWebhooksListEndpoints<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone + 'a,
@@ -212,17 +196,17 @@ where
 {
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
     type Output = Result<
-        crate::v2026_10::models::pagination::ListResource<
-            crate::v2026_10::models::organizations::types::Organization,
+        crate::v2027_01::models::pagination::ListResource<
+            crate::v2027_01::models::platform_webhooks::types::PlatformWebhookEndpoint,
         >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        PlatformWebhooksListEndpointsError<ClientService::Error>,
     >;
 
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())
     }
 }
-impl<'a, ClientService, Body> OrganizationsListOrganizations<'a, ClientService>
+impl<'a, ClientService, Body> PlatformWebhooksListEndpoints<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone + 'a,
@@ -236,10 +220,10 @@ where
         self,
     ) -> impl futures_util::Stream<
         Item = Result<
-            crate::v2026_10::models::pagination::ListResource<
-                crate::v2026_10::models::organizations::types::Organization,
+            crate::v2027_01::models::pagination::ListResource<
+                crate::v2027_01::models::platform_webhooks::types::PlatformWebhookEndpoint,
             >,
-            OrganizationsListOrganizationsError<ClientService::Error>,
+            PlatformWebhooksListEndpointsError<ClientService::Error>,
         >,
     > + 'a {
         futures_util::stream::try_unfold(Some(self), |state| async move {
@@ -264,8 +248,8 @@ where
         self,
     ) -> impl futures_util::Stream<
         Item = Result<
-            crate::v2026_10::models::organizations::types::Organization,
-            OrganizationsListOrganizationsError<ClientService::Error>,
+            crate::v2027_01::models::platform_webhooks::types::PlatformWebhookEndpoint,
+            PlatformWebhooksListEndpointsError<ClientService::Error>,
         >,
     > + 'a {
         use futures_util::TryStreamExt;

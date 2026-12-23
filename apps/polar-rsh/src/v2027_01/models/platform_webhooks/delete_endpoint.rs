@@ -5,7 +5,7 @@ use crate::v2027_01::{
     error::{BuildRequestError, RequestFailure},
 };
 #[derive(Debug, thiserror::Error)]
-pub enum Oauth2Oauth2RevokeTokenError<TransportError> {
+pub enum PlatformWebhooksDeleteEndpointError<TransportError> {
     #[error("HTTP transport failed: {0}")]
     Transport(#[source] TransportError),
     #[error("failed to build request: {0}")]
@@ -21,12 +21,24 @@ pub enum Oauth2Oauth2RevokeTokenError<TransportError> {
     UnexpectedStatus { status: http::StatusCode, body: bytes::Bytes },
     #[error("request timed out")]
     Timeout(#[source] tokio::time::error::Elapsed),
+    /// Webhook endpoint not found.
+    #[error("{message}: {0}", message = "Webhook endpoint not found.")]
+    ResourceNotFound(#[source] crate::v2027_01::models::common::types::ResourceNotFound),
+    /// Validation Error
+    #[error("{message}: {0}", message = "Validation Error")]
+    HttpValidationError(#[source] crate::v2027_01::models::common::types::HttpValidationError),
 }
-pub(super) type Oauth2Oauth2RevokeTokenErrors = (crate::v2027_01::error::RequestFailure,);
-impl<T> From<eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors>> for Oauth2Oauth2RevokeTokenError<T> {
-    fn from(error: eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors>) -> Self {
+pub(super) type PlatformWebhooksDeleteEndpointErrors = (
+    crate::v2027_01::error::RequestFailure,
+    crate::v2027_01::models::common::types::ResourceNotFound,
+    crate::v2027_01::models::common::types::HttpValidationError,
+);
+impl<T> From<eros::ErrorUnion<PlatformWebhooksDeleteEndpointErrors>>
+    for PlatformWebhooksDeleteEndpointError<T>
+{
+    fn from(error: eros::ErrorUnion<PlatformWebhooksDeleteEndpointErrors>) -> Self {
         match error.into_enum() {
-            eros::E1::A(error) => match error {
+            eros::E3::A(error) => match error {
                 crate::v2027_01::error::RequestFailure::BuildRequest(error) => {
                     Self::BuildRequest(error)
                 }
@@ -42,36 +54,30 @@ impl<T> From<eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors>> for Oauth2Oauth2Re
                 }
                 crate::v2027_01::error::RequestFailure::Timeout(error) => Self::Timeout(error),
             },
+            eros::E3::B(error) => Self::ResourceNotFound(error),
+            eros::E3::C(error) => Self::HttpValidationError(error),
         }
     }
 }
-impl<T> Oauth2Oauth2RevokeTokenError<T> {
+impl<T> PlatformWebhooksDeleteEndpointError<T> {
     pub(super) fn from_failure(error: crate::v2027_01::error::RequestFailure) -> Self {
-        let union: eros::ErrorUnion<Oauth2Oauth2RevokeTokenErrors> = eros::ErrorUnion::new(error);
+        let union: eros::ErrorUnion<PlatformWebhooksDeleteEndpointErrors> =
+            eros::ErrorUnion::new(error);
         union.into()
     }
 }
-/// Revoke an access token or a refresh token.
-pub struct Oauth2Oauth2RevokeToken<'a, ClientService> {
+/// Delete a platform webhook endpoint.
+///
+/// **Scopes**: `platform:webhooks:write`
+pub struct PlatformWebhooksDeleteEndpoint<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
-    pub(super) payload: crate::v2027_01::models::oauth2::types::RevokeTokenRequest,
+    pub(super) id: crate::v2027_01::models::common::ids::EndpointId,
     pub(super) options: RequestOptions,
 }
-impl<'a, ClientService> Oauth2Oauth2RevokeToken<'a, ClientService> {
+impl<'a, ClientService> PlatformWebhooksDeleteEndpoint<'a, ClientService> {
     pub(crate) fn build_request(&self) -> Result<http::Request<RequestBody>, BuildRequestError> {
-        let path = "v1/oauth2/revoke".to_owned();
-        let body = serde_urlencoded::to_string(&self.payload)?;
-        let mut request = self.client.build_request(
-            http::Method::POST,
-            &path,
-            Some(body.into()),
-            &self.options,
-        )?;
-        request.headers_mut().insert(
-            http::header::CONTENT_TYPE,
-            http::HeaderValue::from_static("application/x-www-form-urlencoded"),
-        );
-        Ok(request)
+        let path = format!("v1/platforms/webhooks/endpoints/{}", self.id);
+        self.client.build_request(http::Method::DELETE, &path, None, &self.options)
     }
 
     pub fn options(mut self, options: RequestOptions) -> Self {
@@ -79,7 +85,7 @@ impl<'a, ClientService> Oauth2Oauth2RevokeToken<'a, ClientService> {
         self
     }
 }
-impl<'a, ClientService, Body> Oauth2Oauth2RevokeToken<'a, ClientService>
+impl<'a, ClientService, Body> PlatformWebhooksDeleteEndpoint<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone,
@@ -88,16 +94,16 @@ where
 {
     async fn execute(
         self,
-    ) -> Result<
-        crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
-        Oauth2Oauth2RevokeTokenError<ClientService::Error>,
-    > {
+    ) -> Result<(), PlatformWebhooksDeleteEndpointError<ClientService::Error>> {
         let request = self.build_request().map_err(|error| {
-            Oauth2Oauth2RevokeTokenError::from_failure(RequestFailure::BuildRequest(error))
+            PlatformWebhooksDeleteEndpointError::from_failure(RequestFailure::BuildRequest(error))
         })?;
-        let response =
-            self.client.send(request).await.map_err(Oauth2Oauth2RevokeTokenError::Transport)?;
-        let result: eros::Result<_, Oauth2Oauth2RevokeTokenErrors> = async {
+        let response = self
+            .client
+            .send(request)
+            .await
+            .map_err(PlatformWebhooksDeleteEndpointError::Transport)?;
+        let result: eros::Result<_, PlatformWebhooksDeleteEndpointErrors> = async {
             let response_code = response.status();
             let body_slice = response
                 .into_body()
@@ -106,10 +112,25 @@ where
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::ReadBody(error.into())))?
                 .to_bytes();
             match response_code {
-                http::StatusCode::OK => serde_json::from_slice::<
-                    crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
-                >(&body_slice)
-                .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
+                http::StatusCode::NO_CONTENT => Ok(()),
+                http::StatusCode::NOT_FOUND => {
+                    let error = serde_json::from_slice::<
+                        crate::v2027_01::models::common::types::ResourceNotFound,
+                    >(&body_slice)
+                    .map_err(|error| {
+                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
+                    })?;
+                    Err(eros::ErrorUnion::new(error))
+                }
+                http::StatusCode::UNPROCESSABLE_ENTITY => {
+                    let error = serde_json::from_slice::<
+                        crate::v2027_01::models::common::types::HttpValidationError,
+                    >(&body_slice)
+                    .map_err(|error| {
+                        eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))
+                    })?;
+                    Err(eros::ErrorUnion::new(error))
+                }
                 _ => Err(eros::ErrorUnion::new(RequestFailure::UnexpectedStatus {
                     status: response_code,
                     body: body_slice,
@@ -122,17 +143,15 @@ where
 
     pub async fn send(
         self,
-    ) -> Result<
-        crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
-        Oauth2Oauth2RevokeTokenError<ClientService::Error>,
-    > {
+    ) -> Result<(), PlatformWebhooksDeleteEndpointError<ClientService::Error>> {
         let duration = self.options.timeout.unwrap_or_else(|| self.client.default_timeout());
         tokio::time::timeout(duration, self.execute()).await.map_err(|error| {
-            Oauth2Oauth2RevokeTokenError::from_failure(RequestFailure::Timeout(error))
+            PlatformWebhooksDeleteEndpointError::from_failure(RequestFailure::Timeout(error))
         })?
     }
 }
-impl<'a, ClientService, Body> std::future::IntoFuture for Oauth2Oauth2RevokeToken<'a, ClientService>
+impl<'a, ClientService, Body> std::future::IntoFuture
+    for PlatformWebhooksDeleteEndpoint<'a, ClientService>
 where
     ClientService:
         tower::Service<http::Request<RequestBody>, Response = http::Response<Body>> + Clone + 'a,
@@ -142,10 +161,7 @@ where
     Body::Error: Into<tower::BoxError>,
 {
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
-    type Output = Result<
-        crate::v2027_01::models::oauth2::types::RevokeTokenResponse,
-        Oauth2Oauth2RevokeTokenError<ClientService::Error>,
-    >;
+    type Output = Result<(), PlatformWebhooksDeleteEndpointError<ClientService::Error>>;
 
     fn into_future(self) -> Self::IntoFuture {
         Box::pin(self.send())

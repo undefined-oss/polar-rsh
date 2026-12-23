@@ -60,10 +60,10 @@ impl<'de> serde::Deserialize<'de> for CustomerIndividualMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerIndividualMetadataKey {
-    type Error = CustomerIndividualMetadataKeyValidationError;
+impl core::str::FromStr for CustomerIndividualMetadataKey {
+    type Err = CustomerIndividualMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -134,10 +134,10 @@ impl<'de> serde::Deserialize<'de> for CustomerIndividualMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerIndividualMetadataValueString {
-    type Error = CustomerIndividualMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerIndividualMetadataValueString {
+    type Err = CustomerIndividualMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -204,10 +204,10 @@ impl<'de> serde::Deserialize<'de> for CustomerIndividualName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerIndividualName {
-    type Error = CustomerIndividualNameValidationError;
+impl core::str::FromStr for CustomerIndividualName {
+    type Err = CustomerIndividualNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -276,10 +276,10 @@ impl<'de> serde::Deserialize<'de> for CustomerMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerMetadataKey {
-    type Error = CustomerMetadataKeyValidationError;
+impl core::str::FromStr for CustomerMetadataKey {
+    type Err = CustomerMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -350,10 +350,10 @@ impl<'de> serde::Deserialize<'de> for CustomerMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerMetadataValueString {
-    type Error = CustomerMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerMetadataValueString {
+    type Err = CustomerMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -418,10 +418,10 @@ impl<'de> serde::Deserialize<'de> for CustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerName {
-    type Error = CustomerNameValidationError;
+impl core::str::FromStr for CustomerName {
+    type Err = CustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -487,10 +487,10 @@ impl<'de> serde::Deserialize<'de> for CustomerPortalCustomerBillingName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerPortalCustomerBillingName {
-    type Error = CustomerPortalCustomerBillingNameValidationError;
+impl core::str::FromStr for CustomerPortalCustomerBillingName {
+    type Err = CustomerPortalCustomerBillingNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -561,10 +561,10 @@ impl<'de> serde::Deserialize<'de> for CustomerTeamMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerTeamMetadataKey {
-    type Error = CustomerTeamMetadataKeyValidationError;
+impl core::str::FromStr for CustomerTeamMetadataKey {
+    type Err = CustomerTeamMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -635,10 +635,10 @@ impl<'de> serde::Deserialize<'de> for CustomerTeamMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerTeamMetadataValueString {
-    type Error = CustomerTeamMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerTeamMetadataValueString {
+    type Err = CustomerTeamMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -703,10 +703,10 @@ impl<'de> serde::Deserialize<'de> for CustomerTeamName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerTeamName {
-    type Error = CustomerTeamNameValidationError;
+impl core::str::FromStr for CustomerTeamName {
+    type Err = CustomerTeamNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -777,10 +777,10 @@ impl<'de> serde::Deserialize<'de> for CustomerUpdateExternalIdMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerUpdateExternalIdMetadataKey {
-    type Error = CustomerUpdateExternalIdMetadataKeyValidationError;
+impl core::str::FromStr for CustomerUpdateExternalIdMetadataKey {
+    type Err = CustomerUpdateExternalIdMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -851,10 +851,10 @@ impl<'de> serde::Deserialize<'de> for CustomerUpdateExternalIdMetadataValueStrin
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerUpdateExternalIdMetadataValueString {
-    type Error = CustomerUpdateExternalIdMetadataValueStringValidationError;
+impl core::str::FromStr for CustomerUpdateExternalIdMetadataValueString {
+    type Err = CustomerUpdateExternalIdMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -921,10 +921,10 @@ impl<'de> serde::Deserialize<'de> for CustomerUpdateExternalIdName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomerUpdateExternalIdName {
-    type Error = CustomerUpdateExternalIdNameValidationError;
+impl core::str::FromStr for CustomerUpdateExternalIdName {
+    type Err = CustomerUpdateExternalIdNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -991,10 +991,10 @@ impl<'de> serde::Deserialize<'de> for MemberCreateFromCustomerName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MemberCreateFromCustomerName {
-    type Error = MemberCreateFromCustomerNameValidationError;
+impl core::str::FromStr for MemberCreateFromCustomerName {
+    type Err = MemberCreateFromCustomerNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1059,10 +1059,10 @@ impl<'de> serde::Deserialize<'de> for MemberName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MemberName {
-    type Error = MemberNameValidationError;
+impl core::str::FromStr for MemberName {
+    type Err = MemberNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1127,10 +1127,10 @@ impl<'de> serde::Deserialize<'de> for MemberOwnerCreateName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for MemberOwnerCreateName {
-    type Error = MemberOwnerCreateNameValidationError;
+impl core::str::FromStr for MemberOwnerCreateName {
+    type Err = MemberOwnerCreateNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

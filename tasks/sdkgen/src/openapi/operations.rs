@@ -6,7 +6,7 @@ use heck::{ToSnakeCase, ToUpperCamelCase};
 use serde_json::Value;
 
 use super::{
-    ConversionError, enums::EnumCatalog, models::ModelCatalog, references::dereference,
+    ConversionError, enums::EnumCatalog, models::ModelCatalog, naming, references::dereference,
     uuid_ids::UuidCatalog,
 };
 use crate::templates::{
@@ -63,17 +63,21 @@ pub fn collect_operations(
         for (method, operation) in item.methods() {
             let method = format!("{method:?}").to_lowercase();
             let location = format!("#/paths/{}/{}", escape(path), method);
-            let group =
-                operation.extensions.get("speakeasy-group").and_then(Value::as_str).ok_or_else(
-                    || {
-                        ConversionError::InvalidOperation(format!(
-                            "{location}: missing x-speakeasy-group"
-                        ))
-                    },
-                )?;
+            if naming::is_private(&operation.tags) {
+                catalog.excluded.insert(location);
+                continue;
+            }
+            let Some(operation_id) = operation.operation_id.as_deref() else {
+                return Err(ConversionError::InvalidOperation(format!(
+                    "{location}: missing operationId"
+                )));
+            };
+            let names = naming::parse_operation_id(operation_id).map_err(|message| {
+                ConversionError::InvalidOperation(format!("{location}: {message}"))
+            })?;
             let value = document.pointer(location.strip_prefix('#').unwrap()).unwrap();
             let resolved =
-                resolve(path, &method, group, value, &location, document, models, ids, enums);
+                resolve(path, &method, &names, value, &location, document, models, ids, enums);
             let (domain, method_name, operation) = match resolved {
                 Ok(resolved) => resolved,
                 Err(reason) => {
@@ -161,7 +165,7 @@ pub fn collect_operations(
 fn resolve(
     path: &str,
     method: &str,
-    group: &str,
+    names: &naming::OperationNaming,
     operation: &Value,
     location: &str,
     document: &Value,
@@ -172,31 +176,15 @@ fn resolve(
     if !matches!(method, "get" | "post" | "put" | "patch" | "delete") {
         return Err("request method is not connected to generation yet".into());
     }
-    let customer_portal = operation
-        .get("operationId")
-        .and_then(Value::as_str)
-        .is_some_and(|id| id.starts_with("customer_portal:"));
     let mut request = resolve_request(method, operation, location, document, models)?;
-    let segments: Vec<_> = group.split('.').map(ToSnakeCase::to_snake_case).collect();
-    for segment in &segments {
-        syn::parse_str::<syn::Ident>(segment).map_err(|cause| cause.to_string())?;
-    }
-    // Portal operations reuse the SDK group names of organization operations.
-    // Their operationId namespace keeps those resource methods distinct.
-    let domain = if customer_portal {
-        format!("customer_portal::{}", segments.join("::"))
-    } else {
-        segments.join("::")
-    };
-    let method_name = operation
-        .get("x-speakeasy-name-override")
-        .and_then(Value::as_str)
-        .ok_or("missing x-speakeasy-name-override")?
-        .to_snake_case();
-    syn::parse_str::<syn::Ident>(&method_name).map_err(|cause| cause.to_string())?;
+    // The service path from the operation ID doubles as the SDK module path,
+    // so `customer_portal:orders:list` naturally lives under
+    // `customer_portal::orders`.
+    let domain = names.module_domain.clone();
+    let method_name = names.method.clone();
     let operation_name = domain_type_name(
         &domain,
-        &format!("{}{}", domain.to_upper_camel_case(), method_name.to_upper_camel_case()),
+        &format!("{}{}", names.type_prefix, method_name.to_upper_camel_case()),
         "Operation",
         models,
     );
@@ -217,9 +205,7 @@ fn resolve(
         }
     }
     let mut query = None;
-    if operation.get("x-polar-pagination").is_some()
-        || operation.get("x-speakeasy-pagination").is_some()
-    {
+    if operation.get("x-polar-pagination").is_some() {
         if method != "get" || operation.get("requestBody").is_some() {
             return Err("page streams require GET without a request body".into());
         }

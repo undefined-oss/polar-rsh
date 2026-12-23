@@ -389,9 +389,9 @@ impl TryFrom<String> for AccessToken {
     }
 }
 
-impl TryFrom<&str> for AccessToken {
-    type Error = AccessTokenValidationError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for AccessToken {
+    type Err = AccessTokenValidationError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         AccessToken::try_new(value)
     }
 }

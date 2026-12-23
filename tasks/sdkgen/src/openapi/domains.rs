@@ -2,10 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use heck::ToSnakeCase;
 use serde_json::Value;
 
-use super::ConversionError;
+use super::{ConversionError, naming};
 
 pub struct SchemaDomains {
     pub active: BTreeMap<String, BTreeSet<String>>,
@@ -16,16 +15,18 @@ pub fn schema_domains(spec: &oas3::Spec) -> Result<SchemaDomains, ConversionErro
     let mut usage = BTreeMap::new();
     for (path, item) in spec.paths.iter().flatten() {
         for (method, operation) in item.methods() {
-            let group = operation
-                .extensions
-                .get("speakeasy-group")
-                .and_then(Value::as_str)
-                .ok_or_else(|| fail(format!("{method:?} {path}: missing x-speakeasy-group")))?;
-            // Nested groups such as customers.members belong to the customers
-            // domain.
-            let domain = group.split('.').next().unwrap_or(group).to_snake_case();
-            syn::parse_str::<syn::Ident>(&domain)
-                .map_err(|_| fail(format!("invalid domain from x-speakeasy-group: {group}")))?;
+            if naming::is_private(&operation.tags) {
+                continue;
+            }
+            let Some(operation_id) = operation.operation_id.as_deref() else {
+                return Err(fail(format!("{method:?} {path}: missing operationId")));
+            };
+            let names = naming::parse_operation_id(operation_id)
+                .map_err(|message| fail(format!("{method:?} {path}: {message}")))?;
+            // Nested services such as customers:members belong to the
+            // customers domain, and the customer portal namespace reuses the
+            // underlying domains instead of forking their models.
+            let domain = names.schema_domain;
             let operation =
                 serde_json::to_value(operation).map_err(|cause| fail(cause.to_string()))?;
             let parameters =

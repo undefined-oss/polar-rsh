@@ -60,10 +60,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateCheckboxMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateCheckboxMetadataKey {
-    type Error = CustomFieldCreateCheckboxMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldCreateCheckboxMetadataKey {
+    type Err = CustomFieldCreateCheckboxMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -134,10 +134,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateCheckboxMetadataValueStri
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateCheckboxMetadataValueString {
-    type Error = CustomFieldCreateCheckboxMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldCreateCheckboxMetadataValueString {
+    type Err = CustomFieldCreateCheckboxMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -204,10 +204,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateCheckboxName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateCheckboxName {
-    type Error = CustomFieldCreateCheckboxNameValidationError;
+impl core::str::FromStr for CustomFieldCreateCheckboxName {
+    type Err = CustomFieldCreateCheckboxNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -276,10 +276,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateCheckboxSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateCheckboxSlug {
-    type Error = CustomFieldCreateCheckboxSlugValidationError;
+impl core::str::FromStr for CustomFieldCreateCheckboxSlug {
+    type Err = CustomFieldCreateCheckboxSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -350,10 +350,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateDateMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateDateMetadataKey {
-    type Error = CustomFieldCreateDateMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldCreateDateMetadataKey {
+    type Err = CustomFieldCreateDateMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -424,10 +424,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateDateMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateDateMetadataValueString {
-    type Error = CustomFieldCreateDateMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldCreateDateMetadataValueString {
+    type Err = CustomFieldCreateDateMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -494,10 +494,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateDateName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateDateName {
-    type Error = CustomFieldCreateDateNameValidationError;
+impl core::str::FromStr for CustomFieldCreateDateName {
+    type Err = CustomFieldCreateDateNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -566,10 +566,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateDateSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateDateSlug {
-    type Error = CustomFieldCreateDateSlugValidationError;
+impl core::str::FromStr for CustomFieldCreateDateSlug {
+    type Err = CustomFieldCreateDateSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -640,10 +640,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateNumberMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateNumberMetadataKey {
-    type Error = CustomFieldCreateNumberMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldCreateNumberMetadataKey {
+    type Err = CustomFieldCreateNumberMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -714,10 +714,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateNumberMetadataValueString
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateNumberMetadataValueString {
-    type Error = CustomFieldCreateNumberMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldCreateNumberMetadataValueString {
+    type Err = CustomFieldCreateNumberMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -784,10 +784,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateNumberName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateNumberName {
-    type Error = CustomFieldCreateNumberNameValidationError;
+impl core::str::FromStr for CustomFieldCreateNumberName {
+    type Err = CustomFieldCreateNumberNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -856,10 +856,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateNumberSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateNumberSlug {
-    type Error = CustomFieldCreateNumberSlugValidationError;
+impl core::str::FromStr for CustomFieldCreateNumberSlug {
+    type Err = CustomFieldCreateNumberSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -930,10 +930,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateSelectMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateSelectMetadataKey {
-    type Error = CustomFieldCreateSelectMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldCreateSelectMetadataKey {
+    type Err = CustomFieldCreateSelectMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1004,10 +1004,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateSelectMetadataValueString
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateSelectMetadataValueString {
-    type Error = CustomFieldCreateSelectMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldCreateSelectMetadataValueString {
+    type Err = CustomFieldCreateSelectMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1074,10 +1074,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateSelectName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateSelectName {
-    type Error = CustomFieldCreateSelectNameValidationError;
+impl core::str::FromStr for CustomFieldCreateSelectName {
+    type Err = CustomFieldCreateSelectNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1146,10 +1146,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateSelectSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateSelectSlug {
-    type Error = CustomFieldCreateSelectSlugValidationError;
+impl core::str::FromStr for CustomFieldCreateSelectSlug {
+    type Err = CustomFieldCreateSelectSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1220,10 +1220,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateTextMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateTextMetadataKey {
-    type Error = CustomFieldCreateTextMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldCreateTextMetadataKey {
+    type Err = CustomFieldCreateTextMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1294,10 +1294,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateTextMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateTextMetadataValueString {
-    type Error = CustomFieldCreateTextMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldCreateTextMetadataValueString {
+    type Err = CustomFieldCreateTextMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1364,10 +1364,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateTextName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateTextName {
-    type Error = CustomFieldCreateTextNameValidationError;
+impl core::str::FromStr for CustomFieldCreateTextName {
+    type Err = CustomFieldCreateTextNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1436,10 +1436,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldCreateTextSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldCreateTextSlug {
-    type Error = CustomFieldCreateTextSlugValidationError;
+impl core::str::FromStr for CustomFieldCreateTextSlug {
+    type Err = CustomFieldCreateTextSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1510,10 +1510,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateCheckboxMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateCheckboxMetadataKey {
-    type Error = CustomFieldUpdateCheckboxMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldUpdateCheckboxMetadataKey {
+    type Err = CustomFieldUpdateCheckboxMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1584,10 +1584,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateCheckboxMetadataValueStri
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateCheckboxMetadataValueString {
-    type Error = CustomFieldUpdateCheckboxMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldUpdateCheckboxMetadataValueString {
+    type Err = CustomFieldUpdateCheckboxMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1654,10 +1654,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateCheckboxName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateCheckboxName {
-    type Error = CustomFieldUpdateCheckboxNameValidationError;
+impl core::str::FromStr for CustomFieldUpdateCheckboxName {
+    type Err = CustomFieldUpdateCheckboxNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1726,10 +1726,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateCheckboxSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateCheckboxSlug {
-    type Error = CustomFieldUpdateCheckboxSlugValidationError;
+impl core::str::FromStr for CustomFieldUpdateCheckboxSlug {
+    type Err = CustomFieldUpdateCheckboxSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1800,10 +1800,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateDateMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateDateMetadataKey {
-    type Error = CustomFieldUpdateDateMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldUpdateDateMetadataKey {
+    type Err = CustomFieldUpdateDateMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1874,10 +1874,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateDateMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateDateMetadataValueString {
-    type Error = CustomFieldUpdateDateMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldUpdateDateMetadataValueString {
+    type Err = CustomFieldUpdateDateMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1944,10 +1944,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateDateName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateDateName {
-    type Error = CustomFieldUpdateDateNameValidationError;
+impl core::str::FromStr for CustomFieldUpdateDateName {
+    type Err = CustomFieldUpdateDateNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2016,10 +2016,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateDateSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateDateSlug {
-    type Error = CustomFieldUpdateDateSlugValidationError;
+impl core::str::FromStr for CustomFieldUpdateDateSlug {
+    type Err = CustomFieldUpdateDateSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2090,10 +2090,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateNumberMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateNumberMetadataKey {
-    type Error = CustomFieldUpdateNumberMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldUpdateNumberMetadataKey {
+    type Err = CustomFieldUpdateNumberMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2164,10 +2164,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateNumberMetadataValueString
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateNumberMetadataValueString {
-    type Error = CustomFieldUpdateNumberMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldUpdateNumberMetadataValueString {
+    type Err = CustomFieldUpdateNumberMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2234,10 +2234,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateNumberName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateNumberName {
-    type Error = CustomFieldUpdateNumberNameValidationError;
+impl core::str::FromStr for CustomFieldUpdateNumberName {
+    type Err = CustomFieldUpdateNumberNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2306,10 +2306,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateNumberSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateNumberSlug {
-    type Error = CustomFieldUpdateNumberSlugValidationError;
+impl core::str::FromStr for CustomFieldUpdateNumberSlug {
+    type Err = CustomFieldUpdateNumberSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2380,10 +2380,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateSelectMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateSelectMetadataKey {
-    type Error = CustomFieldUpdateSelectMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldUpdateSelectMetadataKey {
+    type Err = CustomFieldUpdateSelectMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2454,10 +2454,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateSelectMetadataValueString
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateSelectMetadataValueString {
-    type Error = CustomFieldUpdateSelectMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldUpdateSelectMetadataValueString {
+    type Err = CustomFieldUpdateSelectMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2524,10 +2524,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateSelectName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateSelectName {
-    type Error = CustomFieldUpdateSelectNameValidationError;
+impl core::str::FromStr for CustomFieldUpdateSelectName {
+    type Err = CustomFieldUpdateSelectNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2596,10 +2596,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateSelectSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateSelectSlug {
-    type Error = CustomFieldUpdateSelectSlugValidationError;
+impl core::str::FromStr for CustomFieldUpdateSelectSlug {
+    type Err = CustomFieldUpdateSelectSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2670,10 +2670,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateTextMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateTextMetadataKey {
-    type Error = CustomFieldUpdateTextMetadataKeyValidationError;
+impl core::str::FromStr for CustomFieldUpdateTextMetadataKey {
+    type Err = CustomFieldUpdateTextMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2744,10 +2744,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateTextMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateTextMetadataValueString {
-    type Error = CustomFieldUpdateTextMetadataValueStringValidationError;
+impl core::str::FromStr for CustomFieldUpdateTextMetadataValueString {
+    type Err = CustomFieldUpdateTextMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2814,10 +2814,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateTextName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateTextName {
-    type Error = CustomFieldUpdateTextNameValidationError;
+impl core::str::FromStr for CustomFieldUpdateTextName {
+    type Err = CustomFieldUpdateTextNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -2886,10 +2886,10 @@ impl<'de> serde::Deserialize<'de> for CustomFieldUpdateTextSlug {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for CustomFieldUpdateTextSlug {
-    type Error = CustomFieldUpdateTextSlugValidationError;
+impl core::str::FromStr for CustomFieldUpdateTextSlug {
+    type Err = CustomFieldUpdateTextSlugValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

@@ -83,7 +83,7 @@ impl FieldFragment {
     pub(super) fn declaration(&self, public: bool) -> TokenStream {
         let Self { name, wire_name, docs, ty, serde, .. } = self;
         let visibility = public.then(|| quote!(pub));
-        let rename = (!self.presence.is_flattened() && name.unraw().to_string() != *wire_name)
+        let rename = (!self.presence.is_flattened() && name.unraw() != wire_name)
             .then(|| quote!(#[serde(rename = #wire_name)]));
         quote! {
             #docs

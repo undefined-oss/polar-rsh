@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitGrantsCreateRequestUnion {
@@ -8,6 +9,7 @@ pub enum BenefitGrantsCreateRequestUnion {
 }
 /// Proration behavior applied when customer updates their subscription from the
 /// portal.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitSubscriberOrganizationProrationBehaviorUnion {
@@ -16,6 +18,7 @@ pub enum BenefitSubscriberOrganizationProrationBehaviorUnion {
     ),
     Auto(monostate::MustBe!("auto")),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerBenefitGrant {
@@ -44,6 +47,7 @@ pub enum CustomerBenefitGrant {
         crate::v2027_01::models::benefit_grants::types::CustomerBenefitGrantSlackSharedChannel,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "benefit_type", deny_unknown_fields)]
 pub enum CustomerBenefitGrantUpdate {

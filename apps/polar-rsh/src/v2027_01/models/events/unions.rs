@@ -1,10 +1,12 @@
 /// The amount in cents.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CostMetadataInputAmountUnion {
     Number(f64),
     String(String),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerUpdatedFieldsMetadataAnyOf0AdditionalPropertiesUnion {
@@ -12,6 +14,7 @@ pub enum CustomerUpdatedFieldsMetadataAnyOf0AdditionalPropertiesUnion {
     Integer(i64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum Event {
@@ -54,6 +57,7 @@ impl<'de> serde::Deserialize<'de> for Event {
         }
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum EventMetadataInputAdditionalPropertiesUnion {
@@ -62,6 +66,7 @@ pub enum EventMetadataInputAdditionalPropertiesUnion {
     Number(crate::v2027_01::models::events::newtypes::EventMetadataInputValueNumber),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum EventMetadataOutputAdditionalPropertiesUnion {
@@ -70,6 +75,7 @@ pub enum EventMetadataOutputAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum EventsIngestEventsItemsUnion {
@@ -78,6 +84,7 @@ pub enum EventsIngestEventsItemsUnion {
         crate::v2027_01::models::events::types::EventCreateExternalCustomer,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum EventsListResponse200Union {
@@ -90,6 +97,7 @@ pub enum EventsListResponse200Union {
         crate::v2027_01::models::events::types::ListResourceWithCursorPaginationEvent,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "name", deny_unknown_fields)]
 pub enum SystemEvent {

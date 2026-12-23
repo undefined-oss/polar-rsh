@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum Benefit {
@@ -218,6 +219,7 @@ pub enum Benefit {
         visibility_configurable: bool,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitGrantPropertiesUnion {
@@ -243,6 +245,7 @@ pub enum BenefitGrantPropertiesUnion {
         crate::v2026_10::models::common::types::BenefitGrantSlackSharedChannelProperties,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum BenefitPublic {
@@ -424,6 +427,7 @@ pub enum BenefitPublic {
         properties: crate::v2026_10::models::common::types::BenefitMeterCreditPublicProperties,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutPriceCreateCustomFieldDataAdditionalPropertiesUnion {
@@ -432,6 +436,7 @@ pub enum CheckoutPriceCreateCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutPriceCreateCustomerMetadataAdditionalPropertiesUnion {
@@ -442,6 +447,7 @@ pub enum CheckoutPriceCreateCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutPriceCreateMetadataAdditionalPropertiesUnion {
@@ -450,6 +456,7 @@ pub enum CheckoutPriceCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutProductCreateCustomFieldDataAdditionalPropertiesUnion {
@@ -458,6 +465,7 @@ pub enum CheckoutProductCreateCustomFieldDataAdditionalPropertiesUnion {
     Boolean(bool),
     String4(jiff::Timestamp),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutProductCreateCustomerMetadataAdditionalPropertiesUnion {
@@ -466,6 +474,7 @@ pub enum CheckoutProductCreateCustomerMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CheckoutProductCreateMetadataAdditionalPropertiesUnion {
@@ -474,6 +483,7 @@ pub enum CheckoutProductCreateMetadataAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum CustomField {
@@ -583,6 +593,7 @@ pub enum CustomField {
         properties: crate::v2026_10::models::common::types::CustomFieldSelectProperties,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum Customer {
@@ -722,6 +733,7 @@ pub enum Customer {
         avatar_url: Option<String>,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CustomerSubscriptionPricesItemsUnion {
@@ -769,6 +781,7 @@ impl<'de> serde::Deserialize<'de> for CustomerSubscriptionPricesItemsUnion {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum CustomerSubscriptionProductPricesItemsUnion {
@@ -816,6 +829,7 @@ impl<'de> serde::Deserialize<'de> for CustomerSubscriptionProductPricesItemsUnio
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum FilterClauseValueUnion {
@@ -823,12 +837,14 @@ pub enum FilterClauseValueUnion {
     Integer(crate::v2026_10::models::common::newtypes::FilterClauseValueInteger),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum FilterClausesItemsUnion {
     FilterClause(crate::v2026_10::models::common::types::FilterClause),
     Filter(crate::v2026_10::models::common::types::Filter),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "amount_type", deny_unknown_fields)]
 pub enum LegacyRecurringProductPrice {
@@ -912,6 +928,7 @@ pub enum LegacyRecurringProductPrice {
         legacy: monostate::MustBe!(true),
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum MetadataOutputTypeAdditionalPropertiesUnion {
@@ -920,6 +937,7 @@ pub enum MetadataOutputTypeAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum MetadataQueryAnyOf0AdditionalPropertiesUnion {
@@ -931,6 +949,7 @@ pub enum MetadataQueryAnyOf0AdditionalPropertiesUnion {
     BooleanArray(Vec<bool>),
 }
 /// The aggregation to apply on the filtered events to calculate the meter.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum MeterAggregationUnion {
@@ -979,6 +998,7 @@ impl<'de> serde::Deserialize<'de> for MeterAggregationUnion {
         }
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "amount_type", deny_unknown_fields)]
 pub enum ProductPrice {
@@ -1207,12 +1227,14 @@ pub enum ProductPrice {
     },
 }
 /// The price per unit in cents. Supports up to 12 decimal places.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ProductPriceMeteredUnitCreateUnitAmountUnion {
     Number(crate::v2026_10::models::common::newtypes::ProductPriceMeteredUnitUnitAmountNumber),
     String(String),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum ProductPricesItemsUnion {
@@ -1260,12 +1282,14 @@ impl<'de> serde::Deserialize<'de> for ProductPricesItemsUnion {
         })
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum TierInputUnitAmountUnion {
     Number(crate::v2026_10::models::common::newtypes::TierInputUnitAmountNumber),
     String(String),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ValidationErrorLocItemsUnion {

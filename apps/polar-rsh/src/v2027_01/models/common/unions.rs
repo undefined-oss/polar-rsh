@@ -1,3 +1,4 @@
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum Benefit {
@@ -330,6 +331,7 @@ pub enum Benefit {
         visibility_configurable: bool,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum BenefitGrantPropertiesUnion {
@@ -355,6 +357,7 @@ pub enum BenefitGrantPropertiesUnion {
         crate::v2027_01::models::common::types::BenefitGrantSlackSharedChannelProperties,
     ),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum BenefitPublic {
@@ -536,6 +539,7 @@ pub enum BenefitPublic {
         properties: crate::v2027_01::models::common::types::BenefitMeterCreditPublicProperties,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum CustomField {
@@ -685,6 +689,7 @@ pub enum CustomField {
         properties: crate::v2027_01::models::common::types::CustomFieldSelectProperties,
     },
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum Customer {
@@ -826,6 +831,7 @@ pub enum Customer {
 }
 /// Proration behavior applied when customer updates their subscription from the
 /// portal.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum CustomerOrganizationProrationBehaviorUnion {
@@ -834,6 +840,7 @@ pub enum CustomerOrganizationProrationBehaviorUnion {
     ),
     Auto(monostate::MustBe!("auto")),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum FilterClauseValueUnion {
@@ -841,12 +848,14 @@ pub enum FilterClauseValueUnion {
     Integer(crate::v2027_01::models::common::newtypes::FilterClauseValueInteger),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum FilterClausesItemsUnion {
     FilterClause(crate::v2027_01::models::common::types::FilterClause),
     Filter(crate::v2027_01::models::common::types::Filter),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum MetadataOutputTypeAdditionalPropertiesUnion {
@@ -855,6 +864,7 @@ pub enum MetadataOutputTypeAdditionalPropertiesUnion {
     Number(f64),
     Boolean(bool),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum MetadataQueryAnyOf0AdditionalPropertiesUnion {
@@ -866,6 +876,7 @@ pub enum MetadataQueryAnyOf0AdditionalPropertiesUnion {
     BooleanArray(Vec<bool>),
 }
 /// The aggregation to apply on the filtered events to calculate the meter.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum MeterAggregationUnion {
@@ -914,6 +925,7 @@ impl<'de> serde::Deserialize<'de> for MeterAggregationUnion {
         }
     }
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "amount_type", deny_unknown_fields)]
 pub enum ProductPrice {
@@ -1153,18 +1165,21 @@ pub enum ProductPrice {
     },
 }
 /// The price per unit in cents. Supports up to 12 decimal places.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ProductPriceMeteredUnitCreateUnitAmountUnion {
     Number(crate::v2027_01::models::common::newtypes::ProductPriceMeteredUnitUnitAmountNumber),
     String(String),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum TierInputUnitAmountUnion {
     Number(crate::v2027_01::models::common::newtypes::TierInputUnitAmountNumber),
     String(String),
 }
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum ValidationErrorLocItemsUnion {

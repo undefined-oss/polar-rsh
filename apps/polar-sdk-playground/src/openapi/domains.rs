@@ -57,33 +57,33 @@ fn visit(
 ) -> Result<(), ConversionError> {
     match value {
         Value::Object(object) => {
-            if let Some(reference) = object.get("$ref").and_then(Value::as_str) {
-                if visited.insert(reference.to_owned()) {
-                    let pointer = reference.strip_prefix('#').ok_or_else(|| {
-                        fail(format!("external reference is unsupported: {reference}"))
-                    })?;
-                    let target = document
-                        .pointer(pointer)
-                        .ok_or_else(|| fail(format!("unresolved reference: {reference}")))?;
-                    if let Some(name) = pointer.strip_prefix("/components/schemas/") {
-                        if !name.contains('/') {
-                            let name = name.replace("~1", "/").replace("~0", "~");
-                            usage.entry(name).or_default().insert(domain.to_owned());
-                        }
-                    }
-                    visit(target, document, domain, visited, usage)?;
+            if let Some(reference) = object.get("$ref").and_then(Value::as_str)
+                && visited.insert(reference.to_owned())
+            {
+                let pointer = reference.strip_prefix('#').ok_or_else(|| {
+                    fail(format!("external reference is unsupported: {reference}"))
+                })?;
+                let target = document
+                    .pointer(pointer)
+                    .ok_or_else(|| fail(format!("unresolved reference: {reference}")))?;
+                if let Some(name) = pointer.strip_prefix("/components/schemas/")
+                    && !name.contains('/')
+                {
+                    let name = name.replace("~1", "/").replace("~0", "~");
+                    usage.entry(name).or_default().insert(domain.to_owned());
                 }
+                visit(target, document, domain, visited, usage)?;
             }
             for (key, child) in object {
                 // Map entries are names, including `enum` properties and
                 // `default` responses.
-                if matches!(key.as_str(), "properties" | "patternProperties" | "responses") {
-                    if let Value::Object(entries) = child {
-                        for entry in entries.values() {
-                            visit(entry, document, domain, visited, usage)?;
-                        }
-                        continue;
+                if matches!(key.as_str(), "properties" | "patternProperties" | "responses")
+                    && let Value::Object(entries) = child
+                {
+                    for entry in entries.values() {
+                        visit(entry, document, domain, visited, usage)?;
                     }
+                    continue;
                 }
                 // Example payloads and tooling metadata do not establish type
                 // ownership.

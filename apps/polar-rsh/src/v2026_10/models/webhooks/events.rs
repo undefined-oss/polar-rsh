@@ -1,4 +1,5 @@
 /// An incoming webhook payload.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum WebhookPayload {
@@ -88,8 +89,8 @@ pub enum WebhookPayload {
     /// Sent when a new customer seat is assigned.
     ///
     /// This event is triggered when a seat is assigned to a customer by the
-    /// organization. The customer will receive an invitation email to claim
-    /// the seat.
+    /// organization. The customer will receive an invitation email to claim the
+    /// seat.
     #[serde(rename = "customer_seat.assigned")]
     CustomerSeatAssigned {
         timestamp: jiff::Timestamp,
@@ -268,9 +269,8 @@ pub enum WebhookPayload {
     /// Sent when a customer revokes a pending cancellation.
     ///
     /// When a customer cancels with "at period end", they retain access until
-    /// the subscription would renew. During this time, they can change
-    /// their mind and undo the cancellation. This event is triggered when
-    /// they do so.
+    /// the subscription would renew. During this time, they can change their
+    /// mind and undo the cancellation. This event is triggered when they do so.
     ///
     /// **Discord & Slack support:** Full
     #[serde(rename = "subscription.uncanceled")]
@@ -282,9 +282,9 @@ pub enum WebhookPayload {
     /// Sent when a subscription enters a new billing period.
     ///
     /// The payload carries the new `current_period_start` and
-    /// `current_period_end`. It fires when the period rolls over, before
-    /// the renewal order exists and regardless of whether the renewal
-    /// payment succeeds — listen to `order.paid` if you need the payment.
+    /// `current_period_end`. It fires when the period rolls over, before the
+    /// renewal order exists and regardless of whether the renewal payment
+    /// succeeds — listen to `order.paid` if you need the payment.
     ///
     /// A trial converting to a paid subscription starts a new period, so it
     /// fires there too. Read `status` to tell the two apart.
@@ -314,8 +314,8 @@ pub enum WebhookPayload {
     /// `past_due` status.
     ///
     /// This is a recoverable state - the customer can update their payment
-    /// method to restore the subscription. Benefits may be revoked
-    /// depending on the organization's grace period settings.
+    /// method to restore the subscription. Benefits may be revoked depending on
+    /// the organization's grace period settings.
     ///
     /// If payment retries are exhausted, a `subscription.revoked` event will be
     /// sent.
@@ -358,8 +358,8 @@ pub enum WebhookPayload {
     /// another provider.
     ///
     /// This fires at cutover, once the subscription is live on Polar.
-    /// `provider` and `provider_subscription_id` identify the subscription
-    /// on the billing provider so you can correlate the two.
+    /// `provider` and `provider_subscription_id` identify the subscription on
+    /// the billing provider so you can correlate the two.
     ///
     /// **Discord & Slack support:** Basic
     #[serde(rename = "subscription.migrated")]

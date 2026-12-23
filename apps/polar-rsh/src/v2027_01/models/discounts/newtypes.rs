@@ -501,10 +501,10 @@ impl<'de> serde::Deserialize<'de> for DiscountFixedCreateMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountFixedCreateMetadataKey {
-    type Error = DiscountFixedCreateMetadataKeyValidationError;
+impl core::str::FromStr for DiscountFixedCreateMetadataKey {
+    type Err = DiscountFixedCreateMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -575,10 +575,10 @@ impl<'de> serde::Deserialize<'de> for DiscountFixedCreateMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountFixedCreateMetadataValueString {
-    type Error = DiscountFixedCreateMetadataValueStringValidationError;
+impl core::str::FromStr for DiscountFixedCreateMetadataValueString {
+    type Err = DiscountFixedCreateMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -646,10 +646,10 @@ impl<'de> serde::Deserialize<'de> for DiscountFixedCreateName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountFixedCreateName {
-    type Error = DiscountFixedCreateNameValidationError;
+impl core::str::FromStr for DiscountFixedCreateName {
+    type Err = DiscountFixedCreateNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -841,10 +841,10 @@ impl<'de> serde::Deserialize<'de> for DiscountMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountMetadataKey {
-    type Error = DiscountMetadataKeyValidationError;
+impl core::str::FromStr for DiscountMetadataKey {
+    type Err = DiscountMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -915,10 +915,10 @@ impl<'de> serde::Deserialize<'de> for DiscountMetadataValueString {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountMetadataValueString {
-    type Error = DiscountMetadataValueStringValidationError;
+impl core::str::FromStr for DiscountMetadataValueString {
+    type Err = DiscountMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -984,10 +984,10 @@ impl<'de> serde::Deserialize<'de> for DiscountName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountName {
-    type Error = DiscountNameValidationError;
+impl core::str::FromStr for DiscountName {
+    type Err = DiscountNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1321,10 +1321,10 @@ impl<'de> serde::Deserialize<'de> for DiscountPercentageCreateMetadataKey {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountPercentageCreateMetadataKey {
-    type Error = DiscountPercentageCreateMetadataKeyValidationError;
+impl core::str::FromStr for DiscountPercentageCreateMetadataKey {
+    type Err = DiscountPercentageCreateMetadataKeyValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1395,10 +1395,10 @@ impl<'de> serde::Deserialize<'de> for DiscountPercentageCreateMetadataValueStrin
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountPercentageCreateMetadataValueString {
-    type Error = DiscountPercentageCreateMetadataValueStringValidationError;
+impl core::str::FromStr for DiscountPercentageCreateMetadataValueString {
+    type Err = DiscountPercentageCreateMetadataValueStringValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -1466,10 +1466,10 @@ impl<'de> serde::Deserialize<'de> for DiscountPercentageCreateName {
         Self::try_from(value).map_err(serde::de::Error::custom)
     }
 }
-impl TryFrom<&str> for DiscountPercentageCreateName {
-    type Error = DiscountPercentageCreateNameValidationError;
+impl core::str::FromStr for DiscountPercentageCreateName {
+    type Err = DiscountPercentageCreateNameValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }

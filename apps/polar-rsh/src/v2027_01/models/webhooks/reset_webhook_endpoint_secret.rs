@@ -68,6 +68,8 @@ impl<T> WebhooksResetWebhookEndpointSecretError<T> {
 }
 /// Regenerate a webhook endpoint secret.
 ///
+/// Save the new signing secret now. You cannot retrieve it again.
+///
 /// **Scopes**: `webhooks:write`
 pub struct WebhooksResetWebhookEndpointSecret<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
@@ -95,7 +97,7 @@ where
     async fn execute(
         self,
     ) -> Result<
-        crate::v2027_01::models::webhooks::types::WebhookEndpoint,
+        crate::v2027_01::models::webhooks::types::WebhookEndpointWithSecret,
         WebhooksResetWebhookEndpointSecretError<ClientService::Error>,
     > {
         let request = self.build_request().map_err(|error| {
@@ -118,7 +120,7 @@ where
                 .to_bytes();
             match response_code {
                 http::StatusCode::OK => serde_json::from_slice::<
-                    crate::v2027_01::models::webhooks::types::WebhookEndpoint,
+                    crate::v2027_01::models::webhooks::types::WebhookEndpointWithSecret,
                 >(&body_slice)
                 .map_err(|error| eros::ErrorUnion::new(RequestFailure::DecodeResponse(error))),
                 http::StatusCode::NOT_FOUND => {
@@ -152,7 +154,7 @@ where
     pub async fn send(
         self,
     ) -> Result<
-        crate::v2027_01::models::webhooks::types::WebhookEndpoint,
+        crate::v2027_01::models::webhooks::types::WebhookEndpointWithSecret,
         WebhooksResetWebhookEndpointSecretError<ClientService::Error>,
     > {
         let duration = self.options.timeout.unwrap_or_else(|| self.client.default_timeout());
@@ -173,7 +175,7 @@ where
 {
     type IntoFuture = std::pin::Pin<Box<dyn std::future::Future<Output = Self::Output> + 'a>>;
     type Output = Result<
-        crate::v2027_01::models::webhooks::types::WebhookEndpoint,
+        crate::v2027_01::models::webhooks::types::WebhookEndpointWithSecret,
         WebhooksResetWebhookEndpointSecretError<ClientService::Error>,
     >;
 

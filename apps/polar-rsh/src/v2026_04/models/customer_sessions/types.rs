@@ -63,7 +63,7 @@ pub struct CustomerSessionCustomerExternalIdCreateRequired {
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
 pub struct CustomerSessionCustomerExternalIdCreate {
-    ///ID of the member to create a session for. When not provided and the organization has `member_model_enabled`, the owner member of the customer will be used for individual customers.
+    ///ID of the member to create a session for. When not provided, the owner member of the customer will be used for individual customers.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub member_id: presence_rs::Presence<crate::v2026_04::models::common::ids::MemberId>,
     ///External ID of the member to create a session for. Alternative to `member_id`.
@@ -88,9 +88,8 @@ impl CustomerSessionCustomerExternalIdCreate {
         }
     }
 
-    /// ID of the member to create a session for. When not provided and the
-    /// organization has `member_model_enabled`, the owner member of the
-    /// customer will be used for individual customers.
+    /// ID of the member to create a session for. When not provided, the owner
+    /// member of the customer will be used for individual customers.
     #[allow(clippy::should_implement_trait)]
     pub fn member_id(mut self, value: crate::v2026_04::models::common::ids::MemberId) -> Self {
         self.member_id = presence_rs::Presence::Some(value);
@@ -126,7 +125,7 @@ pub struct CustomerSessionCustomerIdCreateRequired {
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
 pub struct CustomerSessionCustomerIdCreate {
-    ///ID of the member to create a session for. When not provided and the organization has `member_model_enabled`, the owner member of the customer will be used for individual customers.
+    ///ID of the member to create a session for. When not provided, the owner member of the customer will be used for individual customers.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub member_id: presence_rs::Presence<crate::v2026_04::models::common::ids::MemberId>,
     ///External ID of the member to create a session for. Alternative to `member_id`.
@@ -151,9 +150,8 @@ impl CustomerSessionCustomerIdCreate {
         }
     }
 
-    /// ID of the member to create a session for. When not provided and the
-    /// organization has `member_model_enabled`, the owner member of the
-    /// customer will be used for individual customers.
+    /// ID of the member to create a session for. When not provided, the owner
+    /// member of the customer will be used for individual customers.
     #[allow(clippy::should_implement_trait)]
     pub fn member_id(mut self, value: crate::v2026_04::models::common::ids::MemberId) -> Self {
         self.member_id = presence_rs::Presence::Some(value);

@@ -41,6 +41,9 @@ pub(super) fn discover(document: &Value) -> Result<Scan, ConversionError> {
             let parent = format!("#/paths/{}", escape(path));
             for method in ["get", "post", "put", "patch", "delete", "head", "options", "trace"] {
                 let Some(operation) = item.get(method) else { continue };
+                if super::super::naming::is_private_value(operation) {
+                    continue;
+                }
                 let location = format!("{parent}/{method}");
                 let owner = operation
                     .get("operationId")

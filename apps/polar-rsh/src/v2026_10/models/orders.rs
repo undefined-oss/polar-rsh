@@ -57,8 +57,8 @@ impl<'a, ClientService> Orders<'a, ClientService> {
     ///
     /// On success, the order transitions to `paid` and benefit grants fire
     /// before the response returns. On failure (decline, missing payment
-    /// method, SCA challenge), the order stays in `draft` and a 4xx error
-    /// is returned.
+    /// method, SCA challenge), the order stays in `draft` and a 4xx error is
+    /// returned.
     ///
     /// If the charge requires customer authentication
     /// (`PaymentActionRequired`), send the customer to `https://polar.sh/<org-slug>/portal/orders/<order-id>/pay`

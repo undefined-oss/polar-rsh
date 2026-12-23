@@ -556,8 +556,8 @@ pub struct CheckoutConfirmSharedPaymentTokenRequired {
 /// agent.
 ///
 /// Subscriptions require a recurring token matching the product's interval and
-/// currency, which is then charged on every renewal. Not supported for trials
-/// or free checkouts.
+/// currency, which is then charged on every renewal. On a trial, the token is
+/// first charged when the trial ends. Not supported for free checkouts.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
 #[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
@@ -1257,11 +1257,13 @@ pub struct CheckoutOrganizationRequired {
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     /// Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    /// Unique organization slug in checkout, customer portal and credit card
+    pub name: Option<String>,
+    /// Organization slug used in checkout, the customer portal and card
     /// statements.
-    pub slug: String,
+    pub slug: Option<String>,
     /// Avatar URL shown in checkout, customer portal, emails etc.
     pub avatar_url: Option<String>,
     /// Proration behavior applied when customer updates their subscription from
@@ -1271,6 +1273,8 @@ pub struct CheckoutOrganizationRequired {
     /// Whether customers can update their subscriptions from the customer
     /// portal.
     pub allow_customer_updates: bool,
+    /// Whether this organization has a Polar-hosted customer portal.
+    pub has_hosted_portal: bool,
     /// Whether the organization can accept payments.
     pub payment_ready: bool,
     /// Why the organization can't accept payments.
@@ -1290,11 +1294,19 @@ pub struct CheckoutOrganization {
     pub modified_at: Option<jiff::Timestamp>,
     /// The ID of the object.
     pub id: crate::v2027_01::models::common::ids::OrganizationId,
+    /// Organization name for display, falling back to the slug and then the ID.
+    pub display_name: String,
     /// Organization name shown in checkout, customer portal, emails etc.
-    pub name: String,
-    /// Unique organization slug in checkout, customer portal and credit card
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub name: Option<String>,
+    /// Organization slug used in checkout, the customer portal and card
     /// statements.
-    pub slug: String,
+    #[serde(
+        deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
+    )]
+    pub slug: Option<String>,
     /// Avatar URL shown in checkout, customer portal, emails etc.
     #[serde(
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_required_nullable"
@@ -1307,6 +1319,8 @@ pub struct CheckoutOrganization {
     /// Whether customers can update their subscriptions from the customer
     /// portal.
     pub allow_customer_updates: bool,
+    /// Whether this organization has a Polar-hosted customer portal.
+    pub has_hosted_portal: bool,
     /// Whether the organization can accept payments.
     pub payment_ready: bool,
     /// Why the organization can't accept payments.
@@ -1323,11 +1337,13 @@ impl CheckoutOrganization {
             created_at: required.created_at,
             modified_at: required.modified_at,
             id: required.id,
+            display_name: required.display_name,
             name: required.name,
             slug: required.slug,
             avatar_url: required.avatar_url,
             proration_behavior: required.proration_behavior,
             allow_customer_updates: required.allow_customer_updates,
+            has_hosted_portal: required.has_hosted_portal,
             payment_ready: required.payment_ready,
             payment_unavailable_reason: required.payment_unavailable_reason,
         }
@@ -1607,7 +1623,7 @@ pub struct CheckoutProductsCreate {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub allow_trial: Option<bool>,
-    ///ID of an existing customer in the organization. The customer data will be pre-filled in the checkout form. The resulting order will be linked to this customer.
+    ///ID of an existing customer in the organization. The customer data will be pre-filled in the checkout form. The resulting order will be linked to this customer. Can't be combined with `external_customer_id`.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub customer_id: presence_rs::Presence<
         crate::v2027_01::models::common::ids::CustomerId,
@@ -1619,7 +1635,7 @@ pub struct CheckoutProductsCreate {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub is_business_customer: Option<bool>,
-    ///ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set.
+    ///ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set. Can't be combined with `customer_id`.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub external_customer_id: presence_rs::Presence<String>,
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
@@ -1903,7 +1919,7 @@ impl CheckoutProductsCreate {
 
     /// ID of an existing customer in the organization. The customer data will
     /// be pre-filled in the checkout form. The resulting order will be linked
-    /// to this customer.
+    /// to this customer. Can't be combined with `external_customer_id`.
     #[allow(clippy::should_implement_trait)]
     pub fn customer_id(mut self, value: crate::v2027_01::models::common::ids::CustomerId) -> Self {
         self.customer_id = presence_rs::Presence::Some(value);
@@ -1921,7 +1937,8 @@ impl CheckoutProductsCreate {
 
     /// ID of the customer in your system. If a matching customer exists on
     /// Polar, the resulting order will be linked to this customer. Otherwise, a
-    /// new customer will be created with this external ID set.
+    /// new customer will be created with this external ID set. Can't be
+    /// combined with `customer_id`.
     #[allow(clippy::should_implement_trait)]
     pub fn external_customer_id(mut self, value: impl Into<String>) -> Self {
         self.external_customer_id = presence_rs::Presence::Some(value.into());
@@ -2194,7 +2211,7 @@ pub struct CheckoutProductsExternalCreate {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub allow_trial: Option<bool>,
-    ///ID of an existing customer in the organization. The customer data will be pre-filled in the checkout form. The resulting order will be linked to this customer.
+    ///ID of an existing customer in the organization. The customer data will be pre-filled in the checkout form. The resulting order will be linked to this customer. Can't be combined with `external_customer_id`.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub customer_id: presence_rs::Presence<
         crate::v2027_01::models::common::ids::CustomerId,
@@ -2206,7 +2223,7 @@ pub struct CheckoutProductsExternalCreate {
         deserialize_with = "crate::v2027_01::models::common::serde_helpers::deserialize_optional_value"
     )]
     pub is_business_customer: Option<bool>,
-    ///ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set.
+    ///ID of the customer in your system. If a matching customer exists on Polar, the resulting order will be linked to this customer. Otherwise, a new customer will be created with this external ID set. Can't be combined with `customer_id`.
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
     pub external_customer_id: presence_rs::Presence<String>,
     #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
@@ -2490,7 +2507,7 @@ impl CheckoutProductsExternalCreate {
 
     /// ID of an existing customer in the organization. The customer data will
     /// be pre-filled in the checkout form. The resulting order will be linked
-    /// to this customer.
+    /// to this customer. Can't be combined with `external_customer_id`.
     #[allow(clippy::should_implement_trait)]
     pub fn customer_id(mut self, value: crate::v2027_01::models::common::ids::CustomerId) -> Self {
         self.customer_id = presence_rs::Presence::Some(value);
@@ -2508,7 +2525,8 @@ impl CheckoutProductsExternalCreate {
 
     /// ID of the customer in your system. If a matching customer exists on
     /// Polar, the resulting order will be linked to this customer. Otherwise, a
-    /// new customer will be created with this external ID set.
+    /// new customer will be created with this external ID set. Can't be
+    /// combined with `customer_id`.
     #[allow(clippy::should_implement_trait)]
     pub fn external_customer_id(mut self, value: impl Into<String>) -> Self {
         self.external_customer_id = presence_rs::Presence::Some(value.into());
