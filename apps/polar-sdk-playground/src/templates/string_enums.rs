@@ -108,7 +108,8 @@ pub fn generate_string_enums(
                     is_default: definition.default_value.as_ref() == Some(&variant.wire_value),
                     name: variant_name(&variant.wire_value),
                     // Rust's Debug string representation produces a quoted Rust
-                    // literal, including Rust-compatible control/Unicode escapes.
+                    // literal, including Rust-compatible control/Unicode
+                    // escapes.
                     wire_literal: format!("{:?}", variant.wire_value),
                 })
                 .collect(),

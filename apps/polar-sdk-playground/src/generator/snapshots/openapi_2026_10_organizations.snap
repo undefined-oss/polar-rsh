@@ -5,7 +5,7 @@ input_file: apps/polar-sdk-playground/src/2026-10.openapi.json
 pub mod create;
 pub mod enums;
 pub mod get;
-pub mod list_organizations;
+pub mod list;
 pub mod newtypes;
 pub mod types;
 pub mod unions;
@@ -14,7 +14,7 @@ pub mod update;
 pub use self::create::*;
 pub use self::enums::*;
 pub use self::get::*;
-pub use self::list_organizations::*;
+pub use self::list::*;
 pub use self::newtypes::*;
 pub use self::types::*;
 pub use self::unions::*;
@@ -57,13 +57,10 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///List organizations.
     ///
     ///**Scopes**: `organizations:read` `organizations:write`
-    pub fn list_organizations(
+    pub fn list(
         &self,
-    ) -> crate::models::organizations::OrganizationsListOrganizations<
-        'a,
-        ClientService,
-    > {
-        crate::models::organizations::OrganizationsListOrganizations {
+    ) -> crate::models::organizations::OrganizationsList<'a, ClientService> {
+        crate::models::organizations::OrganizationsList {
             client: self.client,
             options: crate::client::RequestOptions::default(),
             params: None,

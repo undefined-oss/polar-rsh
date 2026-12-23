@@ -7,7 +7,7 @@ use crate::client::{PolarClient, RequestBody, RequestOptions};
 use crate::error::{BuildRequestError, RequestFailure};
 
 #[derive(Debug, Clone, Default)]
-pub struct OrganizationsListOrganizationsParams {
+pub struct OrganizationsListParams {
     ///Filter by slug.
     pub slug: Option<String>,
     ///Page number, defaults to 1.
@@ -23,7 +23,7 @@ pub struct OrganizationsListOrganizationsParams {
     >,
 }
 
-impl crate::query::EncodeQuery for OrganizationsListOrganizationsParams {
+impl crate::query::EncodeQuery for OrganizationsListParams {
     fn scalar_params(&self) -> Vec<(&'static str, String)> {
         let mut params = Vec::new();
         if let Some(value) = &self.slug {
@@ -46,7 +46,7 @@ impl crate::query::EncodeQuery for OrganizationsListOrganizationsParams {
 }
 
 #[derive(Debug, thiserror::Error)]
-pub enum OrganizationsListOrganizationsError<TransportError> {
+pub enum OrganizationsListError<TransportError> {
     #[error("HTTP transport failed: {0}")]
     Transport(#[source] TransportError),
     #[error("failed to build request: {0}")]
@@ -67,14 +67,13 @@ pub enum OrganizationsListOrganizationsError<TransportError> {
     HttpValidationError(#[source] crate::models::common::types::HttpValidationError),
 }
 
-pub(super) type OrganizationsListOrganizationsErrors = (
+pub(super) type OrganizationsListErrors = (
     crate::error::RequestFailure,
     crate::models::common::types::HttpValidationError,
 );
 
-impl<T> From<eros::ErrorUnion<OrganizationsListOrganizationsErrors>>
-for OrganizationsListOrganizationsError<T> {
-    fn from(error: eros::ErrorUnion<OrganizationsListOrganizationsErrors>) -> Self {
+impl<T> From<eros::ErrorUnion<OrganizationsListErrors>> for OrganizationsListError<T> {
+    fn from(error: eros::ErrorUnion<OrganizationsListErrors>) -> Self {
         match error.into_enum() {
             eros::E2::A(error) => {
                 match error {
@@ -104,9 +103,9 @@ for OrganizationsListOrganizationsError<T> {
     }
 }
 
-impl<T> OrganizationsListOrganizationsError<T> {
+impl<T> OrganizationsListError<T> {
     pub(super) fn from_failure(error: crate::error::RequestFailure) -> Self {
-        let union: eros::ErrorUnion<OrganizationsListOrganizationsErrors> = eros::ErrorUnion::new(
+        let union: eros::ErrorUnion<OrganizationsListErrors> = eros::ErrorUnion::new(
             error,
         );
         union.into()
@@ -116,13 +115,13 @@ impl<T> OrganizationsListOrganizationsError<T> {
 ///List organizations.
 ///
 ///**Scopes**: `organizations:read` `organizations:write`
-pub struct OrganizationsListOrganizations<'a, ClientService> {
+pub struct OrganizationsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
-    pub(super) params: Option<OrganizationsListOrganizationsParams>,
+    pub(super) params: Option<OrganizationsListParams>,
     pub(super) options: RequestOptions,
 }
 
-impl<'a, ClientService> OrganizationsListOrganizations<'a, ClientService> {
+impl<'a, ClientService> OrganizationsList<'a, ClientService> {
     pub(crate) fn build_request(
         &self,
     ) -> Result<http::Request<RequestBody>, BuildRequestError> {
@@ -140,13 +139,13 @@ impl<'a, ClientService> OrganizationsListOrganizations<'a, ClientService> {
         self.options = options;
         self
     }
-    pub fn params(mut self, params: OrganizationsListOrganizationsParams) -> Self {
+    pub fn params(mut self, params: OrganizationsListParams) -> Self {
         self.params = Some(params);
         self
     }
 }
 
-impl<'a, ClientService, Body> OrganizationsListOrganizations<'a, ClientService>
+impl<'a, ClientService, Body> OrganizationsList<'a, ClientService>
 where
     ClientService: tower::Service<
             http::Request<RequestBody>,
@@ -161,19 +160,19 @@ where
         crate::models::pagination::ListResource<
             crate::models::organizations::types::Organization,
         >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        OrganizationsListError<ClientService::Error>,
     > {
         let request = self
             .build_request()
-            .map_err(|error| OrganizationsListOrganizationsError::from_failure(
+            .map_err(|error| OrganizationsListError::from_failure(
                 RequestFailure::BuildRequest(error),
             ))?;
         let response = self
             .client
             .send(request)
             .await
-            .map_err(OrganizationsListOrganizationsError::Transport)?;
-        let result: eros::Result<_, OrganizationsListOrganizationsErrors> = async {
+            .map_err(OrganizationsListError::Transport)?;
+        let result: eros::Result<_, OrganizationsListErrors> = async {
             let response_code = response.status();
             let body_slice = response
                 .into_body()
@@ -222,7 +221,7 @@ where
         crate::models::pagination::ListResource<
             crate::models::organizations::types::Organization,
         >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        OrganizationsListError<ClientService::Error>,
     > {
         let duration = self
             .options
@@ -230,14 +229,14 @@ where
             .unwrap_or_else(|| self.client.default_timeout());
         tokio::time::timeout(duration, self.execute())
             .await
-            .map_err(|error| OrganizationsListOrganizationsError::from_failure(
+            .map_err(|error| OrganizationsListError::from_failure(
                 RequestFailure::Timeout(error),
             ))?
     }
 }
 
 impl<'a, ClientService, Body> std::future::IntoFuture
-for OrganizationsListOrganizations<'a, ClientService>
+for OrganizationsList<'a, ClientService>
 where
     ClientService: tower::Service<
             http::Request<RequestBody>,
@@ -252,7 +251,7 @@ where
         crate::models::pagination::ListResource<
             crate::models::organizations::types::Organization,
         >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        OrganizationsListError<ClientService::Error>,
     >;
     type IntoFuture = std::pin::Pin<
         Box<dyn std::future::Future<Output = Self::Output> + 'a>,
@@ -262,7 +261,7 @@ where
     }
 }
 
-impl<'a, ClientService, Body> OrganizationsListOrganizations<'a, ClientService>
+impl<'a, ClientService, Body> OrganizationsList<'a, ClientService>
 where
     ClientService: tower::Service<
             http::Request<RequestBody>,
@@ -280,7 +279,7 @@ where
             crate::models::pagination::ListResource<
                 crate::models::organizations::types::Organization,
             >,
-            OrganizationsListOrganizationsError<ClientService::Error>,
+            OrganizationsListError<ClientService::Error>,
         >,
     > + 'a {
         futures_util::stream::try_unfold(
@@ -315,7 +314,7 @@ where
     ) -> impl futures_util::Stream<
         Item = Result<
             crate::models::organizations::types::Organization,
-            OrganizationsListOrganizationsError<ClientService::Error>,
+            OrganizationsListError<ClientService::Error>,
         >,
     > + 'a {
         use futures_util::TryStreamExt;

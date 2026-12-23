@@ -2,11 +2,11 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use heck::{ToSnakeCase, ToUpperCamelCase};
+use heck::ToUpperCamelCase;
 use serde_json::{Map, Value};
 
 use super::{
-    super::{ConversionError, references::dereference},
+    super::{ConversionError, naming, references::dereference},
     escape,
     types::Resolver,
 };
@@ -74,16 +74,17 @@ fn collect_requests(
             if !matches!(method.as_str(), "post" | "patch" | "put") {
                 continue;
             }
-            let Some(group) = operation.extensions.get("speakeasy-group").and_then(Value::as_str)
-            else {
+            if naming::is_private(&operation.tags) {
+                continue;
+            }
+            let Some(operation_id) = operation.operation_id.as_deref() else {
+                continue;
+            };
+            let Ok(names) = naming::parse_operation_id(operation_id) else {
                 continue;
             };
             let location = format!("#/paths/{}/{}", escape(path), method);
             let operation = document.pointer(location.strip_prefix('#').unwrap()).unwrap();
-            let customer_portal = operation
-                .get("operationId")
-                .and_then(Value::as_str)
-                .is_some_and(|id| id.starts_with("customer_portal:"));
             let Some(body) = operation.get("requestBody") else { continue };
             let (body, location) = dereference(body, format!("{location}/requestBody"), document)
                 .map_err(ConversionError::InvalidModel)?;
@@ -99,18 +100,9 @@ fn collect_requests(
             else {
                 continue;
             };
-            let Some(method_name) =
-                operation.get("x-speakeasy-name-override").and_then(Value::as_str)
-            else {
-                continue;
-            };
-            let domain = group.split('.').next().unwrap().to_snake_case();
-            let name = format!(
-                "{}{}{}Request",
-                if customer_portal { "CustomerPortal" } else { "" },
-                group.to_upper_camel_case(),
-                method_name.to_upper_camel_case()
-            );
+            let domain = names.schema_domain.clone();
+            let name =
+                format!("{}{}Request", names.type_prefix, names.method.to_upper_camel_case());
             requests
                 .entry(format!("{location}/content/{}/schema", escape(media_type)))
                 .or_insert_with(|| OperationSchema { schema, name, domains: BTreeSet::new() })
@@ -137,23 +129,19 @@ fn collect_responses(
     let mut responses: BTreeMap<String, OperationSchema<'_>> = BTreeMap::new();
     for (path, item) in spec.paths.iter().flatten() {
         for (method, operation) in item.methods() {
-            let Some(group) = operation.extensions.get("speakeasy-group").and_then(Value::as_str)
-            else {
+            if naming::is_private(&operation.tags) {
+                continue;
+            }
+            let Some(operation_id) = operation.operation_id.as_deref() else {
+                continue;
+            };
+            let Ok(names) = naming::parse_operation_id(operation_id) else {
                 continue;
             };
             let location =
                 format!("#/paths/{}/{}", escape(path), format!("{method:?}").to_lowercase());
             let operation = document.pointer(location.strip_prefix('#').unwrap()).unwrap();
-            let Some(method_name) =
-                operation.get("x-speakeasy-name-override").and_then(Value::as_str)
-            else {
-                continue;
-            };
-            let portal = operation
-                .get("operationId")
-                .and_then(Value::as_str)
-                .is_some_and(|id| id.starts_with("customer_portal:"));
-            let domain = group.split('.').next().unwrap().to_snake_case();
+            let domain = names.schema_domain.clone();
             for (status, response) in
                 operation.get("responses").and_then(Value::as_object).into_iter().flatten()
             {
@@ -167,10 +155,9 @@ fn collect_responses(
                     continue;
                 };
                 let name = format!(
-                    "{}{}{}Response{status}",
-                    if portal { "CustomerPortal" } else { "" },
-                    group.to_upper_camel_case(),
-                    method_name.to_upper_camel_case()
+                    "{}{}Response{status}",
+                    names.type_prefix,
+                    names.method.to_upper_camel_case()
                 );
                 responses
                     .entry(format!("{location}/content/application~1json/schema"))

@@ -287,8 +287,8 @@ mod tests {
             ("openapi_2026_10_organization_newtypes", "models/organizations/newtypes.rs"),
             ("openapi_2026_10_organization_enums", "models/organizations/enums.rs"),
             ("openapi_2026_10_organization_create", "models/organizations/create.rs"),
-            ("openapi_2026_10_organization_list", "models/organizations/list_organizations.rs"),
-            ("openapi_2026_10_oauth_token", "models/oauth2/oauth2_request_token.rs"),
+            ("openapi_2026_10_organization_list", "models/organizations/list.rs"),
+            ("openapi_2026_10_oauth_token", "models/oauth2/request_token.rs"),
             ("openapi_2026_10_discount_unions", "models/discounts/unions.rs"),
             ("openapi_2026_10_webhook_events", "models/webhooks/events.rs"),
         ] {
