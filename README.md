@@ -282,6 +282,7 @@ This list is non-exhaustive.
 - [ ] Improve serde deserialization for complex union types.
 - [ ] Add test generation for testing.
 - [ ] Improve the conformance test suite.
+- [ ] Port the Outpost client and run the vendored e2e conformance suite against it (plan: [`tasks/outpost-conformance/README.md`](tasks/outpost-conformance/README.md)).
 
 ## Development
 
