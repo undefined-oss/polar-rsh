@@ -12,15 +12,15 @@ doctest = false
 
 [dependencies]
 anyhow = "1"
-blake3 = "1.8.7"
+blake3 = "1.8.9"
 clap = { version = "4", features = ["derive"] }
-prettyplease = "0.2"
+prettyplease = "0.3"
 quote = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
-syn = { version = "2", features = ["full", "visit-mut"] }
+syn = { version = "3", features = ["full", "visit-mut"] }
 tempfile = "3"
-toml_edit = "0.22"
+toml_edit = "0.25"
 heck = "0.5.0"
 oas3 = { version = "0.22.0", features = ["preserve-order"] }
 proc-macro2 = "1"
