@@ -70,8 +70,8 @@ pub fn collect_enums(
             .and_then(|domains| domains.first())
             .map(String::as_str)
             .unwrap_or("common");
-        let module_path = format!("models/{domain}/enums.rs");
-        type_paths.insert(name.clone(), format!("crate::models::{domain}::enums::{name}"));
+        let module_path = format!("{domain}/enums.rs");
+        type_paths.insert(name.clone(), format!("crate::{domain}::enums::{name}"));
         modules.entry(module_path).or_default().push(StringEnum {
             name: name.clone(),
             description: schema.description,

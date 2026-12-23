@@ -24,6 +24,60 @@ pub mod unions;
 pub mod uuid_ids;
 pub mod webhooks;
 
+/// The resource owning a generated module file, from its parent directory.
+pub(super) fn owning_resource(module_path: &str) -> String {
+    std::path::Path::new(module_path)
+        .parent()
+        .and_then(|parent| parent.file_name())
+        .and_then(|name| name.to_str())
+        .unwrap_or("common")
+        .to_owned()
+}
+
+/// Module documentation header for a generated submodule, naming the owning
+/// resource and the submodule's role. `role` is one of `types`,
+/// `enumerations`, `newtypes`, `unions`, `aliases`, or `operation`.
+pub(super) fn submodule_docs(module_path: &str, role: &str) -> String {
+    let path = std::path::Path::new(module_path);
+    let parent = owning_resource(module_path);
+    if role == "operation" {
+        let method = path.file_stem().and_then(|name| name.to_str()).unwrap_or_default();
+        return format!("//! The `{method}` operation on the `{parent}` resource.\n");
+    }
+    let summary = match (parent.as_str(), role) {
+        ("common", "enumerations") => "Enumerations shared across resources.",
+        ("webhooks", "unions") => "Webhook event payloads.",
+        (_, "types") => return format!("//! Data types of the `{parent}` resource.\n"),
+        (_, "enumerations") => return format!("//! Enumerations of the `{parent}` resource.\n"),
+        (_, "newtypes") => {
+            return format!("//! Validated scalar values of the `{parent}` resource.\n");
+        }
+        (_, "unions") => return format!("//! Union types of the `{parent}` resource.\n"),
+        (_, "aliases") => return format!("//! Type aliases of the `{parent}` resource.\n"),
+        _ => "Generated definitions.",
+    };
+    format!("//! {summary}\n")
+}
+
+/// One-line fallback documentation for a generated type whose schema carries
+/// no description, scoped to its owning resource.
+pub(super) fn type_fallback_doc(module_path: &str, kind: &str) -> String {
+    let parent = owning_resource(module_path);
+    let scope = if parent == "common" {
+        "shared across resources".to_owned()
+    } else {
+        format!("of the `{parent}` resource")
+    };
+    match kind {
+        "model" => format!("A data type {scope}."),
+        "newtype" => format!("A validated value {scope}."),
+        "enum" => format!("An enumeration {scope}."),
+        "union" => format!("A union type {scope}."),
+        "alias" => format!("A type alias {scope}."),
+        _ => format!("A generated type {scope}."),
+    }
+}
+
 fn format_rust_file(path: &std::path::Path) -> Result<(), rrgen::Error> {
     let source = std::fs::read_to_string(path)?;
     let file = syn::parse_file(&source).map_err(|error| {

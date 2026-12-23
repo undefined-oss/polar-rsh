@@ -193,11 +193,11 @@ impl<ClientService> PolarClient<ClientService> {
             .body(RequestBody::new(body.unwrap_or_default()))
             .map_err(BuildRequestError::from)
     }
-    /// Access organizations operations borrowing this client.
+    /// Access organizations operations borrowing this client: [`Organizations`](super::organizations::Organizations).
     pub fn organizations(
         &self,
-    ) -> crate::models::organizations::Organizations<'_, ClientService> {
-        crate::models::organizations::Organizations::new(self)
+    ) -> crate::organizations::Organizations<'_, ClientService> {
+        crate::organizations::Organizations::new(self)
     }
     pub(crate) fn default_timeout(&self) -> Duration {
         self.config.timeout

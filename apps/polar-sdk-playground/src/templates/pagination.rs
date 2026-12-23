@@ -35,7 +35,7 @@ pub fn generate_pagination(
     }
     let result = rrgen::RRgen::with_working_dir(staging_dir)
         .generate(TEMPLATE, &serde_json::to_value(config)?)?;
-    super::format_rust_file(&staging_dir.join("models/pagination.rs"))?;
+    super::format_rust_file(&staging_dir.join("pagination.rs"))?;
     Ok(result)
 }
 
@@ -46,14 +46,14 @@ mod tests {
 
     #[test]
     fn pagination() -> TestResult {
-        assert_generated("pagination", "models/pagination.rs", |output| {
+        assert_generated("pagination", "pagination.rs", |output| {
             generate_pagination(output, PageLimitConfig::default())
         })
     }
 
     #[test]
     fn pagination_custom_bounds() -> TestResult {
-        assert_generated("pagination_custom_bounds", "models/pagination.rs", |output| {
+        assert_generated("pagination_custom_bounds", "pagination.rs", |output| {
             generate_pagination(output, PageLimitConfig { minimum: 5, maximum: 50, default: 20 })
         })
     }

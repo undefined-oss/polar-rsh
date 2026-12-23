@@ -201,7 +201,7 @@ impl<ClientService> PolarClient<ClientService> {
     }
 
 {% for resource in resources %}
-    /// Access {{ resource.name }} operations borrowing this client.
+    /// Access {{ resource.name }} operations borrowing this client: [`{{ resource.facade }}`](super::{{ resource.name }}::{{ resource.facade }}).
     pub fn {{ resource.name }}(&self) -> {{ resource.rust_type }}<'_, ClientService> {
         {{ resource.rust_type }}::new(self)
     }

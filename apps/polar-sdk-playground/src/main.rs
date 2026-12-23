@@ -2,15 +2,20 @@ use std::{error::Error, fs, path::Path};
 
 // The modules below are a checked-in sample of generated SDK output. They are
 // compiled to keep validating the shape of generated code, but the binary only
-// runs the generator, so most sample items are never used.
+// runs the generator, so most sample items are never used. The sample mirrors
+// the flat resource layout: one module per resource at the crate root.
 #[allow(dead_code, unused_imports)]
 mod client;
 #[allow(dead_code, unused_imports)]
+mod common;
+#[allow(dead_code, unused_imports)]
 mod error;
 mod generator;
-#[allow(dead_code, unused_imports)]
-mod models;
 mod openapi;
+#[allow(dead_code, unused_imports)]
+mod organization;
+#[allow(dead_code, unused_imports)]
+mod pagination;
 #[allow(dead_code, unused_imports)]
 mod query;
 mod templates;

@@ -1,10 +1,13 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! The `action` operation on the `customers` resource.
+
 use http_body_util::BodyExt;
 use crate::client::{PolarClient, RequestBody, RequestOptions};
 use crate::error::{BuildRequestError, RequestFailure};
 
+///Errors returned by the `action` operation on the `customers` resource.
 #[derive(Debug, thiserror::Error)]
 pub enum CustomerActionError<TransportError> {
     #[error("HTTP transport failed: {0}")]
@@ -65,7 +68,7 @@ impl<T> CustomerActionError<T> {
 
 pub struct CustomerAction<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
-    pub(super) id: crate::models::common::CustomerId,
+    pub(super) id: crate::common::CustomerId,
     pub(super) options: RequestOptions,
 }
 

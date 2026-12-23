@@ -2,21 +2,22 @@
 source: apps/polar-sdk-playground/src/generator.rs
 input_file: apps/polar-sdk-playground/src/2026-10.openapi.json
 ---
+//! Union types of the `discounts` resource.
+
+///A union type of the `discounts` resource.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(untagged)]
 pub enum Discount {
     DiscountFixedOnceForeverDuration(
-        crate::models::discounts::types::DiscountFixedOnceForeverDuration,
+        crate::discounts::types::DiscountFixedOnceForeverDuration,
     ),
-    DiscountFixedRepeatDuration(
-        crate::models::discounts::types::DiscountFixedRepeatDuration,
-    ),
+    DiscountFixedRepeatDuration(crate::discounts::types::DiscountFixedRepeatDuration),
     DiscountPercentageOnceForeverDuration(
-        crate::models::discounts::types::DiscountPercentageOnceForeverDuration,
+        crate::discounts::types::DiscountPercentageOnceForeverDuration,
     ),
     DiscountPercentageRepeatDuration(
-        crate::models::discounts::types::DiscountPercentageRepeatDuration,
+        crate::discounts::types::DiscountPercentageRepeatDuration,
     ),
 }
 
@@ -30,7 +31,7 @@ impl<'de> serde::Deserialize<'de> for Discount {
         )?;
         let mut matched = None;
         if let Ok(payload) = serde_json::from_value::<
-            crate::models::discounts::types::DiscountFixedOnceForeverDuration,
+            crate::discounts::types::DiscountFixedOnceForeverDuration,
         >(value.clone()) {
             if matched.is_some() {
                 return Err(
@@ -42,7 +43,7 @@ impl<'de> serde::Deserialize<'de> for Discount {
             matched = Some(Self::DiscountFixedOnceForeverDuration(payload));
         }
         if let Ok(payload) = serde_json::from_value::<
-            crate::models::discounts::types::DiscountFixedRepeatDuration,
+            crate::discounts::types::DiscountFixedRepeatDuration,
         >(value.clone()) {
             if matched.is_some() {
                 return Err(
@@ -54,7 +55,7 @@ impl<'de> serde::Deserialize<'de> for Discount {
             matched = Some(Self::DiscountFixedRepeatDuration(payload));
         }
         if let Ok(payload) = serde_json::from_value::<
-            crate::models::discounts::types::DiscountPercentageOnceForeverDuration,
+            crate::discounts::types::DiscountPercentageOnceForeverDuration,
         >(value.clone()) {
             if matched.is_some() {
                 return Err(
@@ -66,7 +67,7 @@ impl<'de> serde::Deserialize<'de> for Discount {
             matched = Some(Self::DiscountPercentageOnceForeverDuration(payload));
         }
         if let Ok(payload) = serde_json::from_value::<
-            crate::models::discounts::types::DiscountPercentageRepeatDuration,
+            crate::discounts::types::DiscountPercentageRepeatDuration,
         >(value.clone()) {
             if matched.is_some() {
                 return Err(
@@ -84,6 +85,7 @@ impl<'de> serde::Deserialize<'de> for Discount {
     }
 }
 
+///A union type of the `discounts` resource.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
@@ -104,16 +106,16 @@ pub enum DiscountCreate {
         #[serde(
             default,
             skip_serializing_if = "Option::is_none",
-            deserialize_with = "crate::models::common::serde_helpers::deserialize_optional_value"
+            deserialize_with = "crate::common::serde_helpers::deserialize_optional_value"
         )]
         metadata: Option<
             std::collections::BTreeMap<
-                crate::models::discounts::newtypes::DiscountFixedCreateMetadataKey,
-                crate::models::discounts::unions::DiscountFixedCreateMetadataAdditionalPropertiesUnion,
+                crate::discounts::newtypes::DiscountFixedCreateMetadataKey,
+                crate::discounts::unions::DiscountFixedCreateMetadataAdditionalPropertiesUnion,
             >,
         >,
         ///Name of the discount. Will be displayed to the customer when the discount is applied.
-        name: crate::models::discounts::newtypes::DiscountFixedCreateName,
+        name: crate::discounts::newtypes::DiscountFixedCreateName,
         ///Code customers can use to apply the discount during checkout. Must be between 3 and 256 characters long and contain only alphanumeric characters.If not provided, the discount can only be applied via the API.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         code: presence_rs::Presence<String>,
@@ -126,22 +128,20 @@ pub enum DiscountCreate {
         ///Optional maximum number of times the discount can be redeemed.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         max_redemptions: presence_rs::Presence<
-            crate::models::discounts::newtypes::DiscountFixedCreateMaxRedemptions,
+            crate::discounts::newtypes::DiscountFixedCreateMaxRedemptions,
         >,
         ///Optional maximum number of times the discount can be redeemed by a single customer.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         max_redemptions_per_customer: presence_rs::Presence<
-            crate::models::discounts::newtypes::DiscountFixedCreateMaxRedemptionsPerCustomer,
+            crate::discounts::newtypes::DiscountFixedCreateMaxRedemptionsPerCustomer,
         >,
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-        products: presence_rs::Presence<Vec<crate::models::common::ids::ProductId>>,
+        products: presence_rs::Presence<Vec<crate::common::ids::ProductId>>,
         ///The ID of the organization owning the discount. **Required unless you use an organization token.**
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-        organization_id: presence_rs::Presence<
-            crate::models::common::ids::OrganizationId,
-        >,
+        organization_id: presence_rs::Presence<crate::common::ids::OrganizationId>,
         ///For subscriptions, determines if the discount should be applied once on the first invoice, forever, or for a certain number of months determined by `duration_in_months`.
-        duration: crate::models::common::enums::DiscountDuration,
+        duration: crate::common::enums::DiscountDuration,
         ///Number of months the discount should be applied.
         ///
         ///Required when `duration` is `repeating`. Must be omitted otherwise.
@@ -150,23 +150,21 @@ pub enum DiscountCreate {
         ///For example, to apply the discount for 2 years, set this to 24.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         duration_in_months: presence_rs::Presence<
-            crate::models::discounts::newtypes::DiscountFixedCreateDurationInMonths,
+            crate::discounts::newtypes::DiscountFixedCreateDurationInMonths,
         >,
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         amounts: presence_rs::Presence<
             std::collections::BTreeMap<
-                crate::models::common::enums::PresentmentCurrency,
-                crate::models::discounts::newtypes::DiscountFixedCreateAmountsValue,
+                crate::common::enums::PresentmentCurrency,
+                crate::discounts::newtypes::DiscountFixedCreateAmountsValue,
             >,
         >,
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         amount: presence_rs::Presence<
-            crate::models::discounts::newtypes::DiscountFixedCreateAmount,
+            crate::discounts::newtypes::DiscountFixedCreateAmount,
         >,
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-        currency: presence_rs::Presence<
-            crate::models::common::enums::PresentmentCurrency,
-        >,
+        currency: presence_rs::Presence<crate::common::enums::PresentmentCurrency>,
     },
     #[serde(rename = "percentage")]
     Percentage {
@@ -184,16 +182,16 @@ pub enum DiscountCreate {
         #[serde(
             default,
             skip_serializing_if = "Option::is_none",
-            deserialize_with = "crate::models::common::serde_helpers::deserialize_optional_value"
+            deserialize_with = "crate::common::serde_helpers::deserialize_optional_value"
         )]
         metadata: Option<
             std::collections::BTreeMap<
-                crate::models::discounts::newtypes::DiscountPercentageCreateMetadataKey,
-                crate::models::discounts::unions::DiscountPercentageCreateMetadataAdditionalPropertiesUnion,
+                crate::discounts::newtypes::DiscountPercentageCreateMetadataKey,
+                crate::discounts::unions::DiscountPercentageCreateMetadataAdditionalPropertiesUnion,
             >,
         >,
         ///Name of the discount. Will be displayed to the customer when the discount is applied.
-        name: crate::models::discounts::newtypes::DiscountPercentageCreateName,
+        name: crate::discounts::newtypes::DiscountPercentageCreateName,
         ///Code customers can use to apply the discount during checkout. Must be between 3 and 256 characters long and contain only alphanumeric characters.If not provided, the discount can only be applied via the API.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         code: presence_rs::Presence<String>,
@@ -206,22 +204,20 @@ pub enum DiscountCreate {
         ///Optional maximum number of times the discount can be redeemed.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         max_redemptions: presence_rs::Presence<
-            crate::models::discounts::newtypes::DiscountPercentageCreateMaxRedemptions,
+            crate::discounts::newtypes::DiscountPercentageCreateMaxRedemptions,
         >,
         ///Optional maximum number of times the discount can be redeemed by a single customer.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         max_redemptions_per_customer: presence_rs::Presence<
-            crate::models::discounts::newtypes::DiscountPercentageCreateMaxRedemptionsPerCustomer,
+            crate::discounts::newtypes::DiscountPercentageCreateMaxRedemptionsPerCustomer,
         >,
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-        products: presence_rs::Presence<Vec<crate::models::common::ids::ProductId>>,
+        products: presence_rs::Presence<Vec<crate::common::ids::ProductId>>,
         ///The ID of the organization owning the discount. **Required unless you use an organization token.**
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
-        organization_id: presence_rs::Presence<
-            crate::models::common::ids::OrganizationId,
-        >,
+        organization_id: presence_rs::Presence<crate::common::ids::OrganizationId>,
         ///For subscriptions, determines if the discount should be applied once on the first invoice, forever, or for a certain number of months determined by `duration_in_months`.
-        duration: crate::models::common::enums::DiscountDuration,
+        duration: crate::common::enums::DiscountDuration,
         ///Number of months the discount should be applied.
         ///
         ///Required when `duration` is `repeating`. Must be omitted otherwise.
@@ -230,43 +226,44 @@ pub enum DiscountCreate {
         ///For example, to apply the discount for 2 years, set this to 24.
         #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
         duration_in_months: presence_rs::Presence<
-            crate::models::discounts::newtypes::DiscountPercentageCreateDurationInMonths,
+            crate::discounts::newtypes::DiscountPercentageCreateDurationInMonths,
         >,
         ///Discount percentage in basis points.
         ///
         ///A basis point is 1/100th of a percent.
         ///For example, to create a 25.5% discount, set this to 2550.
-        basis_points: crate::models::discounts::newtypes::DiscountPercentageCreateBasisPoints,
+        basis_points: crate::discounts::newtypes::DiscountPercentageCreateBasisPoints,
     },
 }
 
+///A union type of the `discounts` resource.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum DiscountFixedCreateMetadataAdditionalPropertiesUnion {
-    String(crate::models::discounts::newtypes::DiscountFixedCreateMetadataValueString),
+    String(crate::discounts::newtypes::DiscountFixedCreateMetadataValueString),
     Integer(i64),
     Number(f64),
     Boolean(bool),
 }
 
+///A union type of the `discounts` resource.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum DiscountPercentageCreateMetadataAdditionalPropertiesUnion {
-    String(
-        crate::models::discounts::newtypes::DiscountPercentageCreateMetadataValueString,
-    ),
+    String(crate::discounts::newtypes::DiscountPercentageCreateMetadataValueString),
     Integer(i64),
     Number(f64),
     Boolean(bool),
 }
 
+///A union type of the `discounts` resource.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum DiscountUpdateMetadataAdditionalPropertiesUnion {
-    String(crate::models::discounts::newtypes::DiscountMetadataValueString),
+    String(crate::discounts::newtypes::DiscountMetadataValueString),
     Integer(i64),
     Number(f64),
     Boolean(bool),

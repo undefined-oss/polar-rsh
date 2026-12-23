@@ -1,6 +1,8 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Webhook signature verification.
+
 use std::time::{SystemTime, UNIX_EPOCH};
 use base64::{
     Engine, alphabet, engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig},

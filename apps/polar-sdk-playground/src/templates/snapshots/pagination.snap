@@ -1,6 +1,8 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Pagination envelopes and the page limit type.
+
 use std::num::NonZeroU64;
 use derive_more::{Deref, Display};
 use serde::{Deserialize, Serialize};
@@ -46,7 +48,7 @@ pub struct PageLimitValidationError(pub u8);
 impl TryFrom<u8> for PageLimit {
     type Error = PageLimitValidationError;
     fn try_from(value: u8) -> Result<Self, Self::Error> {
-        if value < 1 || value > 100 {
+        if !(1..=100).contains(&value) {
             return Err(PageLimitValidationError(value));
         }
         Ok(Self(value))

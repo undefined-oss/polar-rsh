@@ -81,6 +81,7 @@ impl ToTokens for NewtypeFragment {
             self;
         let validations = checks.iter().map(|check| check.validation(error));
         let errors = checks.iter().map(fragments::Check::error_variant);
+        let error_doc = format!("Validation errors rejected by [`{name}`].");
         tokens.extend(quote! {
             #(#[doc = #docs])*
             #[derive(Debug, Clone, PartialEq, PartialOrd, #derives,
@@ -88,6 +89,7 @@ impl ToTokens for NewtypeFragment {
             #[serde(transparent)]
             pub struct #name(#ty);
 
+            #[doc = #error_doc]
             #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
             pub enum #error {
                 #(#errors)*
@@ -144,6 +146,13 @@ pub fn generate_newtypes(
         return Err(rrgen::Error::Message("newtypes require a relative Rust file path".into()));
     }
     definitions.sort_by(|a, b| a.name.cmp(&b.name));
+    // Types without a schema description get a resource-scoped
+    // fallback line so every public item is documented.
+    for definition in &mut definitions {
+        if definition.description.as_deref().is_none_or(str::is_empty) {
+            definition.description = Some(super::type_fallback_doc(module_path, "newtype"));
+        }
+    }
     let fragments =
         definitions.into_iter().map(NewtypeFragment::try_from).collect::<Result<Vec<_>, _>>()?;
     let file = syn::parse2(quote!(#(#fragments)*)).map_err(syntax_error)?;
@@ -154,6 +163,7 @@ pub fn generate_newtypes(
         &serde_json::json!({
             "module_path": serde_json::to_string(module_path)?,
             "declarations": super::format_rust(file),
+            "docs": super::submodule_docs(module_path, "newtypes"),
         }),
     )
 }

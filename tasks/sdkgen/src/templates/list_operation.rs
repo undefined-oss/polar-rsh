@@ -21,8 +21,7 @@ pub fn generate_list_operation(
             "paginated operations require one success response".into(),
         ));
     };
-    success.body = ResponseBody::Json(
-        quote::quote!(crate::models::pagination::ListResource<#item>).to_string(),
-    );
+    success.body =
+        ResponseBody::Json(quote::quote!(crate::pagination::ListResource<#item>).to_string());
     generate_operation(staging_dir, module_path, definition, Request::List(config))
 }

@@ -152,6 +152,13 @@ pub fn generate_unions(
         return Err(rrgen::Error::Message("unions require a relative Rust file path".into()));
     }
     definitions.sort_by(|a, b| a.name.cmp(&b.name));
+    // Types without a schema description get a resource-scoped
+    // fallback line so every public item is documented.
+    for definition in &mut definitions {
+        if definition.description.as_deref().is_none_or(str::is_empty) {
+            definition.description = Some(super::type_fallback_doc(module_path, "union"));
+        }
+    }
     let mut names = BTreeSet::new();
     let fragments = definitions
         .into_iter()
@@ -204,7 +211,7 @@ pub fn generate_unions(
     tera.autoescape_on(vec![]);
     rrgen::RRgen::with_working_dir(staging_dir).add_template_engine(tera).generate(
         include_str!("../../templates/unions.rs.tera"),
-        &serde_json::json!({"module_path": serde_json::to_string(module_path)?, "declarations": super::format_rust(file)}),
+        &serde_json::json!({"module_path": serde_json::to_string(module_path)?, "declarations": super::format_rust(file), "docs": super::submodule_docs(module_path, "unions")}),
     )
 }
 
@@ -241,10 +248,10 @@ mod tests {
 
     #[test]
     fn untagged_any_of() -> TestResult {
-        assert_generated("union_untagged", "models/common/unions.rs", |output| {
+        assert_generated("union_untagged", "common/unions.rs", |output| {
             generate_unions(
                 output,
-                "models/common/unions.rs",
+                "common/unions.rs",
                 vec![Union {
                     name: "TextOrInteger".into(),
                     description: Some("A value supplied as text or an integer.".into()),
@@ -258,10 +265,10 @@ mod tests {
 
     #[test]
     fn exclusive_one_of() -> TestResult {
-        assert_generated("union_exclusive", "models/common/unions.rs", |output| {
+        assert_generated("union_exclusive", "common/unions.rs", |output| {
             generate_unions(
                 output,
-                "models/common/unions.rs",
+                "common/unions.rs",
                 vec![Union {
                     name: "TextOrInteger".into(),
                     description: None,
@@ -275,14 +282,10 @@ mod tests {
 
     #[test]
     fn tagged_webhook_with_boxed_data() -> TestResult {
-        assert_generated("union_tagged_webhook", "models/webhooks/events.rs", |output| {
+        assert_generated("union_tagged_webhook", "webhooks/events.rs", |output| {
             let variants = [
-                (
-                    "CheckoutCreated",
-                    "checkout.created",
-                    "crate::models::checkouts::types::Checkout",
-                ),
-                ("ProductUpdated", "product.updated", "crate::models::products::types::Product"),
+                ("CheckoutCreated", "checkout.created", "crate::checkouts::types::Checkout"),
+                ("ProductUpdated", "product.updated", "crate::products::types::Product"),
             ]
             .into_iter()
             .map(|(name, tag, payload)| Variant {
@@ -323,7 +326,7 @@ mod tests {
             .collect();
             generate_unions(
                 output,
-                "models/webhooks/events.rs",
+                "webhooks/events.rs",
                 vec![Union {
                     name: "WebhookPayload".into(),
                     description: Some("An incoming webhook payload.".into()),
@@ -337,10 +340,10 @@ mod tests {
 
     #[test]
     fn custom_discriminator_with_shared_tags() -> TestResult {
-        assert_generated("union_custom_discriminator", "models/meters/unions.rs", |output| {
+        assert_generated("union_custom_discriminator", "meters/unions.rs", |output| {
             generate_unions(
                 output,
-                "models/meters/unions.rs",
+                "meters/unions.rs",
                 vec![Union {
                     name: "MeterAggregation".into(),
                     description: None,
@@ -350,14 +353,14 @@ mod tests {
                         Variant {
                             name: "Count".into(),
                             description: None,
-                            rust_type: "crate::models::meters::types::CountAggregation".into(),
+                            rust_type: "crate::meters::types::CountAggregation".into(),
                             tags: vec!["count".into()],
                             fields: None,
                         },
                         Variant {
                             name: "Property".into(),
                             description: Some("An aggregation over a property.".into()),
-                            rust_type: "crate::models::meters::types::PropertyAggregation".into(),
+                            rust_type: "crate::meters::types::PropertyAggregation".into(),
                             tags: ["avg", "max", "min", "sum"].map(String::from).into(),
                             fields: None,
                         },

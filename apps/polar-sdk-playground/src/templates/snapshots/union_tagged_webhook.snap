@@ -1,6 +1,8 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Webhook event payloads.
+
 ///An incoming webhook payload.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
@@ -12,7 +14,7 @@ pub enum WebhookPayload {
         timestamp: jiff::Timestamp,
         api_version: String,
         ///The affected resource.
-        data: Box<crate::models::checkouts::types::Checkout>,
+        data: Box<crate::checkouts::types::Checkout>,
     },
     ///The product.updated event.
     #[serde(rename = "product.updated")]
@@ -20,6 +22,6 @@ pub enum WebhookPayload {
         timestamp: jiff::Timestamp,
         api_version: String,
         ///The affected resource.
-        data: Box<crate::models::products::types::Product>,
+        data: Box<crate::products::types::Product>,
     },
 }

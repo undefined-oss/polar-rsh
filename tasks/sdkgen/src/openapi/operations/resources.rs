@@ -24,7 +24,7 @@ pub(super) fn connect(
         let mut scope = scope(&module);
         while let Some((parent, _)) = scope.rsplit_once("::") {
             resources
-                .entry(format!("models/{}.rs", parent.replace("::", "/")))
+                .entry(format!("{}.rs", parent.replace("::", "/")))
                 .or_insert_with(|| new(parent, models));
             scope = parent.into();
         }
@@ -40,7 +40,8 @@ pub(super) fn connect(
                 parent,
                 ResourceAccessor {
                     name: name.into(),
-                    rust_type: format!("crate::models::{scope}::{}", resource.name),
+                    rust_type: format!("crate::{scope}::{}", resource.name),
+                    facade: resource.name.clone(),
                 },
             )
         })
@@ -49,7 +50,7 @@ pub(super) fn connect(
     for (parent, accessor) in entries {
         if let Some(parent) = parent {
             resources
-                .get_mut(&format!("models/{}.rs", parent.replace("::", "/")))
+                .get_mut(&format!("{}.rs", parent.replace("::", "/")))
                 .unwrap()
                 .accessors
                 .push(accessor);
@@ -66,5 +67,5 @@ pub(super) fn connect(
 }
 
 fn scope(module: &str) -> String {
-    module.strip_prefix("models/").unwrap().strip_suffix(".rs").unwrap().replace('/', "::")
+    module.strip_suffix(".rs").unwrap().replace('/', "::")
 }

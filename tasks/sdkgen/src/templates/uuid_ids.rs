@@ -35,6 +35,13 @@ pub fn generate_uuid_ids(
 ) -> Result<rrgen::GenResult, rrgen::Error> {
     ids.sort();
     ids.dedup();
+    // A few identifiers carry no schema description; give them a generic
+    // line so every branded ID stays documented.
+    for id in &mut ids {
+        if id.description.as_deref().is_none_or(str::is_empty) {
+            id.description = Some("A branded `uuid::Uuid` identifier.".into());
+        }
+    }
     if ids.windows(2).any(|pair| pair[0].name == pair[1].name) {
         return Err(rrgen::Error::Message("duplicate ID has conflicting descriptions".into()));
     }
@@ -56,6 +63,6 @@ pub fn generate_uuid_ids(
     let result = rrgen::RRgen::with_working_dir(staging_dir)
         .add_template_engine(tera)
         .generate(UUID_IDS, &serde_json::to_value(UuidIds { ids })?)?;
-    super::format_rust_file(&staging_dir.join("models/common/ids.rs"))?;
+    super::format_rust_file(&staging_dir.join("common/ids.rs"))?;
     Ok(result)
 }

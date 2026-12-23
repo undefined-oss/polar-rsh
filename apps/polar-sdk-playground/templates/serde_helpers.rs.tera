@@ -1,5 +1,6 @@
-to: models/common/serde_helpers.rs
+to: common/serde_helpers.rs
 ---
+//! Serde helpers shared by the generated models.
 use serde::Deserialize;
 
 pub(crate) fn deserialize_optional_value<'de, D, T>(deserializer: D) -> Result<Option<T>, D::Error>

@@ -86,8 +86,8 @@ pub fn collect_operations(
                 }
             };
             let definition = &operation.definition;
-            let module = format!("models/{}/{method_name}.rs", domain.replace("::", "/"));
-            let operation_type = format!("crate::models::{domain}::{}", definition.name);
+            let module = format!("{}/{method_name}.rs", domain.replace("::", "/"));
+            let operation_type = format!("crate::{domain}::{}", definition.name);
             if catalog.operations.contains_key(&module)
                 || matches!(
                     method_name.as_str(),
@@ -109,7 +109,7 @@ pub fn collect_operations(
             }
             let resource = catalog
                 .resources
-                .entry(format!("models/{}.rs", domain.replace("::", "/")))
+                .entry(format!("{}.rs", domain.replace("::", "/")))
                 .or_insert_with(|| resources::new(&domain, models));
             let mut arguments: Vec<_> = definition
                 .parameters
@@ -126,7 +126,7 @@ pub fn collect_operations(
                 arguments.push(Argument {
                     name: "params".into(),
                     field: "params".into(),
-                    rust_type: format!("crate::models::{domain}::{}", query.params_name),
+                    rust_type: format!("crate::{domain}::{}", query.params_name),
                 });
             }
             if let OperationRequest::Json { payload, .. } | OperationRequest::Form { payload, .. } =
@@ -467,7 +467,7 @@ fn component_type(
 
 // Domain exports share a namespace with their models.
 fn domain_type_name(domain: &str, name: &str, suffix: &str, models: &ModelCatalog) -> String {
-    let prefix = format!("crate::models::{domain}::");
+    let prefix = format!("crate::{domain}::");
     let mut name = name.to_owned();
     while models
         .type_paths

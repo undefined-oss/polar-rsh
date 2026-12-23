@@ -69,19 +69,16 @@ mod tests {
 
     #[test]
     fn standalone_errors() -> TestResult {
-        assert_generated("operation_errors", "models/customers/errors.rs", |output| {
+        assert_generated("operation_errors", "customers/errors.rs", |output| {
             generate_operation_errors(
                 output,
-                "models/customers/errors.rs",
+                "customers/errors.rs",
                 OperationErrors {
                     operation: "CreateCustomer".into(),
                     description: Some("Failures returned while creating a customer.".into()),
                     api_errors: vec![
-                        api_error(
-                            "Validation",
-                            "crate::models::common::errors::HTTPValidationError",
-                        ),
-                        api_error("Conflict", "crate::models::common::errors::Conflict"),
+                        api_error("Validation", "crate::common::errors::HTTPValidationError"),
+                        api_error("Conflict", "crate::common::errors::Conflict"),
                     ],
                 },
             )

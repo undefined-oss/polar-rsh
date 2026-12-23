@@ -1,17 +1,22 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
-// models.rs
-pub mod organizations;
-
-
-// models/organizations.rs
+// organizations.rs
+//! Operations and data types for the `organizations` resource.
+//!
+//! The entry point is [`Organizations`], reached through the accessors on
+//! [`PolarClient`](super::client::PolarClient), for example
+//! `client.organizations().list()`.
+//!
+//! # Operations
+//!
+//! - [`list`](list) — List organizations.
 pub mod list;
 pub mod types;
 
 pub use self::list::*;
-pub use self::types::*;
 
+///Operations on this resource. See the [module documentation](self) for the available operations and how to reach them.
 pub struct Organizations<'a, ClientService> {
     client: &'a crate::client::PolarClient<ClientService>,
 }
@@ -21,10 +26,8 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
         Self { client }
     }
     ///List organizations.
-    pub fn list(
-        &self,
-    ) -> crate::models::organizations::ListOrganizations<'a, ClientService> {
-        crate::models::organizations::ListOrganizations {
+    pub fn list(&self) -> crate::organizations::ListOrganizations<'a, ClientService> {
+        crate::organizations::ListOrganizations {
             client: self.client,
             options: crate::client::RequestOptions::default(),
             params: None,

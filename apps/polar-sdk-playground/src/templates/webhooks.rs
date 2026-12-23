@@ -5,7 +5,7 @@ use std::path::Path;
 pub fn generate_verification(staging_dir: &Path) -> Result<rrgen::GenResult, rrgen::Error> {
     let result = rrgen::RRgen::with_working_dir(staging_dir)
         .generate(include_str!("../../templates/webhooks.rs.tera"), &serde_json::json!({}))?;
-    super::format_rust_file(&staging_dir.join("models/webhooks/verification.rs"))?;
+    super::format_rust_file(&staging_dir.join("webhooks/verification.rs"))?;
     Ok(result)
 }
 
@@ -16,10 +16,6 @@ mod tests {
 
     #[test]
     fn webhook_verification() -> TestResult {
-        assert_generated(
-            "webhook_verification",
-            "models/webhooks/verification.rs",
-            generate_verification,
-        )
+        assert_generated("webhook_verification", "webhooks/verification.rs", generate_verification)
     }
 }

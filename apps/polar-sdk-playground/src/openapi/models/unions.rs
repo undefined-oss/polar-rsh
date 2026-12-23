@@ -31,7 +31,7 @@ pub(super) fn collect(
 ) -> Result<BTreeMap<String, UnionSchema>, ConversionError> {
     let mut unions = BTreeMap::new();
     for (name, module) in destinations {
-        let domain = module.strip_prefix("models/").unwrap().strip_suffix("/types.rs").unwrap();
+        let domain = module.strip_suffix("/types.rs").unwrap();
         visit(
             &schemas[name],
             &format!("#/components/schemas/{}", escape(name)),
@@ -197,9 +197,9 @@ fn visit(
                     location.into(),
                     UnionSchema {
                         key: root.unwrap_or(location).into(),
-                        type_path: format!("crate::models::{domain}::unions::{name}"),
+                        type_path: format!("crate::{domain}::unions::{name}"),
                         name,
-                        module_path: format!("models/{domain}/unions.rs"),
+                        module_path: format!("{domain}/unions.rs"),
                         nullable,
                         schema: schema.clone(),
                         keyword,

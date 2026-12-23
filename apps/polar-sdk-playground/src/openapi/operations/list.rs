@@ -68,7 +68,7 @@ pub(super) fn response_type(
     {
         return Err("list response does not match x-polar-pagination".into());
     }
-    Ok(format!("crate::models::pagination::ListResource<{}>", config.item_type))
+    Ok(format!("crate::pagination::ListResource<{}>", config.item_type))
 }
 
 pub(super) fn pagination_type(field: &str, schema: &Value) -> Result<&'static str, String> {
@@ -82,9 +82,5 @@ pub(super) fn pagination_type(field: &str, schema: &Value) -> Result<&'static st
     {
         return Err("page must default to 1 and start at 1".into());
     }
-    Ok(if field == "page" {
-        "std::num::NonZeroU64"
-    } else {
-        "crate::models::pagination::PageLimit"
-    })
+    Ok(if field == "page" { "std::num::NonZeroU64" } else { "crate::pagination::PageLimit" })
 }

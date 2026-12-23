@@ -152,6 +152,13 @@ pub fn generate_unions(
         return Err(rrgen::Error::Message("unions require a relative Rust file path".into()));
     }
     definitions.sort_by(|a, b| a.name.cmp(&b.name));
+    // Types without a schema description get a resource-scoped
+    // fallback line so every public item is documented.
+    for definition in &mut definitions {
+        if definition.description.as_deref().is_none_or(str::is_empty) {
+            definition.description = Some(super::type_fallback_doc(module_path, "union"));
+        }
+    }
     let mut names = BTreeSet::new();
     let fragments = definitions
         .into_iter()
@@ -204,7 +211,7 @@ pub fn generate_unions(
     tera.autoescape_on(vec![]);
     rrgen::RRgen::with_working_dir(staging_dir).add_template_engine(tera).generate(
         include_str!("../../templates/unions.rs.tera"),
-        &serde_json::json!({"module_path": serde_json::to_string(module_path)?, "declarations": super::format_rust(file)}),
+        &serde_json::json!({"module_path": serde_json::to_string(module_path)?, "declarations": super::format_rust(file), "docs": super::submodule_docs(module_path, "unions")}),
     )
 }
 

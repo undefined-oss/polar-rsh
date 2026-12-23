@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use tower::ServiceExt;
 use url::Url;
 
-use crate::{error::BuildRequestError, models::organization::Organizations};
+use crate::{error::BuildRequestError, organization::Organizations};
 
 #[derive(Debug, PartialEq, Eq, Default)]
 pub enum PolarEnvironment {

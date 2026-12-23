@@ -63,7 +63,7 @@ pub fn generate_models(
     mut models: Vec<Model>,
 ) -> Result<(), rrgen::Error> {
     if !module_path.ends_with(".rs")
-        || module_path == "models/common/serde_helpers.rs"
+        || module_path == "common/serde_helpers.rs"
         || !Path::new(module_path).components().all(|part| matches!(part, Component::Normal(_)))
     {
         return Err(rrgen::Error::Message(
@@ -71,6 +71,13 @@ pub fn generate_models(
         ));
     }
     models.sort_by(|a, b| a.name.cmp(&b.name));
+    // Types without a schema description get a resource-scoped
+    // fallback line so every public item is documented.
+    for definition in &mut models {
+        if definition.description.as_deref().is_none_or(str::is_empty) {
+            definition.description = Some(super::type_fallback_doc(module_path, "model"));
+        }
+    }
     let declarations =
         models.into_iter().map(ModelFragment::try_from).collect::<Result<Vec<_>, _>>()?;
     let mut names = BTreeSet::new();
@@ -94,6 +101,7 @@ pub fn generate_models(
             // rrgen's frontmatter is YAML; quote the destination independently of Rust syntax.
             "module_path": serde_json::to_string(module_path)?,
             "declarations": super::format_rust(file),
+            "docs": super::submodule_docs(module_path, "types"),
         }),
     )?;
     Ok(())
@@ -118,10 +126,10 @@ mod tests {
 
     #[test]
     fn presence_literals_and_wire_names() -> TestResult {
-        assert_generated("model_presence", "models/customers/types.rs", |output| {
+        assert_generated("model_presence", "customers/types.rs", |output| {
             generate_models(
                 output,
-                "models/customers/types.rs",
+                "customers/types.rs",
                 vec![Model {
                     name: "CustomerCreate".into(),
                     description: Some(
@@ -158,10 +166,10 @@ mod tests {
 
     #[test]
     fn optional_fields_and_additional_properties() -> TestResult {
-        assert_generated("model_additional_properties", "models/customers/types.rs", |output| {
+        assert_generated("model_additional_properties", "customers/types.rs", |output| {
             generate_models(
                 output,
-                "models/customers/types.rs",
+                "customers/types.rs",
                 vec![Model {
                     name: "CustomerUpdate".into(),
                     description: None,
@@ -182,10 +190,10 @@ mod tests {
 
     #[test]
     fn only_required_literals() -> TestResult {
-        assert_generated("model_literals", "models/common/types.rs", |output| {
+        assert_generated("model_literals", "common/types.rs", |output| {
             generate_models(
                 output,
-                "models/common/types.rs",
+                "common/types.rs",
                 vec![Model {
                     name: "Confirmation".into(),
                     description: None,
@@ -206,10 +214,10 @@ mod tests {
 
     #[test]
     fn error_model() -> TestResult {
-        assert_generated("model_error", "models/common/errors.rs", |output| {
+        assert_generated("model_error", "common/errors.rs", |output| {
             generate_models(
                 output,
-                "models/common/errors.rs",
+                "common/errors.rs",
                 vec![Model {
                     name: "NotFound".into(),
                     description: Some("The requested resource does not exist.".into()),

@@ -59,7 +59,7 @@ passing `None` to the builder.
 
 Resource accessors are available on the client. For example, with a compatible
 transport, list products using `client.products().list().params(parameters).await`.
-Parameter and error types live under `models::products`, including
+Parameter and error types live under `products`, including
 `ProductsListParams` and `ProductsListError`. Requests can also be executed with
 `.send().await`.
 
@@ -69,7 +69,7 @@ retry policy belong to the supplied Tower service.
 
 ## Models, queries, and pagination
 
-Models are organized by resource under `models`. UUID identifiers use the `uuid`
+Types are organized by resource: each resource module groups its operations, parameters, errors, and data types. UUID identifiers use the `uuid`
 crate internally: resource-specific newtypes wrap `uuid::Uuid` to act as branded
 IDs, preventing unrelated identifier types from being mixed. Event variants are
 the exception: they currently all share the same `EventId` brand.
@@ -78,7 +78,7 @@ To construct an ID from a UUID string, add `uuid = "1"` to your application's
 dependencies, parse the UUID, and convert it into the appropriate ID type:
 
 ```rust
-use polar_rsh::v2026_10::models::common::ids::{CustomerId, ProductId};
+use polar_rsh::v2026_10::common::ids::{CustomerId, ProductId};
 use uuid::Uuid;
 
 let customer_id = CustomerId::from(Uuid::parse_str(
@@ -110,7 +110,7 @@ the schema's constraints. Fixed-length tuples encode their length in the Rust
 tuple type; constrained elements can themselves use validated wrappers.
 
 ```rust
-use polar_rsh::v2026_10::models::{
+use polar_rsh::v2026_10::{
     customers::CustomerIndividualName,
     pagination::PageLimit,
 };
@@ -139,7 +139,7 @@ example, inside an async function with a client configured with a compatible
 transport:
 
 ```rust
-use polar_rsh::v2026_10::models::products::ProductsListParams;
+use polar_rsh::v2026_10::products::ProductsListParams;
 
 let parameters = ProductsListParams {
     query: Some("subscription".to_owned()),
@@ -176,7 +176,7 @@ primary sort, and subsequent criteria break ties.
 
 ```rust
 use polar_rsh::v2026_10::{
-    models::products::{ProductSortProperty, ProductsListParams},
+    products::{ProductSortProperty, ProductsListParams},
     query::Sorting,
 };
 
@@ -212,7 +212,7 @@ fields to `None` or `Presence::Absent`. Validated scalar wrappers expose
 For example, create an individual customer using an organization access token:
 
 ```rust
-use polar_rsh::v2026_10::models::customers::{
+use polar_rsh::v2026_10::customers::{
     CustomerCreate, CustomerIndividualCreate, CustomerIndividualCreateRequired,
     CustomerIndividualName,
 };
@@ -252,7 +252,7 @@ For example, given an existing customer's `CustomerId` in `customer_id`, clear
 their name while leaving other fields unspecified:
 
 ```rust
-use polar_rsh::{Presence, v2026_10::models::customers::CustomerUpdate};
+use polar_rsh::{Presence, v2026_10::customers::CustomerUpdate};
 
 let body = CustomerUpdate {
     name: Presence::Null,
@@ -267,7 +267,7 @@ to the public field. Leaving a field as `Presence::Absent` omits it entirely.
 
 ## Webhooks
 
-Webhook types and verification live under `models::webhooks`.
+Webhook types and verification live under `webhooks`.
 `verification::validate_event(body, headers, secret)` accepts the original body
 bytes and an `http::HeaderMap`, verifies the signature, and returns a typed
 `events::WebhookPayload`. Keep the raw body intact until verification completes.

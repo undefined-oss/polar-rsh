@@ -1,24 +1,16 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
-// models.rs
-pub mod common;
-pub mod organizations;
-pub mod pagination;
-
-
-// models/common.rs
+// common.rs
+//! Types shared across resources: branded identifiers, shared
+//! enumerations, and Serde helpers.
 pub mod ids;
 pub mod serde_helpers;
 
-pub use self::ids::*;
 
-
-// models/organizations.rs
+// organizations.rs
+//! Data types of the `organizations` resource, grouped under their own
+//! submodules.
 pub mod enums;
 pub mod newtypes;
 pub mod types;
-
-pub use self::enums::*;
-pub use self::newtypes::*;
-pub use self::types::*;

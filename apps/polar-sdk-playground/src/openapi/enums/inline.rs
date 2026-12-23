@@ -223,8 +223,7 @@ impl Collector<'_> {
                     .ok_or_else(|| fail("enum default must be a string"))
             })
             .transpose()?;
-        let definitions =
-            self.catalog.modules.entry(format!("models/{domain}/enums.rs")).or_default();
+        let definitions = self.catalog.modules.entry(format!("{domain}/enums.rs")).or_default();
         if definitions.iter().any(|definition| definition.name == name) {
             return Err(fail(&format!(
                 "generated enum name {name} conflicts with another declaration"
@@ -239,7 +238,7 @@ impl Collector<'_> {
         });
         self.catalog
             .inline_type_paths
-            .insert(location.into(), format!("crate::models::{domain}::enums::{name}"));
+            .insert(location.into(), format!("crate::{domain}::enums::{name}"));
         Ok(())
     }
 }

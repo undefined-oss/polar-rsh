@@ -1,6 +1,9 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Validated scalar values of the `webhooks` resource.
+
+///A validated value of the `webhooks` resource.
 #[derive(
     Debug,
     Clone,
@@ -16,6 +19,7 @@ source: apps/polar-sdk-playground/src/templates.rs
 #[serde(transparent)]
 pub struct WebhookEndpointUrl(url::Url);
 
+///Validation errors rejected by [`WebhookEndpointUrl`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum WebhookEndpointUrlValidationError {
     #[error("must contain at least 1 characters")]

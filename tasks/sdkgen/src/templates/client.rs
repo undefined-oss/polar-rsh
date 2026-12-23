@@ -36,6 +36,8 @@ struct ClientContext {
 pub struct ResourceAccessor {
     pub name: String,
     pub rust_type: String,
+    /// Facade type name for the accessor's documentation link.
+    pub facade: String,
 }
 
 pub fn generate_client(

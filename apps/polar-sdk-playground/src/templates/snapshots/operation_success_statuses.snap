@@ -1,6 +1,8 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! The `receipt` operation on the `orders` resource.
+
 use http_body_util::BodyExt;
 use crate::client::{PolarClient, RequestBody, RequestOptions};
 use crate::error::{BuildRequestError, RequestFailure};
@@ -13,6 +15,7 @@ pub enum GetReceiptResponse {
     Accepted,
 }
 
+///Errors returned by the `receipt` operation on the `orders` resource.
 #[derive(Debug, thiserror::Error)]
 pub enum GetReceiptError<TransportError> {
     #[error("HTTP transport failed: {0}")]

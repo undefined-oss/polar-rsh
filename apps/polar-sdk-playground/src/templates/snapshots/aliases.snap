@@ -1,8 +1,12 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Type aliases of the `common` resource.
+
+///A type alias shared across resources.
 pub type Count = u64;
 
+///A type alias shared across resources.
 pub type Metadata = std::collections::BTreeMap<String, serde_json::Value>;
 
 ///A count, or null when unavailable.

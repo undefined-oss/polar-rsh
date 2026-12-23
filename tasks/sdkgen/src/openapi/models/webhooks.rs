@@ -69,8 +69,8 @@ pub(super) fn collect(
         UnionSchema {
             key: "#/webhooks".into(),
             name: "WebhookPayload".into(),
-            module_path: "models/webhooks/events.rs".into(),
-            type_path: "crate::models::webhooks::events::WebhookPayload".into(),
+            module_path: "webhooks/events.rs".into(),
+            type_path: "crate::webhooks::events::WebhookPayload".into(),
             nullable: false,
             keyword: "oneOf",
             boxed_fields: BTreeSet::from(["data".into()]),

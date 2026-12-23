@@ -37,17 +37,17 @@ mod tests {
             ("operation_bodyless_put", BodylessMethod::Put, 200),
             ("operation_delete", BodylessMethod::Delete, 204),
         ] {
-            assert_generated(snapshot, "models/customers/action.rs", |output| {
+            assert_generated(snapshot, "customers/action.rs", |output| {
                 let mut operation =
                     definition("CustomerAction", "/v1/customers/{id}", ResponseBody::Empty);
                 operation.parameters = vec![PathParameter {
                     name: "id".into(),
                     rust_name: "id".into(),
-                    rust_type: "crate::models::common::CustomerId".into(),
+                    rust_type: "crate::common::CustomerId".into(),
                     percent_encode: false,
                 }];
                 operation.successes[0].status = status;
-                generate_bodyless_operation(output, "models/customers/action.rs", operation, method)
+                generate_bodyless_operation(output, "customers/action.rs", operation, method)
             })?;
         }
         Ok(())

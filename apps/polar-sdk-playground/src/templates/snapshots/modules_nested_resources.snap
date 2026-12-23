@@ -1,19 +1,20 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
-// models.rs
-pub mod customer_portal;
-
-
-// models/customer_portal.rs
+// customer_portal.rs
+//! Operations and data types for the `customer_portal` resource.
+//!
+//! The entry point is [`CustomerPortal`], reached through the accessors on
+//! [`PolarClient`](super::client::PolarClient), for example
+//! `client.customer_portal().customers()`.
 pub mod customers;
 pub mod enums;
 pub mod subscriptions;
 
 pub use self::customers::Customers;
-pub use self::enums::*;
 pub use self::subscriptions::Subscriptions;
 
+///Operations on this resource. See the [module documentation](self) for the available operations and how to reach them.
 pub struct CustomerPortal<'a, ClientService> {
     client: &'a crate::client::PolarClient<ClientService>,
 }
@@ -22,29 +23,33 @@ impl<'a, ClientService> CustomerPortal<'a, ClientService> {
     pub(crate) fn new(client: &'a crate::client::PolarClient<ClientService>) -> Self {
         Self { client }
     }
+    ///Access the child [`Customers`](customers::Customers) resource.
     pub fn customers(
         &self,
-    ) -> crate::models::customer_portal::customers::Customers<'a, ClientService> {
-        crate::models::customer_portal::customers::Customers::new(self.client)
+    ) -> crate::customer_portal::customers::Customers<'a, ClientService> {
+        crate::customer_portal::customers::Customers::new(self.client)
     }
+    ///Access the child [`Subscriptions`](subscriptions::Subscriptions) resource.
     pub fn subscriptions(
         &self,
-    ) -> crate::models::customer_portal::subscriptions::Subscriptions<
-        'a,
-        ClientService,
-    > {
-        crate::models::customer_portal::subscriptions::Subscriptions::new(self.client)
+    ) -> crate::customer_portal::subscriptions::Subscriptions<'a, ClientService> {
+        crate::customer_portal::subscriptions::Subscriptions::new(self.client)
     }
 }
 
 
-// models/customer_portal/customers.rs
+// customer_portal/customers.rs
+//! Operations and data types for the `customers` resource.
+//!
+//! The entry point is [`Customers`], reached through the accessors on
+//! [`PolarClient`](super::super::client::PolarClient), for example
+//! `client.customer_portal().customers()`.
 pub mod get;
 pub mod types;
 
 pub use self::get::*;
-pub use self::types::*;
 
+///Operations on this resource. See the [module documentation](self) for the available operations and how to reach them.
 pub struct Customers<'a, ClientService> {
     client: &'a crate::client::PolarClient<ClientService>,
 }
@@ -56,13 +61,18 @@ impl<'a, ClientService> Customers<'a, ClientService> {
 }
 
 
-// models/customer_portal/subscriptions.rs
+// customer_portal/subscriptions.rs
+//! Operations and data types for the `subscriptions` resource.
+//!
+//! The entry point is [`Subscriptions`], reached through the accessors on
+//! [`PolarClient`](super::super::client::PolarClient), for example
+//! `client.customer_portal().subscriptions()`.
 pub mod get;
 pub mod types;
 
 pub use self::get::*;
-pub use self::types::*;
 
+///Operations on this resource. See the [module documentation](self) for the available operations and how to reach them.
 pub struct Subscriptions<'a, ClientService> {
     client: &'a crate::client::PolarClient<ClientService>,
 }

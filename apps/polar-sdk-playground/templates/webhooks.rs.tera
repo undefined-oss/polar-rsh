@@ -1,5 +1,6 @@
-to: models/webhooks/verification.rs
+to: webhooks/verification.rs
 ---
+//! Webhook signature verification.
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use base64::{Engine, alphabet, engine::{DecodePaddingMode, GeneralPurpose, GeneralPurposeConfig}};
