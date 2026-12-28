@@ -59,7 +59,7 @@ impl Resolver<'_> {
                 return Ok(ResolvedType::new(ty.clone()));
             }
             if name == "Pagination" {
-                return Ok(ResolvedType::new("crate::models::pagination::Pagination"));
+                return Ok(ResolvedType::new("crate::pagination::Pagination"));
             }
             let target =
                 self.schemas.get(&name).ok_or_else(|| fail("unresolved schema reference"))?;
@@ -88,7 +88,7 @@ impl Resolver<'_> {
                 )?;
                 visiting.remove(&name);
                 return Ok(ResolvedType::new(format!(
-                    "crate::models::pagination::ListResource<{}>",
+                    "crate::pagination::ListResource<{}>",
                     ty.nested()
                 )));
             }

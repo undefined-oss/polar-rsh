@@ -2,28 +2,28 @@
 source: apps/polar-sdk-playground/src/generator.rs
 input_file: apps/polar-sdk-playground/src/2026-10.openapi.json
 ---
+//! The `list` operation on the `organizations` resource.
+
 use http_body_util::BodyExt;
 use crate::client::{PolarClient, RequestBody, RequestOptions};
 use crate::error::{BuildRequestError, RequestFailure};
 
+///Parameters accepted by the `list` operation on the `organizations` resource.
 #[derive(Debug, Clone, Default)]
-pub struct OrganizationsListOrganizationsParams {
+pub struct OrganizationsListParams {
     ///Filter by slug.
     pub slug: Option<String>,
     ///Page number, defaults to 1.
     pub page: Option<std::num::NonZeroU64>,
     ///Size of a page, defaults to 10. Maximum is 100.
-    pub limit: Option<crate::models::pagination::PageLimit>,
+    pub limit: Option<crate::pagination::PageLimit>,
     ///Sorting criterion. Several criteria can be used simultaneously and will be applied in order. Add a minus sign `-` before the criteria name to sort by descending order.
     pub sorting: Vec<
-        (
-            crate::models::organizations::enums::OrganizationSortProperty,
-            crate::query::Sorting,
-        ),
+        (crate::organizations::enums::OrganizationSortProperty, crate::query::Sorting),
     >,
 }
 
-impl crate::query::EncodeQuery for OrganizationsListOrganizationsParams {
+impl crate::query::EncodeQuery for OrganizationsListParams {
     fn scalar_params(&self) -> Vec<(&'static str, String)> {
         let mut params = Vec::new();
         if let Some(value) = &self.slug {
@@ -45,8 +45,9 @@ impl crate::query::EncodeQuery for OrganizationsListOrganizationsParams {
     }
 }
 
+///Errors returned by the `list` operation on the `organizations` resource.
 #[derive(Debug, thiserror::Error)]
-pub enum OrganizationsListOrganizationsError<TransportError> {
+pub enum OrganizationsListError<TransportError> {
     #[error("HTTP transport failed: {0}")]
     Transport(#[source] TransportError),
     #[error("failed to build request: {0}")]
@@ -64,17 +65,16 @@ pub enum OrganizationsListOrganizationsError<TransportError> {
     Timeout(#[source] tokio::time::error::Elapsed),
     ///Validation Error
     #[error("{message}: {0}", message = "Validation Error")]
-    HttpValidationError(#[source] crate::models::common::types::HttpValidationError),
+    HttpValidationError(#[source] crate::common::types::HttpValidationError),
 }
 
-pub(super) type OrganizationsListOrganizationsErrors = (
+pub(super) type OrganizationsListErrors = (
     crate::error::RequestFailure,
-    crate::models::common::types::HttpValidationError,
+    crate::common::types::HttpValidationError,
 );
 
-impl<T> From<eros::ErrorUnion<OrganizationsListOrganizationsErrors>>
-for OrganizationsListOrganizationsError<T> {
-    fn from(error: eros::ErrorUnion<OrganizationsListOrganizationsErrors>) -> Self {
+impl<T> From<eros::ErrorUnion<OrganizationsListErrors>> for OrganizationsListError<T> {
+    fn from(error: eros::ErrorUnion<OrganizationsListErrors>) -> Self {
         match error.into_enum() {
             eros::E2::A(error) => {
                 match error {
@@ -104,9 +104,9 @@ for OrganizationsListOrganizationsError<T> {
     }
 }
 
-impl<T> OrganizationsListOrganizationsError<T> {
+impl<T> OrganizationsListError<T> {
     pub(super) fn from_failure(error: crate::error::RequestFailure) -> Self {
-        let union: eros::ErrorUnion<OrganizationsListOrganizationsErrors> = eros::ErrorUnion::new(
+        let union: eros::ErrorUnion<OrganizationsListErrors> = eros::ErrorUnion::new(
             error,
         );
         union.into()
@@ -116,13 +116,17 @@ impl<T> OrganizationsListOrganizationsError<T> {
 ///List organizations.
 ///
 ///**Scopes**: `organizations:read` `organizations:write`
-pub struct OrganizationsListOrganizations<'a, ClientService> {
+///
+///**Token subjects**: `Agent` `Organization` `Platform` `User`
+///
+///**Attributes**: idempotent, read-only
+pub struct OrganizationsList<'a, ClientService> {
     pub(super) client: &'a PolarClient<ClientService>,
-    pub(super) params: Option<OrganizationsListOrganizationsParams>,
+    pub(super) params: Option<OrganizationsListParams>,
     pub(super) options: RequestOptions,
 }
 
-impl<'a, ClientService> OrganizationsListOrganizations<'a, ClientService> {
+impl<'a, ClientService> OrganizationsList<'a, ClientService> {
     pub(crate) fn build_request(
         &self,
     ) -> Result<http::Request<RequestBody>, BuildRequestError> {
@@ -140,13 +144,13 @@ impl<'a, ClientService> OrganizationsListOrganizations<'a, ClientService> {
         self.options = options;
         self
     }
-    pub fn params(mut self, params: OrganizationsListOrganizationsParams) -> Self {
+    pub fn params(mut self, params: OrganizationsListParams) -> Self {
         self.params = Some(params);
         self
     }
 }
 
-impl<'a, ClientService, Body> OrganizationsListOrganizations<'a, ClientService>
+impl<'a, ClientService, Body> OrganizationsList<'a, ClientService>
 where
     ClientService: tower::Service<
             http::Request<RequestBody>,
@@ -158,22 +162,20 @@ where
     async fn execute(
         self,
     ) -> Result<
-        crate::models::pagination::ListResource<
-            crate::models::organizations::types::Organization,
-        >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        crate::pagination::ListResource<crate::organizations::types::Organization>,
+        OrganizationsListError<ClientService::Error>,
     > {
         let request = self
             .build_request()
-            .map_err(|error| OrganizationsListOrganizationsError::from_failure(
+            .map_err(|error| OrganizationsListError::from_failure(
                 RequestFailure::BuildRequest(error),
             ))?;
         let response = self
             .client
             .send(request)
             .await
-            .map_err(OrganizationsListOrganizationsError::Transport)?;
-        let result: eros::Result<_, OrganizationsListOrganizationsErrors> = async {
+            .map_err(OrganizationsListError::Transport)?;
+        let result: eros::Result<_, OrganizationsListErrors> = async {
             let response_code = response.status();
             let body_slice = response
                 .into_body()
@@ -186,8 +188,8 @@ where
             match response_code {
                 http::StatusCode::OK => {
                     serde_json::from_slice::<
-                        crate::models::pagination::ListResource<
-                            crate::models::organizations::types::Organization,
+                        crate::pagination::ListResource<
+                            crate::organizations::types::Organization,
                         >,
                     >(&body_slice)
                         .map_err(|error| eros::ErrorUnion::new(
@@ -196,7 +198,7 @@ where
                 }
                 http::StatusCode::UNPROCESSABLE_ENTITY => {
                     let error = serde_json::from_slice::<
-                        crate::models::common::types::HttpValidationError,
+                        crate::common::types::HttpValidationError,
                     >(&body_slice)
                         .map_err(|error| eros::ErrorUnion::new(
                             RequestFailure::DecodeResponse(error),
@@ -219,10 +221,8 @@ where
     pub async fn send(
         self,
     ) -> Result<
-        crate::models::pagination::ListResource<
-            crate::models::organizations::types::Organization,
-        >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        crate::pagination::ListResource<crate::organizations::types::Organization>,
+        OrganizationsListError<ClientService::Error>,
     > {
         let duration = self
             .options
@@ -230,14 +230,14 @@ where
             .unwrap_or_else(|| self.client.default_timeout());
         tokio::time::timeout(duration, self.execute())
             .await
-            .map_err(|error| OrganizationsListOrganizationsError::from_failure(
+            .map_err(|error| OrganizationsListError::from_failure(
                 RequestFailure::Timeout(error),
             ))?
     }
 }
 
 impl<'a, ClientService, Body> std::future::IntoFuture
-for OrganizationsListOrganizations<'a, ClientService>
+for OrganizationsList<'a, ClientService>
 where
     ClientService: tower::Service<
             http::Request<RequestBody>,
@@ -249,10 +249,8 @@ where
     Body::Error: Into<tower::BoxError>,
 {
     type Output = Result<
-        crate::models::pagination::ListResource<
-            crate::models::organizations::types::Organization,
-        >,
-        OrganizationsListOrganizationsError<ClientService::Error>,
+        crate::pagination::ListResource<crate::organizations::types::Organization>,
+        OrganizationsListError<ClientService::Error>,
     >;
     type IntoFuture = std::pin::Pin<
         Box<dyn std::future::Future<Output = Self::Output> + 'a>,
@@ -262,7 +260,7 @@ where
     }
 }
 
-impl<'a, ClientService, Body> OrganizationsListOrganizations<'a, ClientService>
+impl<'a, ClientService, Body> OrganizationsList<'a, ClientService>
 where
     ClientService: tower::Service<
             http::Request<RequestBody>,
@@ -277,10 +275,8 @@ where
         self,
     ) -> impl futures_util::Stream<
         Item = Result<
-            crate::models::pagination::ListResource<
-                crate::models::organizations::types::Organization,
-            >,
-            OrganizationsListOrganizationsError<ClientService::Error>,
+            crate::pagination::ListResource<crate::organizations::types::Organization>,
+            OrganizationsListError<ClientService::Error>,
         >,
     > + 'a {
         futures_util::stream::try_unfold(
@@ -314,8 +310,8 @@ where
         self,
     ) -> impl futures_util::Stream<
         Item = Result<
-            crate::models::organizations::types::Organization,
-            OrganizationsListOrganizationsError<ClientService::Error>,
+            crate::organizations::types::Organization,
+            OrganizationsListError<ClientService::Error>,
         >,
     > + 'a {
         use futures_util::TryStreamExt;

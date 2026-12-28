@@ -201,7 +201,7 @@ impl<ClientService> PolarClient<ClientService> {
     }
 
 {% for resource in resources %}
-    /// Access {{ resource.name }} operations borrowing this client.
+    /// Access {{ resource.name }} operations borrowing this client: [`{{ resource.facade }}`](super::{{ resource.name }}::{{ resource.facade }}).
     pub fn {{ resource.name }}(&self) -> {{ resource.rust_type }}<'_, ClientService> {
         {{ resource.rust_type }}::new(self)
     }
@@ -278,10 +278,10 @@ impl TryFrom<String> for AccessToken {
     }
 }
 
-impl TryFrom<&str> for AccessToken {
-    type Error = AccessTokenValidationError;
+impl core::str::FromStr for AccessToken {
+    type Err = AccessTokenValidationError;
 
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         AccessToken::try_new(value)
     }
 }

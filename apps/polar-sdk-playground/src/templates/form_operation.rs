@@ -27,10 +27,10 @@ mod tests {
     #[test]
     fn form_payloads() -> TestResult {
         for (snapshot, required) in [("operation_form", true), ("operation_form_optional", false)] {
-            assert_generated(snapshot, "models/oauth2/token.rs", |output| {
+            assert_generated(snapshot, "oauth2/token.rs", |output| {
                 generate_form_operation(
                     output,
-                    "models/oauth2/token.rs",
+                    "oauth2/token.rs",
                     definition(
                         "RequestToken",
                         "/v1/oauth2/token",

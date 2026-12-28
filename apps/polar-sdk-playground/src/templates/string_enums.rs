@@ -46,6 +46,7 @@ struct VariantContext {
 #[derive(Serialize)]
 struct Context {
     module_path: String,
+    docs: String,
     enums: Vec<EnumContext>,
 }
 
@@ -62,6 +63,13 @@ pub fn generate_string_enums(
         return Err(rrgen::Error::Message("enums require a relative Rust file path".into()));
     }
     enums.sort_by(|a, b| a.name.cmp(&b.name));
+    // Types without a schema description get a resource-scoped
+    // fallback line so every public item is documented.
+    for definition in &mut enums {
+        if definition.description.as_deref().is_none_or(str::is_empty) {
+            definition.description = Some(super::type_fallback_doc(module_path, "enum"));
+        }
+    }
     let mut names = BTreeSet::new();
     let mut contexts = Vec::new();
     for definition in enums {
@@ -76,10 +84,10 @@ pub fn generate_string_enums(
         if definition.derives.iter().any(|derive| derive == "Default") {
             return Err(fail("specify Default through default_value"));
         }
-        if let Some(default) = &definition.default_value {
-            if !definition.variants.iter().any(|variant| &variant.wire_value == default) {
-                return Err(fail("default_value must match an existing wire value"));
-            }
+        if let Some(default) = &definition.default_value
+            && !definition.variants.iter().any(|variant| &variant.wire_value == default)
+        {
+            return Err(fail("default_value must match an existing wire value"));
         }
         let mut variant_names = BTreeSet::new();
         let mut wire_values = BTreeSet::new();
@@ -108,7 +116,8 @@ pub fn generate_string_enums(
                     is_default: definition.default_value.as_ref() == Some(&variant.wire_value),
                     name: variant_name(&variant.wire_value),
                     // Rust's Debug string representation produces a quoted Rust
-                    // literal, including Rust-compatible control/Unicode escapes.
+                    // literal, including Rust-compatible control/Unicode
+                    // escapes.
                     wire_literal: format!("{:?}", variant.wire_value),
                 })
                 .collect(),
@@ -125,6 +134,7 @@ pub fn generate_string_enums(
         TEMPLATE,
         &serde_json::to_value(Context {
             module_path: serde_json::to_string(module_path)?,
+            docs: super::submodule_docs(module_path, "enumerations"),
             enums: contexts,
         })?,
     )?;
@@ -162,10 +172,10 @@ mod tests {
 
     #[test]
     fn string_enums() -> TestResult {
-        assert_generated("string_enums", "models/common/enums.rs", |output| {
+        assert_generated("string_enums", "common/enums.rs", |output| {
             generate_string_enums(
                 output,
-                "models/common/enums.rs",
+                "common/enums.rs",
                 vec![
                     StringEnum {
                         name: "SubscriptionStatus".into(),
@@ -203,10 +213,10 @@ mod tests {
 
     #[test]
     fn string_enum_variant_names() -> TestResult {
-        assert_generated("string_enum_variant_names", "models/common/enums.rs", |output| {
+        assert_generated("string_enum_variant_names", "common/enums.rs", |output| {
             generate_string_enums(
                 output,
-                "models/common/enums.rs",
+                "common/enums.rs",
                 vec![StringEnum {
                     name: "WireValue".into(),
                     description: None,

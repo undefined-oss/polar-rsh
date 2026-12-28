@@ -1,0 +1,60 @@
+name: Outpost conformance
+
+# Runs the vendored scenario suite against the committed sources. The SDK
+# generation workflow (sdk-update.yml) runs this same suite after it
+# regenerates the SDKs, gating the update pull request on it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: outpost-conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  conformance:
+    name: Rust Outpost client against the scenario harness
+    runs-on: blacksmith-4vcpu-ubuntu-2404
+    timeout-minutes: 30
+    env:
+      CARGO_INCREMENTAL: "0"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - name: Install mold
+        uses: rui314/setup-mold@339e96b4ff1f3bd865856ba4cbbe8818a7acb038 # v1.0.0
+        with:
+          mold-version: 3.0.0
+          make-default: false
+      - name: Install workspace Rust toolchain
+        run: rustup show
+      # kache caches rustc artifacts via RUSTC_WRAPPER and persists the store
+      # through GitHub Actions cache. PR comments stay off: these jobs grant
+      # at most pull-requests: read.
+      - name: Set up kache build cache
+        uses: kunobi-ninja/kache-action@66f8e9fa2c4dc1d4e3e1b2018a2cd8161ae41288 # v1
+        with:
+          # Pin the kache binary: the GitHub cache key embeds its version, so
+          # "latest" resets the whole store on every upstream release.
+          version: v2.5.1
+          save-cache: true
+          pr-comment: false
+      - name: Build the Rust client adapter
+        run: cargo build --locked -p polar-outpost --bin rust_client
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Run the vendored scenario harness
+        working-directory: tasks/outpost-conformance
+        run: |
+          uv sync --frozen
+          uv run pytest -n auto

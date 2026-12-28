@@ -1,6 +1,7 @@
 {% import "macros/uuid_id.rs.tera" as uuid_id -%}
-to: models/common/ids.rs
+to: common/ids.rs
 ---
+//! Branded identifiers for the API's resources.
 // Generated UUID IDs. Edit the playground templates to change these definitions.
 use derive_more::{Debug, Deref, Display, Eq, From, PartialEq};
 use serde::{Deserialize, Serialize};

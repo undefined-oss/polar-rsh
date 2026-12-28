@@ -1,6 +1,9 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Validated scalar values of the `common` resource.
+
+///A validated value shared across resources.
 #[derive(
     Debug,
     Clone,
@@ -14,6 +17,7 @@ source: apps/polar-sdk-playground/src/templates.rs
 #[serde(transparent)]
 pub struct Ratio(f64);
 
+///Validation errors rejected by [`Ratio`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum RatioValidationError {
     #[error("must be finite")]
@@ -67,6 +71,7 @@ impl<'de> serde::Deserialize<'de> for Ratio {
     }
 }
 
+///A validated value shared across resources.
 #[derive(
     Debug,
     Clone,
@@ -80,6 +85,7 @@ impl<'de> serde::Deserialize<'de> for Ratio {
 #[serde(transparent)]
 pub struct Weight(f64);
 
+///Validation errors rejected by [`Weight`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum WeightValidationError {
     #[error("must be finite")]

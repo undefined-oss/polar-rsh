@@ -9,37 +9,47 @@ license.workspace = true
 readme = "../../README.md"
 
 # Cargo normalizes the shared README path to README.md when packaging.
+# `jiff` is intentionally unconditional but only referenced by version-gated
+# modules, so builds without an API version feature would flag it as unused.
 [lints.cargo]
 manual_readme = "allow"
+unused_dependencies = "allow"
+
+# docs.rs builds with every API version feature so each namespace is
+# documented; `--cfg docsrs` activates the per-feature badges in lib.rs and
+# versions.rs.
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
 
 [features]
 default = []
 presence = ["dep:presence-rs"]
-2026-04 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:jiff", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
-2026-10 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:jiff", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
-2027-01 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:jiff", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
+2026-04 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
+2026-10 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
+2027-01 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
 
 [dependencies]
 base64 = { version = "0.23.1", optional = true }
 hmac = { version = "0.13.0", optional = true }
-sha2 = { version = "0.11.1", optional = true }
-jiff = { version = "0.2.38", features = ["serde"], optional = true }
-bytes = { version = "1.12.1", optional = true }
+sha2 = { version = "0.11.0", optional = true }
+jiff = { version = "1.1.1", features = ["serde"] }
+bytes = { version = "1.12.2", optional = true }
 http-body-util = { version = "0.1.5", optional = true }
-http = { version = "1.5.0", optional = true }
+http = { version = "1.6.0", optional = true }
 http-body = { version = "1.1.0", optional = true }
 futures-util = { version = "0.3.34", optional = true }
-thiserror = { version = "2.0.21", optional = true }
-form_urlencoded = { version = "1.2.2", optional = true }
+thiserror = { version = "2.0.24", optional = true }
+form_urlencoded = { version = "1.2.3", optional = true }
 percent-encoding = { version = "2.3.2", optional = true }
 tower = { version = "0.5.3", features = ["util"], optional = true }
-uuid = { version = "1.29.0", features = ["v4", "serde"], optional = true }
+uuid = { version = "1.26.1", features = ["v4", "serde"], optional = true }
 presence-rs = { version = "0.2.0", features = ["serde"], optional = true }
-serde = { version = "1.0.229", features = ["derive"], optional = true }
-serde_json = { version = "1.0.154", optional = true }
+serde = { version = "1.0.230", features = ["derive"], optional = true }
+serde_json = { version = "1.0.157", optional = true }
 serde_urlencoded = { version = "0.7.1", optional = true }
-monostate = { version = "1.0.2", optional = true }
+monostate = { version = "1.0.3", optional = true }
 derive_more = { version = "2.1.1", features = ["full"], optional = true }
-url = { version = "2.5.8", features = ["serde"], optional = true }
+url = { version = "2.5.9", features = ["serde"], optional = true }
 eros = { version = "0.8.1", default-features = false, optional = true }
 tokio = { version = "1", features = ["time"], optional = true }

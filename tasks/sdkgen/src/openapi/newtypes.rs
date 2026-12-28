@@ -196,8 +196,8 @@ fn register(
     let domains: BTreeSet<_> =
         definitions.iter().map(|definition| definition.domain.as_str()).collect();
     let domain = if domains.len() == 1 { *domains.first().unwrap() } else { "common" };
-    let module = format!("models/{domain}/newtypes.rs");
-    let type_path = format!("crate::models::{domain}::newtypes::{name}");
+    let module = format!("{domain}/newtypes.rs");
+    let type_path = format!("crate::{domain}::newtypes::{name}");
     let scalar = definitions[0].scalar.clone();
     let description = definitions.iter().find_map(|definition| definition.description.clone());
     for definition in definitions {

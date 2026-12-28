@@ -19,26 +19,6 @@ pub(super) fn resolve(
     if pagination.get("type").and_then(Value::as_str) != Some("page_limit") {
         return Err("unsupported Polar pagination type".into());
     }
-    if let Some(other) = operation.get("x-speakeasy-pagination") {
-        if other.get("type").and_then(Value::as_str) != Some("offsetLimit")
-            || other.pointer("/outputs/results").and_then(Value::as_str) != Some("$.items")
-            || other.pointer("/outputs/numPages").and_then(Value::as_str)
-                != Some("$.pagination.max_page")
-        {
-            return Err("pagination extensions disagree on the response layout".into());
-        }
-        let inputs =
-            other.get("inputs").and_then(Value::as_array).ok_or("pagination inputs are missing")?;
-        for field in ["page", "limit"] {
-            if !inputs.iter().any(|input| {
-                input.get("name").and_then(Value::as_str) == Some(field)
-                    && input.get("in").and_then(Value::as_str) == Some("parameters")
-                    && input.get("type").and_then(Value::as_str) == Some(field)
-            }) {
-                return Err(format!("pagination extension does not map {field}"));
-            }
-        }
-    }
     let item_schema = pagination.get("item_schema").ok_or("pagination item schema is missing")?;
     let (_, item_type) = component_type(item_schema, resolver.models, "pagination item")?;
     let mut pagination_fields = Vec::new();
@@ -88,7 +68,7 @@ pub(super) fn response_type(
     {
         return Err("list response does not match x-polar-pagination".into());
     }
-    Ok(format!("crate::models::pagination::ListResource<{}>", config.item_type))
+    Ok(format!("crate::pagination::ListResource<{}>", config.item_type))
 }
 
 pub(super) fn pagination_type(field: &str, schema: &Value) -> Result<&'static str, String> {
@@ -102,9 +82,5 @@ pub(super) fn pagination_type(field: &str, schema: &Value) -> Result<&'static st
     {
         return Err("page must default to 1 and start at 1".into());
     }
-    Ok(if field == "page" {
-        "std::num::NonZeroU64"
-    } else {
-        "crate::models::pagination::PageLimit"
-    })
+    Ok(if field == "page" { "std::num::NonZeroU64" } else { "crate::pagination::PageLimit" })
 }

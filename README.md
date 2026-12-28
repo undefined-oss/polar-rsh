@@ -6,7 +6,9 @@ native generator introduces a new Tower-based client API.
 
 > [!IMPORTANT]
 > **Beta:** the SDK is under active development. Its Rust API may change between
-> releases. API conformance testing is currently deferred; complete parity with
+> releases. REST API conformance testing is currently deferred; the Outpost
+> tracking client is conformance-tested against Polar's vendored scenario
+> harness. Complete parity with
 > Polar's official TypeScript and Python SDKs has not been established.
 
 ## Goals
@@ -59,7 +61,7 @@ passing `None` to the builder.
 
 Resource accessors are available on the client. For example, with a compatible
 transport, list products using `client.products().list().params(parameters).await`.
-Parameter and error types live under `models::products`, including
+Parameter and error types live under `products`, including
 `ProductsListParams` and `ProductsListError`. Requests can also be executed with
 `.send().await`.
 
@@ -69,7 +71,7 @@ retry policy belong to the supplied Tower service.
 
 ## Models, queries, and pagination
 
-Models are organized by resource under `models`. UUID identifiers use the `uuid`
+Types are organized by resource: each resource module groups its operations, parameters, errors, and data types. UUID identifiers use the `uuid`
 crate internally: resource-specific newtypes wrap `uuid::Uuid` to act as branded
 IDs, preventing unrelated identifier types from being mixed. Event variants are
 the exception: they currently all share the same `EventId` brand.
@@ -78,7 +80,7 @@ To construct an ID from a UUID string, add `uuid = "1"` to your application's
 dependencies, parse the UUID, and convert it into the appropriate ID type:
 
 ```rust
-use polar_rsh::v2026_10::models::common::ids::{CustomerId, ProductId};
+use polar_rsh::v2026_10::common::ids::{CustomerId, ProductId};
 use uuid::Uuid;
 
 let customer_id = CustomerId::from(Uuid::parse_str(
@@ -110,7 +112,7 @@ the schema's constraints. Fixed-length tuples encode their length in the Rust
 tuple type; constrained elements can themselves use validated wrappers.
 
 ```rust
-use polar_rsh::v2026_10::models::{
+use polar_rsh::v2026_10::{
     customers::CustomerIndividualName,
     pagination::PageLimit,
 };
@@ -139,7 +141,7 @@ example, inside an async function with a client configured with a compatible
 transport:
 
 ```rust
-use polar_rsh::v2026_10::models::products::ProductsListParams;
+use polar_rsh::v2026_10::products::ProductsListParams;
 
 let parameters = ProductsListParams {
     query: Some("subscription".to_owned()),
@@ -176,7 +178,7 @@ primary sort, and subsequent criteria break ties.
 
 ```rust
 use polar_rsh::v2026_10::{
-    models::products::{ProductSortProperty, ProductsListParams},
+    products::{ProductSortProperty, ProductsListParams},
     query::Sorting,
 };
 
@@ -212,7 +214,7 @@ fields to `None` or `Presence::Absent`. Validated scalar wrappers expose
 For example, create an individual customer using an organization access token:
 
 ```rust
-use polar_rsh::v2026_10::models::customers::{
+use polar_rsh::v2026_10::customers::{
     CustomerCreate, CustomerIndividualCreate, CustomerIndividualCreateRequired,
     CustomerIndividualName,
 };
@@ -252,7 +254,7 @@ For example, given an existing customer's `CustomerId` in `customer_id`, clear
 their name while leaving other fields unspecified:
 
 ```rust
-use polar_rsh::{Presence, v2026_10::models::customers::CustomerUpdate};
+use polar_rsh::{Presence, v2026_10::customers::CustomerUpdate};
 
 let body = CustomerUpdate {
     name: Presence::Null,
@@ -267,11 +269,41 @@ to the public field. Leaving a field as `Presence::Absent` omits it entirely.
 
 ## Webhooks
 
-Webhook types and verification live under `models::webhooks`.
+Webhook types and verification live under `webhooks`.
 `verification::validate_event(body, headers, secret)` accepts the original body
 bytes and an `http::HeaderMap`, verifies the signature, and returns a typed
 `events::WebhookPayload`. Keep the raw body intact until verification completes.
 Track processed webhook IDs in your application to handle duplicate deliveries.
+
+## Outpost
+
+The Outpost tracking client — Polar's offline benefit-grants and meter
+tracking — lives in the workspace crate
+[`apps/polar-outpost`](apps/polar-outpost/README.md), not in a published
+SDK feature: it reduces metering events locally in Redis, pulls snapshots
+and benefit grants from Polar, and keeps reads available through Polar
+outages. It is a port of the upstream Python and TypeScript clients — same
+Redis key scheme, same shared Lua scripts, same error messages — and its
+requests ride any Tower-compatible transport with the headers of the API
+version the crate imports (`2026-10`); `ReqwestTransport` is the bundled
+plain-HTTP one:
+
+```rust
+use polar_outpost::{Outpost, ReqwestTransport};
+use polar_rsh::v2026_10::client::AccessToken;
+use url::Url;
+
+let mut outpost = Outpost::builder(AccessToken::try_new("polar_oat_000")?)
+    .build_with(ReqwestTransport::new()?, "redis://127.0.0.1:6379/0")?;
+outpost.start().await?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`track` records events, `meter` reads balances, `benefit` checks grants, and
+`actor` waits for a customer's readiness. Polar's cross-language scenario
+harness passes against this client: `just conformance` runs it (Redis in a
+Docker testcontainer, or `E2E_REDIS_URL`). See
+[`tasks/outpost-conformance/README.md`](tasks/outpost-conformance/README.md).
 
 ## Roadmap
 
@@ -279,16 +311,17 @@ This list is non-exhaustive.
 
 - [x] Generate the Rust SDK automatically using generators and patches.
 - [x] Generate a better Polar-sh SDK.
-- [ ] Add chrono conditional compilation.
 - [ ] Improve serde deserialization for complex union types.
 - [ ] Add test generation for testing.
-- [ ] Improve the conformance test suite.
+- [ ] Integrate Outpost in the SDK clients.
+- [x] Port the Outpost client and run the vendored e2e conformance suite against it ([`tasks/outpost-conformance/README.md`](tasks/outpost-conformance/README.md)).
 
 ## Development
 
 See the [SDK generator guide](tasks/sdkgen/README.md) for generation and validation
-commands. API conformance testing is deferred; current validation covers
-generation, Rust tests, formatting, linting, and feature compilation. The workspace toolchain is pinned in
+commands. REST API conformance testing is deferred; current validation covers
+generation, Rust tests, formatting, linting, and feature compilation, plus the
+Outpost scenario suite under `just conformance`. The workspace toolchain is pinned in
 [`rust-toolchain.toml`](rust-toolchain.toml).
 
 Install [cargo-nextest](https://nexte.st/docs/installation/pre-built-binaries/)

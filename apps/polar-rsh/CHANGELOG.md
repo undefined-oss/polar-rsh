@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** removed the `models` module layer. Every resource now lives
+  directly under its version namespace (`polar_rsh::v2026_10::benefit_grants`
+  instead of `...::models::benefit_grants`), grouping its facade, operations,
+  parameters, errors, and data types in one place. `common`, `pagination`,
+  and `webhooks` moved to the version root as well.
+- Data type modules (`types`, `enums`, `newtypes`, `unions`, `aliases`, `ids`)
+  are no longer glob-re-exported into their resource's root; reference them
+  through their submodule (`benefit_grants::types::BenefitGrant`). Operation
+  builders, parameters, and errors remain at the resource root.
+
+### Added
+
+- Documented navigation: every version module now opens with a getting-started
+  example and a linked index of all resources; every resource module names its
+  entry point and lists its operations; every submodule carries a role
+  description; the client accessors link to the resource facades.
+- Synthetic fallback documentation for generated types without a schema
+  description (required-field structs, validation errors, newtypes, enums,
+  unions, aliases, and branded identifiers).
+
 ## [0.4.0](https://github.com/undefined-oss/polar-rsh/compare/polar-rsh-v0.3.0...polar-rsh-v0.4.0) - 2026-11-18
 
 ### Added

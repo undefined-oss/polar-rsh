@@ -1,8 +1,32 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! The Polar `2026-10` API.
+//!
+//! Build a [`PolarClient`](client::PolarClient) with an access token and a
+//! Tower-compatible HTTP service, then reach a resource through its
+//! accessor:
+//!
+//! ```rust
+//! use polar_rsh::v2026_10::client::{AccessToken, PolarClient};
+//!
+//! # fn main() -> Result<(), Box<dyn std::error::Error>> {
+//! let client = PolarClient::builder("polar_oat_xxx".parse::<AccessToken>()?)
+//!     // `()` is a placeholder transport; supply your own `tower::Service`.
+//!     .build_with(())?;
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! Every resource module groups its operations, parameters, errors, and
+//! data types, and documents its entry point:
+//!
+//! # Resources
+//!
+//! - [`Organizations`](organizations::Organizations) — The `organizations` resource.
+
 pub mod client;
 pub mod error;
-pub mod models;
-mod path;
 pub mod query;
+pub mod organizations;
+pub(crate) mod path;

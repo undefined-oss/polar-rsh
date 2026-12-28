@@ -63,7 +63,7 @@ pub fn generate_models(
     mut models: Vec<Model>,
 ) -> Result<(), rrgen::Error> {
     if !module_path.ends_with(".rs")
-        || module_path == "models/common/serde_helpers.rs"
+        || module_path == "common/serde_helpers.rs"
         || !Path::new(module_path).components().all(|part| matches!(part, Component::Normal(_)))
     {
         return Err(rrgen::Error::Message(
@@ -71,6 +71,13 @@ pub fn generate_models(
         ));
     }
     models.sort_by(|a, b| a.name.cmp(&b.name));
+    // Types without a schema description get a resource-scoped
+    // fallback line so every public item is documented.
+    for definition in &mut models {
+        if definition.description.as_deref().is_none_or(str::is_empty) {
+            definition.description = Some(super::type_fallback_doc(module_path, "model"));
+        }
+    }
     let declarations =
         models.into_iter().map(ModelFragment::try_from).collect::<Result<Vec<_>, _>>()?;
     let mut names = BTreeSet::new();
@@ -94,6 +101,7 @@ pub fn generate_models(
             // rrgen's frontmatter is YAML; quote the destination independently of Rust syntax.
             "module_path": serde_json::to_string(module_path)?,
             "declarations": super::format_rust(file),
+            "docs": super::submodule_docs(module_path, "types"),
         }),
     )?;
     Ok(())

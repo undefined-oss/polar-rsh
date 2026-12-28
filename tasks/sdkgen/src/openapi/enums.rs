@@ -73,8 +73,8 @@ pub fn collect_enums(
             .and_then(|domains| domains.first())
             .map(String::as_str)
             .unwrap_or("common");
-        let module_path = format!("models/{domain}/enums.rs");
-        type_paths.insert(name.clone(), format!("crate::models::{domain}::enums::{name}"));
+        let module_path = format!("{domain}/enums.rs");
+        type_paths.insert(name.clone(), format!("crate::{domain}::enums::{name}"));
         modules.entry(module_path).or_default().push(StringEnum {
             name: name.clone(),
             description: schema.description,
@@ -120,7 +120,7 @@ mod tests {
             });
             let spec = oas3::from_json(document.to_string()).unwrap();
             let catalog = super::collect_enums(&spec, &document).unwrap();
-            let definition = &catalog.modules["models/common/enums.rs"][0];
+            let definition = &catalog.modules["common/enums.rs"][0];
             assert_eq!(definition.variants.len(), 1);
             assert_eq!(
                 definition.default_value.as_deref(),

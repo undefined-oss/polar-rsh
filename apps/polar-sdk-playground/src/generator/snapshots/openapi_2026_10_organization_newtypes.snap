@@ -2,6 +2,9 @@
 source: apps/polar-sdk-playground/src/generator.rs
 input_file: apps/polar-sdk-playground/src/2026-10.openapi.json
 ---
+//! Validated scalar values of the `organizations` resource.
+
+///A validated value of the `organizations` resource.
 #[derive(
     Debug,
     Clone,
@@ -17,6 +20,7 @@ input_file: apps/polar-sdk-playground/src/2026-10.openapi.json
 #[serde(transparent)]
 pub struct OrganizationAvatarUrl(url::Url);
 
+///Validation errors rejected by [`OrganizationAvatarUrl`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationAvatarUrlValidationError {
     #[error("must contain at least 1 characters")]
@@ -91,6 +95,7 @@ impl AsRef<url::Url> for OrganizationAvatarUrl {
 #[serde(transparent)]
 pub struct OrganizationDetailsFutureAnnualRevenue(u64);
 
+///Validation errors rejected by [`OrganizationDetailsFutureAnnualRevenue`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationDetailsFutureAnnualRevenueValidationError {
     #[error("must be at least 0")]
@@ -155,6 +160,7 @@ impl<'de> serde::Deserialize<'de> for OrganizationDetailsFutureAnnualRevenue {
 #[serde(transparent)]
 pub struct OrganizationDetailsPreviousAnnualRevenue(u64);
 
+///Validation errors rejected by [`OrganizationDetailsPreviousAnnualRevenue`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationDetailsPreviousAnnualRevenueValidationError {
     #[error("must be at least 0")]
@@ -219,6 +225,7 @@ impl<'de> serde::Deserialize<'de> for OrganizationDetailsPreviousAnnualRevenue {
 #[serde(transparent)]
 pub struct OrganizationDisputeSettingsAutoAcceptBelowAmount(u64);
 
+///Validation errors rejected by [`OrganizationDisputeSettingsAutoAcceptBelowAmount`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationDisputeSettingsAutoAcceptBelowAmountValidationError {
     #[error("must be at least 1")]
@@ -273,6 +280,7 @@ impl<'de> serde::Deserialize<'de> for OrganizationDisputeSettingsAutoAcceptBelow
     }
 }
 
+///A validated value of the `organizations` resource.
 #[derive(
     Debug,
     Clone,
@@ -288,6 +296,7 @@ impl<'de> serde::Deserialize<'de> for OrganizationDisputeSettingsAutoAcceptBelow
 #[serde(transparent)]
 pub struct OrganizationName(String);
 
+///Validation errors rejected by [`OrganizationName`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationNameValidationError {
     #[error("must contain at least 3 characters")]
@@ -334,9 +343,9 @@ impl<'de> serde::Deserialize<'de> for OrganizationName {
     }
 }
 
-impl TryFrom<&str> for OrganizationName {
-    type Error = OrganizationNameValidationError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for OrganizationName {
+    type Err = OrganizationNameValidationError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -347,6 +356,7 @@ impl AsRef<str> for OrganizationName {
     }
 }
 
+///A validated value of the `organizations` resource.
 #[derive(
     Debug,
     Clone,
@@ -362,6 +372,7 @@ impl AsRef<str> for OrganizationName {
 #[serde(transparent)]
 pub struct OrganizationSlug(String);
 
+///Validation errors rejected by [`OrganizationSlug`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationSlugValidationError {
     #[error("must contain at least 3 characters")]
@@ -413,9 +424,9 @@ impl<'de> serde::Deserialize<'de> for OrganizationSlug {
     }
 }
 
-impl TryFrom<&str> for OrganizationSlug {
-    type Error = OrganizationSlugValidationError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for OrganizationSlug {
+    type Err = OrganizationSlugValidationError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         Self::try_from(value.to_owned())
     }
 }
@@ -442,6 +453,7 @@ impl AsRef<str> for OrganizationSlug {
 #[serde(transparent)]
 pub struct OrganizationSocialLinkUrl(url::Url);
 
+///Validation errors rejected by [`OrganizationSocialLinkUrl`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationSocialLinkUrlValidationError {
     #[error("must contain at least 1 characters")]
@@ -515,6 +527,7 @@ impl AsRef<url::Url> for OrganizationSocialLinkUrl {
 #[serde(transparent)]
 pub struct OrganizationWebsite(url::Url);
 
+///Validation errors rejected by [`OrganizationWebsite`].
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum OrganizationWebsiteValidationError {
     #[error("must contain at least 1 characters")]

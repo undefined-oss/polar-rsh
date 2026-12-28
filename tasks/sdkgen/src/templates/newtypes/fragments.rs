@@ -126,10 +126,10 @@ pub(super) fn constructor(scalar: &Scalar, ty: &syn::Type, error: &syn::Ident) -
 pub(super) fn conversions(scalar: &Scalar, name: &syn::Ident, error: &syn::Ident) -> TokenStream {
     match scalar {
         Scalar::String { .. } => quote! {
-            impl TryFrom<&str> for #name {
-                type Error = #error;
+            impl core::str::FromStr for #name {
+                type Err = #error;
 
-                fn try_from(value: &str) -> Result<Self, Self::Error> {
+                fn from_str(value: &str) -> Result<Self, Self::Err> {
                     Self::try_from(value.to_owned())
                 }
             }

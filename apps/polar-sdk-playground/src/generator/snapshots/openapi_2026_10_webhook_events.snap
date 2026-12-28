@@ -2,7 +2,10 @@
 source: apps/polar-sdk-playground/src/generator.rs
 input_file: apps/polar-sdk-playground/src/2026-10.openapi.json
 ---
+//! Webhook event payloads.
+
 ///An incoming webhook payload.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(tag = "type", deny_unknown_fields)]
 pub enum WebhookPayload {
@@ -13,7 +16,7 @@ pub enum WebhookPayload {
     CheckoutCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::checkouts::types::Checkout>,
+        data: Box<crate::checkouts::types::Checkout>,
     },
     ///Sent when a checkout is updated.
     ///
@@ -22,7 +25,7 @@ pub enum WebhookPayload {
     CheckoutUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::checkouts::types::Checkout>,
+        data: Box<crate::checkouts::types::Checkout>,
     },
     ///Sent when a checkout expires.
     ///
@@ -34,7 +37,7 @@ pub enum WebhookPayload {
     CheckoutExpired {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::checkouts::types::Checkout>,
+        data: Box<crate::checkouts::types::Checkout>,
     },
     ///Sent when a new customer is created.
     ///
@@ -48,7 +51,7 @@ pub enum WebhookPayload {
     CustomerCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::unions::Customer>,
+        data: Box<crate::common::unions::Customer>,
     },
     ///Sent when a customer is updated.
     ///
@@ -61,7 +64,7 @@ pub enum WebhookPayload {
     CustomerUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::unions::Customer>,
+        data: Box<crate::common::unions::Customer>,
     },
     ///Sent when a customer is deleted.
     ///
@@ -70,7 +73,7 @@ pub enum WebhookPayload {
     CustomerDeleted {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::unions::Customer>,
+        data: Box<crate::common::unions::Customer>,
     },
     ///Sent when a customer state has changed.
     ///
@@ -85,7 +88,7 @@ pub enum WebhookPayload {
     CustomerStateChanged {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::customers::unions::CustomerState>,
+        data: Box<crate::customers::unions::CustomerState>,
     },
     ///Sent when a new customer seat is assigned.
     ///
@@ -95,7 +98,7 @@ pub enum WebhookPayload {
     CustomerSeatAssigned {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::CustomerSeat>,
+        data: Box<crate::common::types::CustomerSeat>,
     },
     ///Sent when a customer seat is claimed.
     ///
@@ -104,7 +107,7 @@ pub enum WebhookPayload {
     CustomerSeatClaimed {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::CustomerSeat>,
+        data: Box<crate::common::types::CustomerSeat>,
     },
     ///Sent when a customer seat is revoked.
     ///
@@ -113,7 +116,7 @@ pub enum WebhookPayload {
     CustomerSeatRevoked {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::CustomerSeat>,
+        data: Box<crate::common::types::CustomerSeat>,
     },
     ///Sent when a new member is created.
     ///
@@ -127,7 +130,7 @@ pub enum WebhookPayload {
     MemberCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::Member>,
+        data: Box<crate::common::types::Member>,
     },
     ///Sent when a member is updated.
     ///
@@ -139,7 +142,7 @@ pub enum WebhookPayload {
     MemberUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::Member>,
+        data: Box<crate::common::types::Member>,
     },
     ///Sent when a member is deleted.
     ///
@@ -151,7 +154,7 @@ pub enum WebhookPayload {
     MemberDeleted {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::Member>,
+        data: Box<crate::common::types::Member>,
     },
     ///Sent when a new order is created.
     ///
@@ -170,7 +173,7 @@ pub enum WebhookPayload {
     OrderCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::orders::types::Order>,
+        data: Box<crate::orders::types::Order>,
     },
     ///Sent when an order is updated.
     ///
@@ -184,7 +187,7 @@ pub enum WebhookPayload {
     OrderUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::orders::types::Order>,
+        data: Box<crate::orders::types::Order>,
     },
     ///Sent when an order is paid.
     ///
@@ -195,7 +198,7 @@ pub enum WebhookPayload {
     OrderPaid {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::orders::types::Order>,
+        data: Box<crate::orders::types::Order>,
     },
     ///Sent when an order is fully or partially refunded.
     ///
@@ -204,7 +207,7 @@ pub enum WebhookPayload {
     OrderRefunded {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::orders::types::Order>,
+        data: Box<crate::orders::types::Order>,
     },
     ///Sent when a new subscription is created.
     ///
@@ -215,7 +218,7 @@ pub enum WebhookPayload {
     SubscriptionCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a subscription is updated. This event fires for all changes to the subscription, including renewals.
     ///
@@ -228,7 +231,7 @@ pub enum WebhookPayload {
     SubscriptionUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a subscription becomes active,
     ///whether because it's a new paid subscription or because payment was recovered.
@@ -238,7 +241,7 @@ pub enum WebhookPayload {
     SubscriptionActive {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a subscription is canceled.
     ///Customers might still have access until the end of the current period.
@@ -248,7 +251,7 @@ pub enum WebhookPayload {
     SubscriptionCanceled {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a customer revokes a pending cancellation.
     ///
@@ -261,7 +264,7 @@ pub enum WebhookPayload {
     SubscriptionUncanceled {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a subscription enters a new billing period.
     ///
@@ -278,7 +281,7 @@ pub enum WebhookPayload {
     SubscriptionCycled {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a subscription is revoked and the user loses access immediately.
     ///Happens when the subscription is canceled or payment retries are exhausted (status becomes `unpaid`).
@@ -290,7 +293,7 @@ pub enum WebhookPayload {
     SubscriptionRevoked {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a subscription payment fails and the subscription enters `past_due` status.
     ///
@@ -304,7 +307,7 @@ pub enum WebhookPayload {
     SubscriptionPastDue {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a subscription is paused and the customer temporarily loses access.
     ///
@@ -316,7 +319,7 @@ pub enum WebhookPayload {
     SubscriptionPaused {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when a paused subscription resumes, restoring the customer's access.
     ///
@@ -327,7 +330,7 @@ pub enum WebhookPayload {
     SubscriptionResumed {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
     },
     ///Sent when Polar takes over billing of a subscription migrated from another provider.
     ///
@@ -340,7 +343,7 @@ pub enum WebhookPayload {
     SubscriptionMigrated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::subscriptions::types::Subscription>,
+        data: Box<crate::subscriptions::types::Subscription>,
         ///The billing provider the subscription was migrated from.
         provider: String,
         ///The identifier of the subscription on the billing provider.
@@ -353,7 +356,7 @@ pub enum WebhookPayload {
     RefundCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::refunds::types::Refund>,
+        data: Box<crate::refunds::types::Refund>,
     },
     ///Sent when a refund is updated.
     ///
@@ -362,7 +365,25 @@ pub enum WebhookPayload {
     RefundUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::refunds::types::Refund>,
+        data: Box<crate::refunds::types::Refund>,
+    },
+    ///Sent when a dispute is opened on a payment.
+    ///
+    ///**Discord & Slack support:** Basic
+    #[serde(rename = "dispute.created")]
+    DisputeCreated {
+        timestamp: jiff::Timestamp,
+        api_version: String,
+        data: Box<crate::disputes::types::Dispute>,
+    },
+    ///Sent when the status of a dispute changes.
+    ///
+    ///**Discord & Slack support:** Basic
+    #[serde(rename = "dispute.updated")]
+    DisputeUpdated {
+        timestamp: jiff::Timestamp,
+        api_version: String,
+        data: Box<crate::disputes::types::Dispute>,
     },
     ///Sent when a new product is created.
     ///
@@ -371,7 +392,7 @@ pub enum WebhookPayload {
     ProductCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::Product>,
+        data: Box<crate::common::types::Product>,
     },
     ///Sent when a product is updated.
     ///
@@ -380,7 +401,7 @@ pub enum WebhookPayload {
     ProductUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::types::Product>,
+        data: Box<crate::common::types::Product>,
     },
     ///Sent when a new discount is created.
     ///
@@ -389,7 +410,7 @@ pub enum WebhookPayload {
     DiscountCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::discounts::unions::Discount>,
+        data: Box<crate::discounts::unions::Discount>,
     },
     ///Sent when a discount is updated.
     ///
@@ -398,7 +419,7 @@ pub enum WebhookPayload {
     DiscountUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::discounts::unions::Discount>,
+        data: Box<crate::discounts::unions::Discount>,
     },
     ///Sent when a discount is deleted.
     ///
@@ -407,7 +428,7 @@ pub enum WebhookPayload {
     DiscountDeleted {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::discounts::unions::Discount>,
+        data: Box<crate::discounts::unions::Discount>,
     },
     ///Sent when a organization is updated.
     ///
@@ -416,7 +437,7 @@ pub enum WebhookPayload {
     OrganizationUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::organizations::types::Organization>,
+        data: Box<crate::organizations::types::Organization>,
     },
     ///Sent when a new benefit is created.
     ///
@@ -425,7 +446,7 @@ pub enum WebhookPayload {
     BenefitCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::unions::Benefit>,
+        data: Box<crate::common::unions::Benefit>,
     },
     ///Sent when a benefit is updated.
     ///
@@ -434,7 +455,7 @@ pub enum WebhookPayload {
     BenefitUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::common::unions::Benefit>,
+        data: Box<crate::common::unions::Benefit>,
     },
     ///Sent when a new benefit grant is created.
     ///
@@ -443,7 +464,7 @@ pub enum WebhookPayload {
     BenefitGrantCreated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::webhooks::unions::BenefitGrantWebhook>,
+        data: Box<crate::webhooks::unions::BenefitGrantWebhook>,
     },
     ///Sent when a benefit grant is updated.
     ///
@@ -452,7 +473,7 @@ pub enum WebhookPayload {
     BenefitGrantUpdated {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::webhooks::unions::BenefitGrantWebhook>,
+        data: Box<crate::webhooks::unions::BenefitGrantWebhook>,
     },
     ///Sent when a benefit grant is cycled,
     ///meaning the related subscription has been renewed for another period.
@@ -462,7 +483,7 @@ pub enum WebhookPayload {
     BenefitGrantCycled {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::webhooks::unions::BenefitGrantWebhook>,
+        data: Box<crate::webhooks::unions::BenefitGrantWebhook>,
     },
     ///Sent when a benefit grant is revoked.
     ///
@@ -471,6 +492,6 @@ pub enum WebhookPayload {
     BenefitGrantRevoked {
         timestamp: jiff::Timestamp,
         api_version: String,
-        data: Box<crate::models::webhooks::unions::BenefitGrantWebhook>,
+        data: Box<crate::webhooks::unions::BenefitGrantWebhook>,
     },
 }

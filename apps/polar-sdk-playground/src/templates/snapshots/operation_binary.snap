@@ -1,10 +1,13 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! The `download` operation on the `orders` resource.
+
 use http_body_util::BodyExt;
 use crate::client::{PolarClient, RequestBody, RequestOptions};
 use crate::error::{BuildRequestError, RequestFailure};
 
+///Errors returned by the `download` operation on the `orders` resource.
 #[derive(Debug, thiserror::Error)]
 pub enum DownloadInvoiceError<TransportError> {
     #[error("HTTP transport failed: {0}")]

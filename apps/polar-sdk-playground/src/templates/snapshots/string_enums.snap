@@ -1,8 +1,11 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Enumerations shared across resources.
+
 use serde::{Deserialize, Serialize};
 
+/// An enumeration shared across resources.
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub enum CheckoutStatus {
     #[serde(rename = "confirmed")]

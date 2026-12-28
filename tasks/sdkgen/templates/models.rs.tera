@@ -1,4 +1,5 @@
 to: {{ module_path }}
 ---
+{{ docs }}
 // Generated models.
 {{ declarations }}

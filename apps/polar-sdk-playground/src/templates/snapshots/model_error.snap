@@ -1,7 +1,10 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Data types of the `common` resource.
+
 // Generated models.
+///Required fields accepted by [`NotFound::new`](NotFound::new).
 #[derive(Debug, Clone)]
 pub struct NotFoundRequired {
     pub detail: String,
@@ -9,6 +12,7 @@ pub struct NotFoundRequired {
 
 ///The requested resource does not exist.
 #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+#[allow(clippy::type_complexity)]
 #[serde(deny_unknown_fields)]
 #[derive(thiserror::Error)]
 #[error("{self:?}")]
@@ -17,6 +21,7 @@ pub struct NotFound {
     pub detail: String,
 }
 
+#[allow(clippy::type_complexity)]
 impl NotFound {
     pub fn new(required: NotFoundRequired) -> Self {
         Self {

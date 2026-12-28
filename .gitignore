@@ -34,6 +34,8 @@
 !apps/
 !apps/**/
 !apps/**/*.rs
+!apps/**/Cargo.toml
+!apps/**/README.md
 !apps/polar-sdk-playground/templates/**/*.tera
 !apps/polar-sdk-playground/src/templates/snapshots/*.snap
 !apps/polar-sdk-playground/src/generator/snapshots/*.snap
@@ -46,6 +48,13 @@ apps/polar-sdk-playground/generated/
 !tasks/**/Cargo.toml
 !tasks/**/README.md
 !tasks/**/*.tera
+
+# The Outpost conformance suite: the vendored scenario harness copy, its
+# pytest driver, and its uv lock.
+!tasks/**/*.py
+!tasks/**/pyproject.toml
+!tasks/**/uv.lock
+!tasks/**/.python-version
 
 # Pinned upstream API specifications.
 !vendor/

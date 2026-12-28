@@ -91,6 +91,10 @@ impl TryFrom<ResourceMethod> for MethodFragment {
 
 pub(super) fn resource_tokens(resource: Resource) -> Result<TokenStream, rrgen::Error> {
     let name: syn::Ident = syn::parse_str(&resource.name).map_err(syntax_error)?;
+    // The facade links back to its module, whose documentation indexes the
+    // operations and the client accessors.
+    let facade_doc = "Operations on this resource. See the [module documentation](self) for the \
+                      available operations and how to reach them.";
     let methods = resource
         .methods
         .into_iter()
@@ -109,13 +113,21 @@ pub(super) fn resource_tokens(resource: Resource) -> Result<TokenStream, rrgen::
         if !names.insert(name.to_string().trim_start_matches("r#").into()) {
             return Err(rrgen::Error::Message("duplicate or reserved resource accessor".into()));
         }
+        // The child module is a sibling of this facade, so a relative link
+        // resolves within the parent resource's module.
+        let doc = format!(
+            "Access the child [`{}`]({}::{}) resource.",
+            accessor.facade, name, accessor.facade
+        );
         accessors.push(quote! {
+            #[doc = #doc]
             pub fn #name(&self) -> #ty<'a, ClientService> {
                 #ty::new(self.client)
             }
         });
     }
     Ok(quote! {
+        #[doc = #facade_doc]
         pub struct #name<'a, ClientService> { client: &'a crate::client::PolarClient<ClientService> }
         impl<'a, ClientService> #name<'a, ClientService> {
             pub(crate) fn new(client: &'a crate::client::PolarClient<ClientService>) -> Self { Self { client } }

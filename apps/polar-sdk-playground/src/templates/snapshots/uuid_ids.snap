@@ -1,9 +1,12 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Branded identifiers for the API's resources.
+
 use derive_more::{Debug, Deref, Display, Eq, From, PartialEq};
 use serde::{Deserialize, Serialize};
 
+/// A branded `uuid::Uuid` identifier.
 #[derive(
     Debug,
     Clone,

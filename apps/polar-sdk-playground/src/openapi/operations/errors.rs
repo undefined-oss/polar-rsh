@@ -28,10 +28,10 @@ fn resolve(
                 "{location}: error references with sibling constraints are not supported"
             ));
         }
-        if let Ok((name, ty)) = component_type(schema, models, "error") {
-            if ty.contains("::types::") {
-                return Ok(vec![(name, ty)]);
-            }
+        if let Ok((name, ty)) = component_type(schema, models, "error")
+            && ty.contains("::types::")
+        {
+            return Ok(vec![(name, ty)]);
         }
         let (target, target_location) = dereference(schema, location.into(), document)?;
         if !visiting.insert(target_location.clone()) {

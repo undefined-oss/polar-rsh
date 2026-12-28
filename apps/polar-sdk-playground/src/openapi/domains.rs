@@ -2,10 +2,9 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use heck::ToSnakeCase;
 use serde_json::Value;
 
-use super::ConversionError;
+use super::{ConversionError, naming};
 
 pub struct SchemaDomains {
     pub active: BTreeMap<String, BTreeSet<String>>,
@@ -16,16 +15,18 @@ pub fn schema_domains(spec: &oas3::Spec) -> Result<SchemaDomains, ConversionErro
     let mut usage = BTreeMap::new();
     for (path, item) in spec.paths.iter().flatten() {
         for (method, operation) in item.methods() {
-            let group = operation
-                .extensions
-                .get("speakeasy-group")
-                .and_then(Value::as_str)
-                .ok_or_else(|| fail(format!("{method:?} {path}: missing x-speakeasy-group")))?;
-            // Nested groups such as customers.members belong to the customers
-            // domain.
-            let domain = group.split('.').next().unwrap_or(group).to_snake_case();
-            syn::parse_str::<syn::Ident>(&domain)
-                .map_err(|_| fail(format!("invalid domain from x-speakeasy-group: {group}")))?;
+            if naming::is_private(&operation.tags) {
+                continue;
+            }
+            let Some(operation_id) = operation.operation_id.as_deref() else {
+                return Err(fail(format!("{method:?} {path}: missing operationId")));
+            };
+            let names = naming::parse_operation_id(operation_id)
+                .map_err(|message| fail(format!("{method:?} {path}: {message}")))?;
+            // Nested services such as customers:members belong to the
+            // customers domain, and the customer portal namespace reuses the
+            // underlying domains instead of forking their models.
+            let domain = names.schema_domain;
             let operation =
                 serde_json::to_value(operation).map_err(|cause| fail(cause.to_string()))?;
             let parameters =
@@ -56,33 +57,33 @@ fn visit(
 ) -> Result<(), ConversionError> {
     match value {
         Value::Object(object) => {
-            if let Some(reference) = object.get("$ref").and_then(Value::as_str) {
-                if visited.insert(reference.to_owned()) {
-                    let pointer = reference.strip_prefix('#').ok_or_else(|| {
-                        fail(format!("external reference is unsupported: {reference}"))
-                    })?;
-                    let target = document
-                        .pointer(pointer)
-                        .ok_or_else(|| fail(format!("unresolved reference: {reference}")))?;
-                    if let Some(name) = pointer.strip_prefix("/components/schemas/") {
-                        if !name.contains('/') {
-                            let name = name.replace("~1", "/").replace("~0", "~");
-                            usage.entry(name).or_default().insert(domain.to_owned());
-                        }
-                    }
-                    visit(target, document, domain, visited, usage)?;
+            if let Some(reference) = object.get("$ref").and_then(Value::as_str)
+                && visited.insert(reference.to_owned())
+            {
+                let pointer = reference.strip_prefix('#').ok_or_else(|| {
+                    fail(format!("external reference is unsupported: {reference}"))
+                })?;
+                let target = document
+                    .pointer(pointer)
+                    .ok_or_else(|| fail(format!("unresolved reference: {reference}")))?;
+                if let Some(name) = pointer.strip_prefix("/components/schemas/")
+                    && !name.contains('/')
+                {
+                    let name = name.replace("~1", "/").replace("~0", "~");
+                    usage.entry(name).or_default().insert(domain.to_owned());
                 }
+                visit(target, document, domain, visited, usage)?;
             }
             for (key, child) in object {
                 // Map entries are names, including `enum` properties and
                 // `default` responses.
-                if matches!(key.as_str(), "properties" | "patternProperties" | "responses") {
-                    if let Value::Object(entries) = child {
-                        for entry in entries.values() {
-                            visit(entry, document, domain, visited, usage)?;
-                        }
-                        continue;
+                if matches!(key.as_str(), "properties" | "patternProperties" | "responses")
+                    && let Value::Object(entries) = child
+                {
+                    for entry in entries.values() {
+                        visit(entry, document, domain, visited, usage)?;
                     }
+                    continue;
                 }
                 // Example payloads and tooling metadata do not establish type
                 // ownership.

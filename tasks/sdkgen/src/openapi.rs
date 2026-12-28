@@ -5,6 +5,7 @@ use crate::templates::client::Server;
 mod domains;
 pub mod enums;
 pub mod models;
+mod naming;
 pub mod newtypes;
 pub mod operations;
 pub mod pagination;

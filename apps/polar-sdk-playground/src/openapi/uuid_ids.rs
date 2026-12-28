@@ -49,18 +49,18 @@ pub fn collect_uuid_ids(document: &serde_json::Value) -> Result<UuidCatalog, Con
         syn::parse_str::<syn::Ident>(&name)
             .map_err(|cause| fail(&occurrence.location, cause.to_string()))?;
         definitions.entry(name.clone()).or_default().push(occurrence);
-        let type_path = format!("crate::models::common::ids::{name}");
+        let type_path = format!("crate::common::ids::{name}");
         type_paths.insert(occurrence.location.clone(), type_path);
     }
 
     loop {
         let mut changed = false;
         for (source, target) in &scan.references {
-            if !type_paths.contains_key(source) {
-                if let Some(ty) = type_paths.get(target).cloned() {
-                    type_paths.insert(source.clone(), ty);
-                    changed = true;
-                }
+            if !type_paths.contains_key(source)
+                && let Some(ty) = type_paths.get(target).cloned()
+            {
+                type_paths.insert(source.clone(), ty);
+                changed = true;
             }
         }
         if !changed {

@@ -73,36 +73,49 @@ fn load(root: &Path) -> Result<Tracking> {
 // and legacy wrappers are included only for migration; unknown siblings remain.
 fn managed_paths(root: &Path, version: &str) -> Result<BTreeSet<String>> {
     let module = module_path(version);
+    let directory = root.join(&module);
     let mut paths = BTreeSet::from([format!("{module}/mod.rs")]);
     for relative in [
-        "client.rs".into(),
-        "error.rs".into(),
-        "models.rs".into(),
-        "path.rs".into(),
-        "query.rs".into(),
-        "lib.rs".into(),
-        "uuid-mappings.json".into(),
-        "newtype-mappings.json".into(),
-        "model-report.json".into(),
-        "operation-report.json".into(),
-        format!("{version}.openapi.json"),
-        "openapi-to-rust.toml".into(),
-        "query-parameters.overlay.json".into(),
-        "request.rs".into(),
-        "resources.rs".into(),
-        "webhook_events.rs".into(),
-        "webhooks.rs".into(),
-        "tests/http.rs".into(),
-        "tests/presence.rs".into(),
-        "tests/fixtures/customer-deleted.json".into(),
+        "client.rs",
+        "error.rs",
+        "pagination.rs",
+        "path.rs",
+        "query.rs",
+        "uuid-mappings.json",
+        "newtype-mappings.json",
+        "model-report.json",
+        "operation-report.json",
+        &format!("{version}.openapi.json"),
+        "openapi-to-rust.toml",
+        "query-parameters.overlay.json",
+        // Retired by earlier layouts; kept managed so regeneration removes
+        // stale files from previous releases.
+        "lib.rs",
+        "models.rs",
+        "request.rs",
+        "resources.rs",
+        "webhook_events.rs",
     ] {
         let path = format!("{module}/{relative}");
         if root.join(&path).is_file() {
             paths.insert(path);
         }
     }
-    for directory in ["models", "generated"] {
-        for path in files(&root.join(&module).join(directory))? {
+    for entry in fs::read_dir(&directory)? {
+        let entry = entry?;
+        if !entry.file_type()?.is_dir() {
+            continue;
+        }
+        let name = entry.file_name();
+        let name = name.to_str().context("Invalid module directory name")?;
+        // A facade file beside its resource directory is generated, as is
+        // everything below the directory, including trees retired by earlier
+        // layouts. Other root-level files stay owned by the user.
+        let facade = format!("{module}/{name}.rs");
+        if root.join(&facade).is_file() {
+            paths.insert(facade);
+        }
+        for path in files(&entry.path())? {
             paths.insert(
                 path.strip_prefix(root)?.to_str().context("Invalid generated path")?.into(),
             );
@@ -260,8 +273,11 @@ fn integrations(
     }
     for version in versions.keys() {
         let module = format!("v{}", version.replace('-', "_"));
+        // The doc_cfg badge is active only for the docs.rs build, which sets
+        // `--cfg docsrs` through [package.metadata.docs.rs].
         exports.push_str(&format!(
-            "#[cfg(feature = \"{version}\")]\n#[path = \"{module}/mod.rs\"]\npub mod {module};\n"
+            "#[cfg(feature = \"{version}\")]\n#[cfg_attr(docsrs, doc(cfg(feature = \
+             \"{version}\")))]\n#[path = \"{module}/mod.rs\"]\npub mod {module};\n"
         ));
     }
     for version in versions.keys() {
@@ -485,11 +501,18 @@ fn render(root: &Path, version: &str) -> Result<BTreeMap<String, Vec<u8>>> {
     for name in ["rustfmt.toml", "rust-toolchain.toml"] {
         fs::copy(root.join(name), temporary.path().join(name))?;
     }
+    // Format every generated file with the workspace configuration so the
+    // output satisfies `cargo fmt` exactly, independent of the prettyplease
+    // layout used while assembling declarations.
+    let sources = files(&staging)?
+        .into_iter()
+        .filter(|path| path.extension().is_some_and(|ext| ext == "rs"))
+        .collect::<Vec<_>>();
     super::checked_command(
         Command::new("rustfmt")
             .current_dir(temporary.path())
             .args(["--edition", "2024"])
-            .arg(staging.join("mod.rs")),
+            .args(&sources),
     )?;
     files(&staging)?
         .into_iter()

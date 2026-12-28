@@ -76,7 +76,7 @@ impl TryFrom<ResourceMethod> for MethodFragment {
                 ));
             }
             arguments.push(quote!(#name: #ty));
-            fields.push(quote!(#field: #name));
+            fields.push(if field == name { quote!(#field) } else { quote!(#field: #name) });
         }
         Ok(Self {
             name,
@@ -91,6 +91,10 @@ impl TryFrom<ResourceMethod> for MethodFragment {
 
 pub(super) fn resource_tokens(resource: Resource) -> Result<TokenStream, rrgen::Error> {
     let name: syn::Ident = syn::parse_str(&resource.name).map_err(syntax_error)?;
+    // The facade links back to its module, whose documentation indexes the
+    // operations and the client accessors.
+    let facade_doc = "Operations on this resource. See the [module documentation](self) for the \
+                      available operations and how to reach them.";
     let methods = resource
         .methods
         .into_iter()
@@ -109,13 +113,21 @@ pub(super) fn resource_tokens(resource: Resource) -> Result<TokenStream, rrgen::
         if !names.insert(name.to_string().trim_start_matches("r#").into()) {
             return Err(rrgen::Error::Message("duplicate or reserved resource accessor".into()));
         }
+        // The child module is a sibling of this facade, so a relative link
+        // resolves within the parent resource's module.
+        let doc = format!(
+            "Access the child [`{}`]({}::{}) resource.",
+            accessor.facade, name, accessor.facade
+        );
         accessors.push(quote! {
+            #[doc = #doc]
             pub fn #name(&self) -> #ty<'a, ClientService> {
                 #ty::new(self.client)
             }
         });
     }
     Ok(quote! {
+        #[doc = #facade_doc]
         pub struct #name<'a, ClientService> { client: &'a crate::client::PolarClient<ClientService> }
         impl<'a, ClientService> #name<'a, ClientService> {
             pub(crate) fn new(client: &'a crate::client::PolarClient<ClientService>) -> Self { Self { client } }
@@ -152,11 +164,11 @@ mod tests {
                         description: Some(
                             "Get an organization.\n\nRequired scopes: `organizations:read`.".into(),
                         ),
-                        operation_type: "crate::models::organizations::GetOrganization".into(),
+                        operation_type: "crate::organizations::GetOrganization".into(),
                         arguments: vec![Argument {
                             name: "organization_id".into(),
                             field: "id".into(),
-                            rust_type: "crate::models::common::OrganizationId".into(),
+                            rust_type: "crate::common::OrganizationId".into(),
                         }],
                         has_params: false,
                         optional_payload: false,
@@ -164,7 +176,7 @@ mod tests {
                     ResourceMethod {
                         name: "list".into(),
                         description: Some("List organizations.".into()),
-                        operation_type: "crate::models::organizations::ListOrganizations".into(),
+                        operation_type: "crate::organizations::ListOrganizations".into(),
                         arguments: vec![],
                         has_params: true,
                         optional_payload: false,
@@ -172,11 +184,11 @@ mod tests {
                     ResourceMethod {
                         name: "create".into(),
                         description: None,
-                        operation_type: "crate::models::organizations::CreateOrganization".into(),
+                        operation_type: "crate::organizations::CreateOrganization".into(),
                         arguments: vec![Argument {
                             name: "body".into(),
                             field: "payload".into(),
-                            rust_type: "crate::models::organizations::OrganizationCreate".into(),
+                            rust_type: "crate::organizations::OrganizationCreate".into(),
                         }],
                         has_params: false,
                         optional_payload: false,
@@ -184,18 +196,17 @@ mod tests {
                     ResourceMethod {
                         name: "update".into(),
                         description: None,
-                        operation_type: "crate::models::organizations::UpdateOrganization".into(),
+                        operation_type: "crate::organizations::UpdateOrganization".into(),
                         arguments: vec![
                             Argument {
                                 name: "organization_id".into(),
                                 field: "id".into(),
-                                rust_type: "crate::models::common::OrganizationId".into(),
+                                rust_type: "crate::common::OrganizationId".into(),
                             },
                             Argument {
                                 name: "payload".into(),
                                 field: "payload".into(),
-                                rust_type: "crate::models::organizations::OrganizationUpdate"
-                                    .into(),
+                                rust_type: "crate::organizations::OrganizationUpdate".into(),
                             },
                         ],
                         has_params: false,
@@ -216,17 +227,17 @@ mod tests {
                 methods: vec![ResourceMethod {
                     name: "confirm".into(),
                     description: None,
-                    operation_type: "crate::models::checkouts::ConfirmCheckout".into(),
+                    operation_type: "crate::checkouts::ConfirmCheckout".into(),
                     arguments: vec![
                         Argument {
                             name: "checkout_id".into(),
                             field: "id".into(),
-                            rust_type: "crate::models::common::CheckoutId".into(),
+                            rust_type: "crate::common::CheckoutId".into(),
                         },
                         Argument {
                             name: "params".into(),
                             field: "params".into(),
-                            rust_type: "crate::models::checkouts::ConfirmCheckoutParams".into(),
+                            rust_type: "crate::checkouts::ConfirmCheckoutParams".into(),
                         },
                     ],
                     has_params: false,
@@ -246,12 +257,13 @@ mod tests {
                 accessors: vec![
                     ResourceAccessor {
                         name: "customers".into(),
-                        rust_type: "crate::models::customer_portal::customers::Customers".into(),
+                        rust_type: "crate::customer_portal::customers::Customers".into(),
+                        facade: "Customers".into(),
                     },
                     ResourceAccessor {
                         name: "subscriptions".into(),
-                        rust_type: "crate::models::customer_portal::subscriptions::Subscriptions"
-                            .into(),
+                        rust_type: "crate::customer_portal::subscriptions::Subscriptions".into(),
+                        facade: "Subscriptions".into(),
                     },
                 ],
             },

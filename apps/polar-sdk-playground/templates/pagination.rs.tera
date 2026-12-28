@@ -1,5 +1,6 @@
-to: models/pagination.rs
+to: pagination.rs
 ---
+//! Pagination envelopes and the page limit type.
 use std::num::NonZeroU64;
 
 use derive_more::{Deref, Display};
@@ -47,7 +48,7 @@ impl TryFrom<u8> for PageLimit {
     type Error = PageLimitValidationError;
 
     fn try_from(value: u8) -> Result<Self, Self::Error> {
-        if value < {{ minimum }} || value > {{ maximum }} {
+        if !({{ minimum }}..={{ maximum }}).contains(&value) {
             return Err(PageLimitValidationError(value));
         }
 

@@ -1,6 +1,7 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+///Operations on this resource. See the [module documentation](self) for the available operations and how to reach them.
 pub struct Organizations<'a, ClientService> {
     client: &'a crate::client::PolarClient<ClientService>,
 }
@@ -14,19 +15,17 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///Required scopes: `organizations:read`.
     pub fn get(
         &self,
-        organization_id: crate::models::common::OrganizationId,
-    ) -> crate::models::organizations::GetOrganization<'a, ClientService> {
-        crate::models::organizations::GetOrganization {
+        organization_id: crate::common::OrganizationId,
+    ) -> crate::organizations::GetOrganization<'a, ClientService> {
+        crate::organizations::GetOrganization {
             client: self.client,
             options: crate::client::RequestOptions::default(),
             id: organization_id,
         }
     }
     ///List organizations.
-    pub fn list(
-        &self,
-    ) -> crate::models::organizations::ListOrganizations<'a, ClientService> {
-        crate::models::organizations::ListOrganizations {
+    pub fn list(&self) -> crate::organizations::ListOrganizations<'a, ClientService> {
+        crate::organizations::ListOrganizations {
             client: self.client,
             options: crate::client::RequestOptions::default(),
             params: None,
@@ -34,9 +33,9 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     }
     pub fn create(
         &self,
-        body: crate::models::organizations::OrganizationCreate,
-    ) -> crate::models::organizations::CreateOrganization<'a, ClientService> {
-        crate::models::organizations::CreateOrganization {
+        body: crate::organizations::OrganizationCreate,
+    ) -> crate::organizations::CreateOrganization<'a, ClientService> {
+        crate::organizations::CreateOrganization {
             client: self.client,
             options: crate::client::RequestOptions::default(),
             payload: body,
@@ -44,14 +43,14 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     }
     pub fn update(
         &self,
-        organization_id: crate::models::common::OrganizationId,
-        payload: crate::models::organizations::OrganizationUpdate,
-    ) -> crate::models::organizations::UpdateOrganization<'a, ClientService> {
-        crate::models::organizations::UpdateOrganization {
+        organization_id: crate::common::OrganizationId,
+        payload: crate::organizations::OrganizationUpdate,
+    ) -> crate::organizations::UpdateOrganization<'a, ClientService> {
+        crate::organizations::UpdateOrganization {
             client: self.client,
             options: crate::client::RequestOptions::default(),
             id: organization_id,
-            payload: payload,
+            payload,
         }
     }
 }

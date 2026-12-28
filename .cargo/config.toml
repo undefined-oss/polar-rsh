@@ -2,7 +2,7 @@
 sdkgen = "run -p sdkgen --"
 
 [target.'cfg(all())']
-rustflags = ["-Znext-solver"]
+rustflags = ["-Zunstable-options", "--jobs-frontend=8", "-Znext-solver"]
 
 [target.'cfg(all(target_os = "linux", target_env = "gnu"))']
 linker = "gcc"

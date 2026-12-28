@@ -1,5 +1,6 @@
 to: {{ module_path }}
 ---
+{{ docs }}
 use http_body_util::BodyExt;
 use crate::client::{PolarClient, RequestBody, RequestOptions};
 use crate::error::{BuildRequestError, RequestFailure};

@@ -35,6 +35,6 @@ pub fn generate_pagination(
     }
     let result = rrgen::RRgen::with_working_dir(staging_dir)
         .generate(TEMPLATE, &serde_json::to_value(config)?)?;
-    super::format_rust_file(&staging_dir.join("models/pagination.rs"))?;
+    super::format_rust_file(&staging_dir.join("pagination.rs"))?;
     Ok(result)
 }

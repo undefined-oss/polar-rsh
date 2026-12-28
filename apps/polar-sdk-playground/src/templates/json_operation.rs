@@ -31,20 +31,20 @@ mod tests {
             ("operation_json_patch_optional", PayloadMethod::Patch, false),
             ("operation_json_put", PayloadMethod::Put, true),
         ] {
-            assert_generated(snapshot, "models/customers/save.rs", |output| {
+            assert_generated(snapshot, "customers/save.rs", |output| {
                 let mut operation = definition(
                     "SaveCustomer",
                     "/v1/customers",
-                    ResponseBody::Json("crate::models::customers::types::Customer".into()),
+                    ResponseBody::Json("crate::customers::types::Customer".into()),
                 );
                 operation.successes[0].status = 201;
                 generate_json_operation(
                     output,
-                    "models/customers/save.rs",
+                    "customers/save.rs",
                     operation,
                     method,
                     RequestPayload {
-                        rust_type: "crate::models::customers::types::CustomerCreate".into(),
+                        rust_type: "crate::customers::types::CustomerCreate".into(),
                         required,
                     },
                 )

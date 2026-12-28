@@ -2,8 +2,13 @@
 
 use std::path::Path;
 
-pub use super::operation::{ErrorResponse, OperationDefinition as GetOperation, PathParameter};
+pub use super::operation::OperationDefinition as GetOperation;
+// Re-exported for the snapshot tests below; the generator dispatches GET
+// operations through `bodyless_operation`, so this facade is test-only.
+#[cfg(test)]
+use super::operation::{ErrorResponse, PathParameter};
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn generate_get_operation(
     staging_dir: &Path,
     module_path: &str,
@@ -31,11 +36,11 @@ mod tests {
 
     #[test]
     fn get_paths_and_typed_errors() -> TestResult {
-        assert_generated("operation_get", "models/customers/get.rs", |output| {
+        assert_generated("operation_get", "customers/get.rs", |output| {
             let mut operation = definition(
                 "GetCustomer",
                 "/v1/organizations/{organization_id}/customers/external/{external_id}",
-                ResponseBody::Json("crate::models::customers::types::Customer".into()),
+                ResponseBody::Json("crate::customers::types::Customer".into()),
             );
             operation.description =
                 Some("Get a customer by external ID.\n\nRequired scopes: `customers:read`.".into());
@@ -43,7 +48,7 @@ mod tests {
                 PathParameter {
                     name: "organization_id".into(),
                     rust_name: "organization_id".into(),
-                    rust_type: "crate::models::common::OrganizationId".into(),
+                    rust_type: "crate::common::OrganizationId".into(),
                     percent_encode: false,
                 },
                 PathParameter {
@@ -62,42 +67,36 @@ mod tests {
             operation.errors = vec![
                 ErrorResponse {
                     status: 401,
-                    error: api_error("Unauthorized", "crate::models::common::errors::Unauthorized"),
+                    error: api_error("Unauthorized", "crate::common::errors::Unauthorized"),
                 },
                 ErrorResponse {
                     status: 403,
-                    error: api_error("Unauthorized", "crate::models::common::errors::Unauthorized"),
+                    error: api_error("Unauthorized", "crate::common::errors::Unauthorized"),
                 },
                 ErrorResponse {
                     status: 404,
-                    error: api_error("NotFound", "crate::models::common::errors::NotFound"),
+                    error: api_error("NotFound", "crate::common::errors::NotFound"),
                 },
                 ErrorResponse {
                     status: 422,
-                    error: api_error(
-                        "Validation",
-                        "crate::models::common::errors::HTTPValidationError",
-                    ),
+                    error: api_error("Validation", "crate::common::errors::HTTPValidationError"),
                 },
                 ErrorResponse {
                     status: 422,
-                    error: api_error(
-                        "InvalidRequest",
-                        "crate::models::common::errors::InvalidRequest",
-                    ),
+                    error: api_error("InvalidRequest", "crate::common::errors::InvalidRequest"),
                 },
             ];
             operation.untyped_errors = vec![429, 503];
-            generate_get_operation(output, "models/customers/get.rs", operation)
+            generate_get_operation(output, "customers/get.rs", operation)
         })
     }
 
     #[test]
     fn binary_response() -> TestResult {
-        assert_generated("operation_binary", "models/orders/download.rs", |output| {
+        assert_generated("operation_binary", "orders/download.rs", |output| {
             generate_get_operation(
                 output,
-                "models/orders/download.rs",
+                "orders/download.rs",
                 definition(
                     "DownloadInvoice",
                     "/v1/invoices/download",
@@ -109,7 +108,7 @@ mod tests {
 
     #[test]
     fn multiple_success_statuses() -> TestResult {
-        assert_generated("operation_success_statuses", "models/orders/receipt.rs", |output| {
+        assert_generated("operation_success_statuses", "orders/receipt.rs", |output| {
             let mut operation =
                 definition("GetReceipt", "/v1/receipts", ResponseBody::Json("String".into()));
             operation.successes[0].description = Some("The receipt is ready.".into());
@@ -118,13 +117,13 @@ mod tests {
                 description: Some("The receipt is being generated.".into()),
                 body: ResponseBody::Empty,
             });
-            generate_get_operation(output, "models/orders/receipt.rs", operation)
+            generate_get_operation(output, "orders/receipt.rs", operation)
         })
     }
 
     #[test]
     fn required_query_parameters() -> TestResult {
-        assert_generated("operation_required_query", "models/oauth2/authorize.rs", |output| {
+        assert_generated("operation_required_query", "oauth2/authorize.rs", |output| {
             let mut operation = definition(
                 "Authorize",
                 "/v1/oauth2/authorize",
@@ -147,7 +146,7 @@ mod tests {
                 sort_type: None,
                 sorting_description: None,
             });
-            generate_get_operation(output, "models/oauth2/authorize.rs", operation)
+            generate_get_operation(output, "oauth2/authorize.rs", operation)
         })
     }
 }

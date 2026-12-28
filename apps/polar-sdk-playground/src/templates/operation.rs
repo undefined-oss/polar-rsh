@@ -71,12 +71,13 @@ pub(super) fn generate_operation(
         return Err(rrgen::Error::Message("operations require a relative Rust file path".into()));
     }
     let fragment = fragments::Operation::new(definition, request)?;
-    let file = syn::parse2(fragment.into_token_stream()).map_err(syntax_error)?;
+    let mut file = syn::parse2(fragment.into_token_stream()).map_err(syntax_error)?;
+    document_operation_items(&mut file, module_path);
     let mut tera = tera::Tera::default();
     tera.autoescape_on(vec![]);
     rrgen::RRgen::with_working_dir(staging_dir).add_template_engine(tera).generate(
         include_str!("../../templates/operation.rs.tera"),
-        &serde_json::json!({"module_path": serde_json::to_string(module_path)?, "declarations": super::format_rust(file)}),
+        &serde_json::json!({"module_path": serde_json::to_string(module_path)?, "declarations": super::format_rust(file), "docs": super::submodule_docs(module_path, "operation")}),
     )
 }
 
@@ -85,6 +86,38 @@ pub(super) enum Request {
     Json { method: PayloadMethod, payload: RequestPayload },
     Form { method: PayloadMethod, payload: RequestPayload },
     List(super::list_operation::ListConfig),
+}
+
+/// Document the operation's parameter and error types, which have no schema
+/// description of their own.
+fn document_operation_items(file: &mut syn::File, module_path: &str) {
+    let resource = super::owning_resource(module_path);
+    let method = std::path::Path::new(module_path)
+        .file_stem()
+        .and_then(|name| name.to_str())
+        .unwrap_or_default();
+    for item in &mut file.items {
+        let (ident, attrs) = match item {
+            syn::Item::Struct(item) => (&item.ident, &mut item.attrs),
+            syn::Item::Enum(item) => (&item.ident, &mut item.attrs),
+            _ => continue,
+        };
+        if attrs.iter().any(|attr| attr.meta.path().is_ident("doc")) {
+            continue;
+        }
+        let doc = match ident.to_string() {
+            name if name.ends_with("Params") => {
+                format!(
+                    "Parameters accepted by the `{method}` operation on the `{resource}` resource."
+                )
+            }
+            name if name.ends_with("Error") => {
+                format!("Errors returned by the `{method}` operation on the `{resource}` resource.")
+            }
+            _ => continue,
+        };
+        attrs.insert(0, syn::parse_quote!(#[doc = #doc]));
+    }
 }
 
 #[cfg(test)]

@@ -21,7 +21,11 @@ impl ToTokens for ModelFragment {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let Self { name, docs, default, error, fields } = self;
         let required_name = self.required_name();
-        let required = required_name.as_ref().map(|name| RequiredFields { name, fields });
+        let required = required_name.as_ref().map(|required| RequiredFields {
+            model: name,
+            name: required,
+            fields,
+        });
         let constructor = Constructor {
             required_name: required_name.as_ref(),
             fields,
@@ -149,11 +153,11 @@ impl Presence {
         match self {
             Self::Required => quote!(),
             Self::RequiredNullable => quote! {
-                #[serde(deserialize_with = "crate::models::common::serde_helpers::deserialize_required_nullable")]
+                #[serde(deserialize_with = "crate::common::serde_helpers::deserialize_required_nullable")]
             },
             Self::Optional => quote! {
                 #[serde(default, skip_serializing_if = "Option::is_none",
-                    deserialize_with = "crate::models::common::serde_helpers::deserialize_optional_value")]
+                    deserialize_with = "crate::common::serde_helpers::deserialize_optional_value")]
             },
             Self::OptionalNullable => quote! {
                 #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]

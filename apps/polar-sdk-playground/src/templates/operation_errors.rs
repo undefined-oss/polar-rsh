@@ -6,6 +6,9 @@ use quote::ToTokens;
 
 mod fragments;
 
+// Rendered only by the test facade below; live generation composes these
+// declarations through `operation` instead.
+#[cfg_attr(not(test), allow(dead_code))]
 const TEMPLATE: &str = include_str!("../../templates/operation_errors.rs.tera");
 
 pub struct OperationErrors {
@@ -31,6 +34,7 @@ pub(super) fn error_tokens(
     Ok(fragments::OperationErrorsFragment::try_from(definition)?.into_token_stream())
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 pub fn generate_operation_errors(
     staging_dir: &Path,
     module_path: &str,
@@ -65,19 +69,16 @@ mod tests {
 
     #[test]
     fn standalone_errors() -> TestResult {
-        assert_generated("operation_errors", "models/customers/errors.rs", |output| {
+        assert_generated("operation_errors", "customers/errors.rs", |output| {
             generate_operation_errors(
                 output,
-                "models/customers/errors.rs",
+                "customers/errors.rs",
                 OperationErrors {
                     operation: "CreateCustomer".into(),
                     description: Some("Failures returned while creating a customer.".into()),
                     api_errors: vec![
-                        api_error(
-                            "Validation",
-                            "crate::models::common::errors::HTTPValidationError",
-                        ),
-                        api_error("Conflict", "crate::models::common::errors::Conflict"),
+                        api_error("Validation", "crate::common::errors::HTTPValidationError"),
+                        api_error("Conflict", "crate::common::errors::Conflict"),
                     ],
                 },
             )

@@ -21,15 +21,15 @@ pub enum CreateCustomerError<TransportError> {
     Timeout(#[source] tokio::time::error::Elapsed),
     ///The API returned Validation.
     #[error("{message}: {0}", message = "Validation")]
-    Validation(#[source] crate::models::common::errors::HTTPValidationError),
+    Validation(#[source] crate::common::errors::HTTPValidationError),
     ///The API returned Conflict.
     #[error("{message}: {0}", message = "Conflict")]
-    Conflict(#[source] crate::models::common::errors::Conflict),
+    Conflict(#[source] crate::common::errors::Conflict),
 }
 pub(super) type CreateCustomerErrors = (
     crate::error::RequestFailure,
-    crate::models::common::errors::HTTPValidationError,
-    crate::models::common::errors::Conflict,
+    crate::common::errors::HTTPValidationError,
+    crate::common::errors::Conflict,
 );
 impl<T> From<eros::ErrorUnion<CreateCustomerErrors>> for CreateCustomerError<T> {
     fn from(error: eros::ErrorUnion<CreateCustomerErrors>) -> Self {

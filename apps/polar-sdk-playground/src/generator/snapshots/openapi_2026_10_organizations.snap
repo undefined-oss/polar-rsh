@@ -2,24 +2,33 @@
 source: apps/polar-sdk-playground/src/generator.rs
 input_file: apps/polar-sdk-playground/src/2026-10.openapi.json
 ---
+//! Operations and data types for the `organizations` resource.
+//!
+//! The entry point is [`Organizations`], reached through the accessors on
+//! [`PolarClient`](super::client::PolarClient), for example
+//! `client.organizations().create()`.
+//!
+//! # Operations
+//!
+//! - [`create`](create) — Create an organization.
+//! - [`get`](get) — Get an organization by ID.
+//! - [`list`](list) — List organizations.
+//! - [`update`](update) — Update an organization.
 pub mod create;
 pub mod enums;
 pub mod get;
-pub mod list_organizations;
+pub mod list;
 pub mod newtypes;
 pub mod types;
 pub mod unions;
 pub mod update;
 
 pub use self::create::*;
-pub use self::enums::*;
 pub use self::get::*;
-pub use self::list_organizations::*;
-pub use self::newtypes::*;
-pub use self::types::*;
-pub use self::unions::*;
+pub use self::list::*;
 pub use self::update::*;
 
+///Operations on this resource. See the [module documentation](self) for the available operations and how to reach them.
 pub struct Organizations<'a, ClientService> {
     client: &'a crate::client::PolarClient<ClientService>,
 }
@@ -31,39 +40,44 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///Create an organization.
     ///
     ///**Scopes**: `organizations:write`
+    ///
+    ///**Token subjects**: `Agent` `User`
     pub fn create(
         &self,
-        payload: crate::models::organizations::types::OrganizationCreate,
-    ) -> crate::models::organizations::OrganizationsCreate<'a, ClientService> {
-        crate::models::organizations::OrganizationsCreate {
+        payload: crate::organizations::types::OrganizationCreate,
+    ) -> crate::organizations::OrganizationsCreate<'a, ClientService> {
+        crate::organizations::OrganizationsCreate {
             client: self.client,
             options: crate::client::RequestOptions::default(),
-            payload: payload,
+            payload,
         }
     }
     ///Get an organization by ID.
     ///
     ///**Scopes**: `organizations:read` `organizations:write`
+    ///
+    ///**Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    ///**Attributes**: idempotent, read-only
     pub fn get(
         &self,
-        id: crate::models::common::ids::OrganizationId,
-    ) -> crate::models::organizations::OrganizationsGet<'a, ClientService> {
-        crate::models::organizations::OrganizationsGet {
+        id: crate::common::ids::OrganizationId,
+    ) -> crate::organizations::OrganizationsGet<'a, ClientService> {
+        crate::organizations::OrganizationsGet {
             client: self.client,
             options: crate::client::RequestOptions::default(),
-            id: id,
+            id,
         }
     }
     ///List organizations.
     ///
     ///**Scopes**: `organizations:read` `organizations:write`
-    pub fn list_organizations(
-        &self,
-    ) -> crate::models::organizations::OrganizationsListOrganizations<
-        'a,
-        ClientService,
-    > {
-        crate::models::organizations::OrganizationsListOrganizations {
+    ///
+    ///**Token subjects**: `Agent` `Organization` `Platform` `User`
+    ///
+    ///**Attributes**: idempotent, read-only
+    pub fn list(&self) -> crate::organizations::OrganizationsList<'a, ClientService> {
+        crate::organizations::OrganizationsList {
             client: self.client,
             options: crate::client::RequestOptions::default(),
             params: None,
@@ -72,16 +86,18 @@ impl<'a, ClientService> Organizations<'a, ClientService> {
     ///Update an organization.
     ///
     ///**Scopes**: `organizations:write`
+    ///
+    ///**Token subjects**: `Agent` `Organization` `Platform` `User`
     pub fn update(
         &self,
-        id: crate::models::common::ids::OrganizationId,
-        payload: crate::models::organizations::types::OrganizationUpdate,
-    ) -> crate::models::organizations::OrganizationsUpdate<'a, ClientService> {
-        crate::models::organizations::OrganizationsUpdate {
+        id: crate::common::ids::OrganizationId,
+        payload: crate::organizations::types::OrganizationUpdate,
+    ) -> crate::organizations::OrganizationsUpdate<'a, ClientService> {
+        crate::organizations::OrganizationsUpdate {
             client: self.client,
             options: crate::client::RequestOptions::default(),
-            id: id,
-            payload: payload,
+            id,
+            payload,
         }
     }
 }

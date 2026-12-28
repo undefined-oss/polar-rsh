@@ -21,7 +21,11 @@ impl ToTokens for ModelFragment {
     fn to_tokens(&self, tokens: &mut TokenStream) {
         let Self { name, docs, default, error, fields } = self;
         let required_name = self.required_name();
-        let required = required_name.as_ref().map(|name| RequiredFields { name, fields });
+        let required = required_name.as_ref().map(|required| RequiredFields {
+            model: name,
+            name: required,
+            fields,
+        });
         let constructor = Constructor {
             required_name: required_name.as_ref(),
             fields,
@@ -34,6 +38,7 @@ impl ToTokens for ModelFragment {
             #required
             #docs
             #[derive(Debug, Clone, serde::Deserialize, serde::Serialize)]
+            #[allow(clippy::type_complexity)] // monostate expands literal schema types.
             #deny_unknown
             #default
             #error
@@ -41,6 +46,7 @@ impl ToTokens for ModelFragment {
                 #(#fields)*
             }
 
+            #[allow(clippy::type_complexity)] // Literal schema types also appear in setters.
             impl #name {
                 #constructor
                 #(#setters)*
@@ -83,7 +89,7 @@ impl FieldFragment {
     pub(super) fn declaration(&self, public: bool) -> TokenStream {
         let Self { name, wire_name, docs, ty, serde, .. } = self;
         let visibility = public.then(|| quote!(pub));
-        let rename = (!self.presence.is_flattened() && name.unraw().to_string() != *wire_name)
+        let rename = (!self.presence.is_flattened() && name.unraw() != wire_name)
             .then(|| quote!(#[serde(rename = #wire_name)]));
         quote! {
             #docs
@@ -147,11 +153,11 @@ impl Presence {
         match self {
             Self::Required => quote!(),
             Self::RequiredNullable => quote! {
-                #[serde(deserialize_with = "crate::models::common::serde_helpers::deserialize_required_nullable")]
+                #[serde(deserialize_with = "crate::common::serde_helpers::deserialize_required_nullable")]
             },
             Self::Optional => quote! {
                 #[serde(default, skip_serializing_if = "Option::is_none",
-                    deserialize_with = "crate::models::common::serde_helpers::deserialize_optional_value")]
+                    deserialize_with = "crate::common::serde_helpers::deserialize_optional_value")]
             },
             Self::OptionalNullable => quote! {
                 #[serde(default, skip_serializing_if = "presence_rs::Presence::is_absent")]
@@ -206,7 +212,9 @@ impl TryFrom<Model> for ModelFragment {
 
     fn try_from(model: Model) -> Result<Self, Self::Error> {
         let name = syn::parse_str(&model.name).map_err(syntax_error)?;
-        if model.derive_default && model.fields.iter().any(|field| field.required) {
+        if model.derive_default
+            && model.fields.iter().any(|field| field.required && !field.constant)
+        {
             return Err(rrgen::Error::Message(format!(
                 "model {name}: Default requires all fields to be optional"
             )));

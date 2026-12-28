@@ -47,10 +47,10 @@ pub fn collect_models(
             .and_then(|domains| domains.first())
             .map(String::as_str)
             .unwrap_or("common");
-        destinations.insert(name.clone(), format!("models/{domain}/types.rs"));
+        destinations.insert(name.clone(), format!("{domain}/types.rs"));
         type_paths.insert(
             name.clone(),
-            format!("crate::models::{domain}::types::{}", name.to_upper_camel_case()),
+            format!("crate::{domain}::types::{}", name.to_upper_camel_case()),
         );
     }
     let union_schemas = unions::collect(schemas, &destinations, spec, document)?;

@@ -24,7 +24,7 @@ pub fn generate(source: &str, output_dir: &Path) -> Result<(), Box<dyn Error>> {
         }
     }
     let mut model_files: BTreeSet<String> =
-        ["models/common/ids.rs".into(), "models/common/serde_helpers.rs".into()].into();
+        ["common/ids.rs".into(), "common/serde_helpers.rs".into()].into();
     model_files.extend(
         enums
             .modules
@@ -38,17 +38,19 @@ pub fn generate(source: &str, output_dir: &Path) -> Result<(), Box<dyn Error>> {
     );
 
     let id_count = ids.ids.len();
+    // Remove the retired `models` directory from earlier layouts so stale
+    // files do not linger next to the flat resource modules.
+    let retired = output_dir.join("models");
+    if retired.is_dir() {
+        fs::remove_dir_all(&retired)?;
+    }
     templates::uuid_ids::generate_uuid_ids(output_dir, ids.ids)?;
     fs::write(
         output_dir.join("uuid-mappings.json"),
         serde_json::to_string_pretty(&ids.type_paths)?,
     )?;
     println!("Resolved {} UUID schema mappings", ids.type_paths.len());
-    println!(
-        "Generated {} UUID types in {}",
-        id_count,
-        output_dir.join("models/common/ids.rs").display()
-    );
+    println!("Generated {} UUID types in {}", id_count, output_dir.join("common/ids.rs").display());
 
     templates::client::generate_client(
         output_dir,
@@ -66,12 +68,12 @@ pub fn generate(source: &str, output_dir: &Path) -> Result<(), Box<dyn Error>> {
     println!("Generated {}", output_dir.join("query.rs").display());
 
     templates::serde_helpers::generate_serde_helpers(output_dir)?;
-    println!("Generated {}", output_dir.join("models/common/serde_helpers.rs").display());
+    println!("Generated {}", output_dir.join("common/serde_helpers.rs").display());
 
     if let Some(config) = page_limit {
-        model_files.insert("models/pagination.rs".into());
+        model_files.insert("pagination.rs".into());
         templates::pagination::generate_pagination(output_dir, config)?;
-        println!("Generated {}", output_dir.join("models/pagination.rs").display());
+        println!("Generated {}", output_dir.join("pagination.rs").display());
     }
 
     println!(
@@ -79,7 +81,7 @@ pub fn generate(source: &str, output_dir: &Path) -> Result<(), Box<dyn Error>> {
         enums.modules.values().map(Vec::len).sum::<usize>()
     );
     // Remove enum and newtype modules no longer emitted by this schema.
-    for entry in fs::read_dir(output_dir.join("models"))? {
+    for entry in fs::read_dir(output_dir)? {
         let entry = entry?;
         if !entry.file_type()?.is_dir() {
             continue;
@@ -128,7 +130,7 @@ pub fn generate(source: &str, output_dir: &Path) -> Result<(), Box<dyn Error>> {
         model_catalog.type_paths.len(),
         model_catalog.deferred.len()
     );
-    for entry in fs::read_dir(output_dir.join("models"))? {
+    for entry in fs::read_dir(output_dir)? {
         let entry = entry?;
         if !entry.file_type()?.is_dir() {
             continue;
@@ -158,11 +160,11 @@ pub fn generate(source: &str, output_dir: &Path) -> Result<(), Box<dyn Error>> {
     }
     if model_catalog
         .unions
-        .get("models/webhooks/events.rs")
+        .get("webhooks/events.rs")
         .is_some_and(|unions| unions.iter().any(|union| union.name == "WebhookPayload"))
     {
         templates::webhooks::generate_verification(output_dir)?;
-        model_files.insert("models/webhooks/verification.rs".into());
+        model_files.insert("webhooks/verification.rs".into());
     }
     for (module_path, definitions) in model_catalog.unions {
         templates::unions::generate_unions(output_dir, &module_path, definitions)?;
@@ -223,9 +225,9 @@ pub fn generate(source: &str, output_dir: &Path) -> Result<(), Box<dyn Error>> {
             }
         }
     }
-    templates::modules::generate_modules(output_dir, "models", &model_files, operations.resources)?;
-    println!("Generated {}", output_dir.join("models.rs").display());
-    templates::modules::generate_library(output_dir)?;
+    let modules =
+        templates::modules::generate_modules(output_dir, &model_files, operations.resources)?;
+    templates::modules::generate_library(output_dir, &client.version, &modules)?;
 
     Ok(())
 }

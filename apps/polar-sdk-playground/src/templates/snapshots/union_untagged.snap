@@ -1,7 +1,10 @@
 ---
 source: apps/polar-sdk-playground/src/templates.rs
 ---
+//! Union types of the `common` resource.
+
 ///A value supplied as text or an integer.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, serde::Serialize, serde::Deserialize)]
 #[serde(untagged)]
 pub enum TextOrInteger {

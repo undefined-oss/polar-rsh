@@ -194,131 +194,127 @@ impl<ClientService> PolarClient<ClientService> {
             .body(RequestBody::new(body.unwrap_or_default()))
             .map_err(BuildRequestError::from)
     }
-    /// Access benefit_grants operations borrowing this client.
+    /// Access benefit_grants operations borrowing this client: [`BenefitGrants`](super::benefit_grants::BenefitGrants).
     pub fn benefit_grants(
         &self,
-    ) -> crate::models::benefit_grants::BenefitGrants<'_, ClientService> {
-        crate::models::benefit_grants::BenefitGrants::new(self)
+    ) -> crate::benefit_grants::BenefitGrants<'_, ClientService> {
+        crate::benefit_grants::BenefitGrants::new(self)
     }
-    /// Access benefits operations borrowing this client.
-    pub fn benefits(&self) -> crate::models::benefits::Benefits<'_, ClientService> {
-        crate::models::benefits::Benefits::new(self)
+    /// Access benefits operations borrowing this client: [`Benefits`](super::benefits::Benefits).
+    pub fn benefits(&self) -> crate::benefits::Benefits<'_, ClientService> {
+        crate::benefits::Benefits::new(self)
     }
-    /// Access checkout_links operations borrowing this client.
+    /// Access checkout_links operations borrowing this client: [`CheckoutLinks`](super::checkout_links::CheckoutLinks).
     pub fn checkout_links(
         &self,
-    ) -> crate::models::checkout_links::CheckoutLinks<'_, ClientService> {
-        crate::models::checkout_links::CheckoutLinks::new(self)
+    ) -> crate::checkout_links::CheckoutLinks<'_, ClientService> {
+        crate::checkout_links::CheckoutLinks::new(self)
     }
-    /// Access checkouts operations borrowing this client.
-    pub fn checkouts(&self) -> crate::models::checkouts::Checkouts<'_, ClientService> {
-        crate::models::checkouts::Checkouts::new(self)
+    /// Access checkouts operations borrowing this client: [`Checkouts`](super::checkouts::Checkouts).
+    pub fn checkouts(&self) -> crate::checkouts::Checkouts<'_, ClientService> {
+        crate::checkouts::Checkouts::new(self)
     }
-    /// Access custom_fields operations borrowing this client.
+    /// Access custom_fields operations borrowing this client: [`CustomFields`](super::custom_fields::CustomFields).
     pub fn custom_fields(
         &self,
-    ) -> crate::models::custom_fields::CustomFields<'_, ClientService> {
-        crate::models::custom_fields::CustomFields::new(self)
+    ) -> crate::custom_fields::CustomFields<'_, ClientService> {
+        crate::custom_fields::CustomFields::new(self)
     }
-    /// Access customer_meters operations borrowing this client.
+    /// Access customer_meters operations borrowing this client: [`CustomerMeters`](super::customer_meters::CustomerMeters).
     pub fn customer_meters(
         &self,
-    ) -> crate::models::customer_meters::CustomerMeters<'_, ClientService> {
-        crate::models::customer_meters::CustomerMeters::new(self)
+    ) -> crate::customer_meters::CustomerMeters<'_, ClientService> {
+        crate::customer_meters::CustomerMeters::new(self)
     }
-    /// Access customer_portal operations borrowing this client.
+    /// Access customer_portal operations borrowing this client: [`CustomerPortal`](super::customer_portal::CustomerPortal).
     pub fn customer_portal(
         &self,
-    ) -> crate::models::customer_portal::CustomerPortal<'_, ClientService> {
-        crate::models::customer_portal::CustomerPortal::new(self)
+    ) -> crate::customer_portal::CustomerPortal<'_, ClientService> {
+        crate::customer_portal::CustomerPortal::new(self)
     }
-    /// Access customer_seats operations borrowing this client.
+    /// Access customer_seats operations borrowing this client: [`CustomerSeats`](super::customer_seats::CustomerSeats).
     pub fn customer_seats(
         &self,
-    ) -> crate::models::customer_seats::CustomerSeats<'_, ClientService> {
-        crate::models::customer_seats::CustomerSeats::new(self)
+    ) -> crate::customer_seats::CustomerSeats<'_, ClientService> {
+        crate::customer_seats::CustomerSeats::new(self)
     }
-    /// Access customer_sessions operations borrowing this client.
+    /// Access customer_sessions operations borrowing this client: [`CustomerSessions`](super::customer_sessions::CustomerSessions).
     pub fn customer_sessions(
         &self,
-    ) -> crate::models::customer_sessions::CustomerSessions<'_, ClientService> {
-        crate::models::customer_sessions::CustomerSessions::new(self)
+    ) -> crate::customer_sessions::CustomerSessions<'_, ClientService> {
+        crate::customer_sessions::CustomerSessions::new(self)
     }
-    /// Access customers operations borrowing this client.
-    pub fn customers(&self) -> crate::models::customers::Customers<'_, ClientService> {
-        crate::models::customers::Customers::new(self)
+    /// Access customers operations borrowing this client: [`Customers`](super::customers::Customers).
+    pub fn customers(&self) -> crate::customers::Customers<'_, ClientService> {
+        crate::customers::Customers::new(self)
     }
-    /// Access discounts operations borrowing this client.
-    pub fn discounts(&self) -> crate::models::discounts::Discounts<'_, ClientService> {
-        crate::models::discounts::Discounts::new(self)
+    /// Access discounts operations borrowing this client: [`Discounts`](super::discounts::Discounts).
+    pub fn discounts(&self) -> crate::discounts::Discounts<'_, ClientService> {
+        crate::discounts::Discounts::new(self)
     }
-    /// Access disputes operations borrowing this client.
-    pub fn disputes(&self) -> crate::models::disputes::Disputes<'_, ClientService> {
-        crate::models::disputes::Disputes::new(self)
+    /// Access disputes operations borrowing this client: [`Disputes`](super::disputes::Disputes).
+    pub fn disputes(&self) -> crate::disputes::Disputes<'_, ClientService> {
+        crate::disputes::Disputes::new(self)
     }
-    /// Access event_types operations borrowing this client.
-    pub fn event_types(
-        &self,
-    ) -> crate::models::event_types::EventTypes<'_, ClientService> {
-        crate::models::event_types::EventTypes::new(self)
+    /// Access event_types operations borrowing this client: [`EventTypes`](super::event_types::EventTypes).
+    pub fn event_types(&self) -> crate::event_types::EventTypes<'_, ClientService> {
+        crate::event_types::EventTypes::new(self)
     }
-    /// Access events operations borrowing this client.
-    pub fn events(&self) -> crate::models::events::Events<'_, ClientService> {
-        crate::models::events::Events::new(self)
+    /// Access events operations borrowing this client: [`Events`](super::events::Events).
+    pub fn events(&self) -> crate::events::Events<'_, ClientService> {
+        crate::events::Events::new(self)
     }
-    /// Access files operations borrowing this client.
-    pub fn files(&self) -> crate::models::files::Files<'_, ClientService> {
-        crate::models::files::Files::new(self)
+    /// Access files operations borrowing this client: [`Files`](super::files::Files).
+    pub fn files(&self) -> crate::files::Files<'_, ClientService> {
+        crate::files::Files::new(self)
     }
-    /// Access license_keys operations borrowing this client.
-    pub fn license_keys(
-        &self,
-    ) -> crate::models::license_keys::LicenseKeys<'_, ClientService> {
-        crate::models::license_keys::LicenseKeys::new(self)
+    /// Access license_keys operations borrowing this client: [`LicenseKeys`](super::license_keys::LicenseKeys).
+    pub fn license_keys(&self) -> crate::license_keys::LicenseKeys<'_, ClientService> {
+        crate::license_keys::LicenseKeys::new(self)
     }
-    /// Access meters operations borrowing this client.
-    pub fn meters(&self) -> crate::models::meters::Meters<'_, ClientService> {
-        crate::models::meters::Meters::new(self)
+    /// Access meters operations borrowing this client: [`Meters`](super::meters::Meters).
+    pub fn meters(&self) -> crate::meters::Meters<'_, ClientService> {
+        crate::meters::Meters::new(self)
     }
-    /// Access metrics operations borrowing this client.
-    pub fn metrics(&self) -> crate::models::metrics::MetricsResource<'_, ClientService> {
-        crate::models::metrics::MetricsResource::new(self)
+    /// Access metrics operations borrowing this client: [`MetricsResource`](super::metrics::MetricsResource).
+    pub fn metrics(&self) -> crate::metrics::MetricsResource<'_, ClientService> {
+        crate::metrics::MetricsResource::new(self)
     }
-    /// Access oauth2 operations borrowing this client.
-    pub fn oauth2(&self) -> crate::models::oauth2::Oauth2<'_, ClientService> {
-        crate::models::oauth2::Oauth2::new(self)
+    /// Access oauth2 operations borrowing this client: [`Oauth2`](super::oauth2::Oauth2).
+    pub fn oauth2(&self) -> crate::oauth2::Oauth2<'_, ClientService> {
+        crate::oauth2::Oauth2::new(self)
     }
-    /// Access orders operations borrowing this client.
-    pub fn orders(&self) -> crate::models::orders::Orders<'_, ClientService> {
-        crate::models::orders::Orders::new(self)
+    /// Access orders operations borrowing this client: [`Orders`](super::orders::Orders).
+    pub fn orders(&self) -> crate::orders::Orders<'_, ClientService> {
+        crate::orders::Orders::new(self)
     }
-    /// Access organizations operations borrowing this client.
+    /// Access organizations operations borrowing this client: [`Organizations`](super::organizations::Organizations).
     pub fn organizations(
         &self,
-    ) -> crate::models::organizations::Organizations<'_, ClientService> {
-        crate::models::organizations::Organizations::new(self)
+    ) -> crate::organizations::Organizations<'_, ClientService> {
+        crate::organizations::Organizations::new(self)
     }
-    /// Access payments operations borrowing this client.
-    pub fn payments(&self) -> crate::models::payments::Payments<'_, ClientService> {
-        crate::models::payments::Payments::new(self)
+    /// Access payments operations borrowing this client: [`Payments`](super::payments::Payments).
+    pub fn payments(&self) -> crate::payments::Payments<'_, ClientService> {
+        crate::payments::Payments::new(self)
     }
-    /// Access products operations borrowing this client.
-    pub fn products(&self) -> crate::models::products::Products<'_, ClientService> {
-        crate::models::products::Products::new(self)
+    /// Access products operations borrowing this client: [`Products`](super::products::Products).
+    pub fn products(&self) -> crate::products::Products<'_, ClientService> {
+        crate::products::Products::new(self)
     }
-    /// Access refunds operations borrowing this client.
-    pub fn refunds(&self) -> crate::models::refunds::Refunds<'_, ClientService> {
-        crate::models::refunds::Refunds::new(self)
+    /// Access refunds operations borrowing this client: [`Refunds`](super::refunds::Refunds).
+    pub fn refunds(&self) -> crate::refunds::Refunds<'_, ClientService> {
+        crate::refunds::Refunds::new(self)
     }
-    /// Access subscriptions operations borrowing this client.
+    /// Access subscriptions operations borrowing this client: [`Subscriptions`](super::subscriptions::Subscriptions).
     pub fn subscriptions(
         &self,
-    ) -> crate::models::subscriptions::Subscriptions<'_, ClientService> {
-        crate::models::subscriptions::Subscriptions::new(self)
+    ) -> crate::subscriptions::Subscriptions<'_, ClientService> {
+        crate::subscriptions::Subscriptions::new(self)
     }
-    /// Access webhooks operations borrowing this client.
-    pub fn webhooks(&self) -> crate::models::webhooks::Webhooks<'_, ClientService> {
-        crate::models::webhooks::Webhooks::new(self)
+    /// Access webhooks operations borrowing this client: [`Webhooks`](super::webhooks::Webhooks).
+    pub fn webhooks(&self) -> crate::webhooks::Webhooks<'_, ClientService> {
+        crate::webhooks::Webhooks::new(self)
     }
     pub(crate) fn default_timeout(&self) -> Duration {
         self.config.timeout
@@ -389,9 +385,9 @@ impl TryFrom<String> for AccessToken {
     }
 }
 
-impl TryFrom<&str> for AccessToken {
-    type Error = AccessTokenValidationError;
-    fn try_from(value: &str) -> Result<Self, Self::Error> {
+impl core::str::FromStr for AccessToken {
+    type Err = AccessTokenValidationError;
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
         AccessToken::try_new(value)
     }
 }

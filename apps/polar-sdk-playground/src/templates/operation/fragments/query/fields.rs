@@ -18,7 +18,7 @@ pub(super) struct Filter {
 enum Encoding {
     Scalar,
     Repeated,
-    Metadata { ty: Type, variants: Vec<(Ident, bool)> },
+    Metadata { ty: Box<Type>, variants: Vec<(Ident, bool)> },
 }
 
 impl Filter {
@@ -27,7 +27,7 @@ impl Filter {
             QueryEncoding::Scalar => Encoding::Scalar,
             QueryEncoding::Repeated => Encoding::Repeated,
             QueryEncoding::Metadata { value_type, variants } => Encoding::Metadata {
-                ty: syn::parse_str(&value_type).map_err(syntax_error)?,
+                ty: Box::new(syn::parse_str(&value_type).map_err(syntax_error)?),
                 variants: variants
                     .into_iter()
                     .map(|variant| {

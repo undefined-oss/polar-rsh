@@ -14,6 +14,9 @@ pub fn page_limit_config(spec: &oas3::Spec) -> Result<Option<PageLimitConfig>, C
 
     for (path, path_item) in spec.paths.iter().flatten() {
         for (method, operation) in path_item.methods() {
+            if super::naming::is_private(&operation.tags) {
+                continue;
+            }
             // oas3 strips the `x-` prefix from extension keys.
             let pagination = operation.extensions.get("polar-pagination");
             let location = format!("{method:?} {path}");

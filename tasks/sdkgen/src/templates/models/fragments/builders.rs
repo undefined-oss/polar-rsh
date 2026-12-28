@@ -5,18 +5,21 @@ use syn::{Ident, Type};
 use super::{FieldFragment, Presence};
 
 pub(super) struct RequiredFields<'a> {
+    pub model: &'a Ident,
     pub name: &'a Ident,
     pub fields: &'a [FieldFragment],
 }
 
 impl ToTokens for RequiredFields<'_> {
     fn to_tokens(&self, tokens: &mut TokenStream) {
-        let name = self.name;
+        let Self { model, name, .. } = self;
+        let doc = format!("Required fields accepted by [`{model}::new`]({model}::new).");
         let fields = self.fields.iter().filter(|field| field.requires_argument()).map(|field| {
             let FieldFragment { name, ty, docs, .. } = field;
             quote! { #docs pub #name: #ty, }
         });
         tokens.extend(quote! {
+            #[doc = #doc]
             #[derive(Debug, Clone)]
             pub struct #name {
                 #(#fields)*

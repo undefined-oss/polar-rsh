@@ -41,6 +41,9 @@ pub(super) fn discover(document: &Value) -> Result<Scan, ConversionError> {
             let parent = format!("#/paths/{}", escape(path));
             for method in ["get", "post", "put", "patch", "delete", "head", "options", "trace"] {
                 let Some(operation) = item.get(method) else { continue };
+                if super::super::naming::is_private_value(operation) {
+                    continue;
+                }
                 let location = format!("{parent}/{method}");
                 let owner = operation
                     .get("operationId")
@@ -93,29 +96,26 @@ pub(super) fn discover(document: &Value) -> Result<Scan, ConversionError> {
                     }
                 }
                 // An item GET identifies the entity returned for its path ID.
-                if method == "get" && path.ends_with('}') {
-                    if let Some(parameter) = path
+                if method == "get"
+                    && path.ends_with('}')
+                    && let Some(parameter) = path
                         .rsplit('/')
                         .next()
                         .and_then(|part| part.strip_prefix('{'))
                         .and_then(|part| part.strip_suffix('}'))
-                    {
-                        let identity = path_identity(path, parameter);
-                        if let Some(responses) =
-                            operation.get("responses").and_then(Value::as_object)
-                        {
-                            for (status, response) in responses {
-                                if status.starts_with('2') {
-                                    if let Some(schema) =
-                                        response.pointer("/content/application~1json/schema")
-                                    {
-                                        for target in schema_refs(schema) {
-                                            scan.anchors
-                                                .entry(target)
-                                                .or_default()
-                                                .insert(identity.clone());
-                                        }
-                                    }
+                {
+                    let identity = path_identity(path, parameter);
+                    if let Some(responses) = operation.get("responses").and_then(Value::as_object) {
+                        for (status, response) in responses {
+                            if status.starts_with('2')
+                                && let Some(schema) =
+                                    response.pointer("/content/application~1json/schema")
+                            {
+                                for target in schema_refs(schema) {
+                                    scan.anchors
+                                        .entry(target)
+                                        .or_default()
+                                        .insert(identity.clone());
                                 }
                             }
                         }
@@ -154,12 +154,11 @@ pub(super) fn discover(document: &Value) -> Result<Scan, ConversionError> {
         }
     }
     for occurrence in &scan.occurrences {
-        if occurrence.field == "id" {
-            if let Some(entity) = occurrence.description.as_deref().and_then(described_identity) {
-                if scan.entities.contains(&entity) {
-                    scan.anchors.entry(occurrence.owner.clone()).or_default().insert(entity);
-                }
-            }
+        if occurrence.field == "id"
+            && let Some(entity) = occurrence.description.as_deref().and_then(described_identity)
+            && scan.entities.contains(&entity)
+        {
+            scan.anchors.entry(occurrence.owner.clone()).or_default().insert(entity);
         }
     }
     Ok(scan)
@@ -205,14 +204,14 @@ impl Scan {
                     format!("{owner}{}", field.to_upper_camel_case())
                 };
                 self.schema(schema, &child_location, &child_owner, name, None, None);
-                if let Some(entity) = name.strip_suffix("_id") {
-                    if let Some(related) = properties.get(entity) {
-                        for target in schema_refs(related) {
-                            self.anchors
-                                .entry(target)
-                                .or_default()
-                                .insert(entity.to_upper_camel_case());
-                        }
+                if let Some(entity) = name.strip_suffix("_id")
+                    && let Some(related) = properties.get(entity)
+                {
+                    for target in schema_refs(related) {
+                        self.anchors
+                            .entry(target)
+                            .or_default()
+                            .insert(entity.to_upper_camel_case());
                     }
                 }
             }
@@ -295,10 +294,9 @@ fn schema_refs(schema: &Value) -> Vec<String> {
         .get("$ref")
         .and_then(Value::as_str)
         .and_then(|r| r.strip_prefix("#/components/schemas/"))
+        && !name.contains('/')
     {
-        if !name.contains('/') {
-            refs.push(name.replace("~1", "/").replace("~0", "~").to_upper_camel_case());
-        }
+        refs.push(name.replace("~1", "/").replace("~0", "~").to_upper_camel_case());
     }
     for key in ["anyOf", "oneOf"] {
         for branch in schema.get(key).and_then(Value::as_array).into_iter().flatten() {
