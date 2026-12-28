@@ -1,6 +1,6 @@
 {
   "format": 3,
-  "upstream_revision": "bbe1e0389b2b2c63432054375935d800eb900c6f",
+  "upstream_revision": "343e5fdb32e40db28535a4468d2008e50b1608bb",
   "versions": {
     "2026-04": {
       "source": "vendor/polar/docs/openapi/2026-04.openapi.json",
@@ -10,7 +10,7 @@
       "generated_hash": "23af71e916bc35a236f03f8cb7e7258b2972908842cc9a637ad5998f0fb1c74a",
       "validated_hash": "23af71e916bc35a236f03f8cb7e7258b2972908842cc9a637ad5998f0fb1c74a",
       "generator_fingerprint": "ea6789f552ee4f3a2eb4ae75c892aafa4819d195f26d8cce262bf74233051c2c",
-      "validation_fingerprint": "af2262f1e8258a2c2640f89ce0c9ad35ea3d944fa20b035203dd3d48822ec5b9"
+      "validation_fingerprint": "73ecc77183d32da597f4ec645ee73098d2a1a9e872811f8c2d26a582cada132b"
     },
     "2026-10": {
       "source": "vendor/polar/docs/openapi/2026-10.openapi.json",
@@ -20,7 +20,7 @@
       "generated_hash": "27d7f120cfbe1abdfc26672f1602faf98a2252e358ca3eb1631310d9261a6a68",
       "validated_hash": "27d7f120cfbe1abdfc26672f1602faf98a2252e358ca3eb1631310d9261a6a68",
       "generator_fingerprint": "ea6789f552ee4f3a2eb4ae75c892aafa4819d195f26d8cce262bf74233051c2c",
-      "validation_fingerprint": "af2262f1e8258a2c2640f89ce0c9ad35ea3d944fa20b035203dd3d48822ec5b9"
+      "validation_fingerprint": "73ecc77183d32da597f4ec645ee73098d2a1a9e872811f8c2d26a582cada132b"
     },
     "2027-01": {
       "source": "vendor/polar/docs/openapi/2027-01.openapi.json",
@@ -30,7 +30,7 @@
       "generated_hash": "804b36ed721022f7d5ef519e76e2018f4f2701545043c4bc68e1f24bfbdc7a8e",
       "validated_hash": "804b36ed721022f7d5ef519e76e2018f4f2701545043c4bc68e1f24bfbdc7a8e",
       "generator_fingerprint": "ea6789f552ee4f3a2eb4ae75c892aafa4819d195f26d8cce262bf74233051c2c",
-      "validation_fingerprint": "af2262f1e8258a2c2640f89ce0c9ad35ea3d944fa20b035203dd3d48822ec5b9"
+      "validation_fingerprint": "73ecc77183d32da597f4ec645ee73098d2a1a9e872811f8c2d26a582cada132b"
     }
   }
 }
