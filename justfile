@@ -65,5 +65,11 @@ sdk-discover *args:
 sdk-generate *args:
     cargo sdkgen --stage generate "$@"
 
+# Run the Outpost conformance suite against the Rust client
+# (needs uv and Docker; Redis runs in a testcontainer, or E2E_REDIS_URL).
+conformance *args:
+    cargo build --locked -p polar-outpost --bin rust_client
+    @cd tasks/outpost-conformance && uv run pytest {{args}}
+
 # Run formatting, lint, tests, generation freshness, and documentation tests.
 verify: fmt-check lint test test-docs sdkgen-check

@@ -7,3 +7,7 @@ publish_all_features = true
 [[package]]
 name = "polar-sdk-playground"
 release = false
+
+[[package]]
+name = "polar-outpost"
+release = false

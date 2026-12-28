@@ -6,7 +6,9 @@ native generator introduces a new Tower-based client API.
 
 > [!IMPORTANT]
 > **Beta:** the SDK is under active development. Its Rust API may change between
-> releases. API conformance testing is currently deferred; complete parity with
+> releases. REST API conformance testing is currently deferred; the Outpost
+> tracking client is conformance-tested against Polar's vendored scenario
+> harness. Complete parity with
 > Polar's official TypeScript and Python SDKs has not been established.
 
 ## Goals
@@ -273,6 +275,36 @@ bytes and an `http::HeaderMap`, verifies the signature, and returns a typed
 `events::WebhookPayload`. Keep the raw body intact until verification completes.
 Track processed webhook IDs in your application to handle duplicate deliveries.
 
+## Outpost
+
+The Outpost tracking client — Polar's offline benefit-grants and meter
+tracking — lives in the workspace crate
+[`apps/polar-outpost`](apps/polar-outpost/README.md), not in a published
+SDK feature: it reduces metering events locally in Redis, pulls snapshots
+and benefit grants from Polar, and keeps reads available through Polar
+outages. It is a port of the upstream Python and TypeScript clients — same
+Redis key scheme, same shared Lua scripts, same error messages — and its
+requests ride any Tower-compatible transport with the headers of the API
+version the crate imports (`2026-10`); `ReqwestTransport` is the bundled
+plain-HTTP one:
+
+```rust
+use polar_outpost::{Outpost, ReqwestTransport};
+use polar_rsh::v2026_10::client::AccessToken;
+use url::Url;
+
+let mut outpost = Outpost::builder(AccessToken::try_new("polar_oat_000")?)
+    .build_with(ReqwestTransport::new()?, "redis://127.0.0.1:6379/0")?;
+outpost.start().await?;
+# Ok::<(), Box<dyn std::error::Error>>(())
+```
+
+`track` records events, `meter` reads balances, `benefit` checks grants, and
+`actor` waits for a customer's readiness. Polar's cross-language scenario
+harness passes against this client: `just conformance` runs it (Redis in a
+Docker testcontainer, or `E2E_REDIS_URL`). See
+[`tasks/outpost-conformance/README.md`](tasks/outpost-conformance/README.md).
+
 ## Roadmap
 
 This list is non-exhaustive.
@@ -281,14 +313,15 @@ This list is non-exhaustive.
 - [x] Generate a better Polar-sh SDK.
 - [ ] Improve serde deserialization for complex union types.
 - [ ] Add test generation for testing.
-- [ ] Improve the conformance test suite.
-- [ ] Port the Outpost client and run the vendored e2e conformance suite against it (plan: [`tasks/outpost-conformance/README.md`](tasks/outpost-conformance/README.md)).
+- [ ] Integrate Outpost in the SDK clients.
+- [x] Port the Outpost client and run the vendored e2e conformance suite against it ([`tasks/outpost-conformance/README.md`](tasks/outpost-conformance/README.md)).
 
 ## Development
 
 See the [SDK generator guide](tasks/sdkgen/README.md) for generation and validation
-commands. API conformance testing is deferred; current validation covers
-generation, Rust tests, formatting, linting, and feature compilation. The workspace toolchain is pinned in
+commands. REST API conformance testing is deferred; current validation covers
+generation, Rust tests, formatting, linting, and feature compilation, plus the
+Outpost scenario suite under `just conformance`. The workspace toolchain is pinned in
 [`rust-toolchain.toml`](rust-toolchain.toml).
 
 Install [cargo-nextest](https://nexte.st/docs/installation/pre-built-binaries/)

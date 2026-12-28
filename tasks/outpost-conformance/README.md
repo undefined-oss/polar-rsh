@@ -1,91 +1,88 @@
-# Outpost conformance (deferred)
+# Outpost conformance
 
-Status: **planned, not started** — recorded on 2026-12-23, deferred by
-decision. This directory is a placeholder; no task crate exists yet.
+Status: **implemented** — the Rust Outpost client lives in
+`apps/polar-outpost` (a workspace crate, not a published polar-rsh feature),
+and Polar's vendored Outpost scenario harness passes against it. Originally
+recorded 2026-12-23 as a deferred plan.
 
-## Goal
+## What runs
 
-Run Polar's vendored Outpost conformance suite
-(`vendor/polar/sdk/e2e`) against a Rust Outpost client, gaining the same
-conformance guarantee the upstream Python and TypeScript SDKs have.
+`e2e/` is a copy of Polar's Outpost SDK scenario harness
+(`vendor/polar/sdk/e2e`), unchanged except for two lines of intent:
 
-## What the harness is
+- `harness.py` adds the `rust` language branch to `start_client`, launching
+  the `rust_client` adapter binary (built from this workspace) instead of
+  the Python or TypeScript clients, and a `rust_client()` helper resolving
+  `POLAR_RUST_CLIENT` or `target/debug/rust_client`.
+- `test_scenarios.py` parametrizes `language` over `["rust"]`.
 
-`vendor/polar/sdk/e2e` is Polar's Outpost SDK scenario harness — 15
-timeline scenarios testing the *Outpost client*: an offline
-benefit-grants/meter tracking client that keeps reducer state in Redis
-and pulls snapshots from Polar. It is language-agnostic by design:
+Everything else — `scenarios.py` (the executable specification), the fake
+Polar `snapshot_server.py`, the timeline orchestration in `harness.py` — is
+byte-identical to the vendor copy, so re-copying the files on a submodule
+bump carries every scenario change over. The vendor itself stays pristine:
+sdkgen's pipeline asserts `git status --porcelain` is empty on
+`vendor/polar`.
+
+The harness is language-agnostic by design:
 
 ```
-pytest (harness.py)
- ├─ redis-server (local or E2E_REDIS_URL)  ← real Redis, behind a TCP proxy
- │                                            that scenarios can cut off
- ├─ snapshot_server.py                      ← fake Polar API (6 routes:
- │                                            configuration, meter-usage,
- │                                            benefit-grants, confirm,
- │                                            changes, events/ingest)
- └─ client processes (python_client.py /    ← ADAPTERS: newline-JSON RPC
-    typescript_client.ts)                      over stdin/stdout
+pytest (e2e/harness.py copy)
+ ├─ Redis (testcontainer, or E2E_REDIS_URL)  ← real Redis, behind a TCP
+ │                                              proxy scenarios can cut off
+ ├─ snapshot_server.py                        ← fake Polar API (configuration,
+ │                                              meter-usage, benefit-grants,
+ │                                              confirm, changes, ingest)
+ └─ client processes (python_client.py /      ← ADAPTERS: newline-JSON RPC
+    typescript_client.ts / rust_client)          over stdin/stdout
 ```
 
 The **adapter contract** is the integration point: on launch print
 `{"result": null}` (ready), then for each stdin line
 `{"operation": "ingest|read|benefit|actor|close", "arguments": {...}}`
-respond `{"result": ...}` or `{"error": "TypeName: message"}`.
-Operations map to `outpost.track/meter/benefit/actor`. The harness
+respond `{"result": ...}` or `{"error": "TypeName: message"}`. The harness
 string-matches error text (`"Customer snapshot is not ready"`,
-`"Redis is unavailable"`), so message parity is part of conformance.
+`"Redis is unavailable"`), so message parity is part of conformance — the
+Rust client carries the same messages.
 
-## Constraints (verified 2026-12-23)
+## Run
 
-1. **polar-rsh has no Outpost client.** The `presence` feature
-   re-exports `presence-rs`, which is only the three-valued
-   `Presence<T>` JSON type. The upstream implementations
-   (`vendor/polar/sdk/python/src/polar/outpost/`, ~3.4k lines; similar
-   TypeScript) cover the Redis key scheme
-   (`outpost:v1:state:{customer}:{reducer}`,
-   `outpost:v1:grants:{customer}`), snapshot/grants pulling,
-   confirm-before-snapshot, reducer math, and outage/restart behavior.
-2. **The vendor must stay pristine.** sdkgen's pipeline asserts
-   `git status --porcelain --untracked-files=all` is empty on
-   `vendor/polar` — nothing may be added or changed inside
-   `vendor/polar/sdk/e2e`, not even untracked files. All Rust-side work
-   lives in this repository.
+Prerequisites: `uv`, Docker (Redis runs in a testcontainer), a Rust
+toolchain. From the repository root:
 
-## Phases
+```sh
+just conformance
+```
 
-- **Phase 0 — run it as-is (reference/spec).** Prereqs: `uv`,
-  `redis-server` on PATH (or `E2E_REDIS_URL`), Node 24+ / `pnpm` for the
-  TS leg. `cd vendor/polar/sdk/e2e && just install && just test`. Runs
-  Python+TS only, but `scenarios.py` (767 lines) is the executable spec
-  for the Rust port: every scenario documents intended semantics
-  (outages, restarts, grants changes, ingest confirmation).
-- **Phase 1 — Rust Outpost client.** Hand-written module in polar-rsh
-  (the crate root is user-owned; version dirs stay generated): an
-  `outpost` cargo feature gating `src/outpost/`, Redis via `redis`
-  (tokio) or `fred`, HTTP over the SDK's existing tower-based
-  transport, same Redis keys and wire routes as upstream.
-- **Phase 2 — `rust_client` adapter.** A small `[[bin]]`/example in
-  polar-rsh implementing the stdio JSON-RPC contract (~150 lines),
-  with error strings matching the harness expectations.
-- **Phase 3 — conformance driver.** A pytest driver here that imports
-  `scenarios.py` and `snapshot_server.py` read-only from the vendor and
-  reimplements only `harness.run`'s ~150-line orchestration with a Rust
-  command branch, parametrizing `language=["rust"]`. Needs `uv` +
-  redis; no Node/pnpm for the Rust leg. Scenarios auto-update with
-  submodule bumps.
-- **Phase 4 — workflow.** `just conformance` recipe + CI job (redis
-  service container via `E2E_REDIS_URL`); optionally later a pure-Rust
-  driver (porting `snapshot_server` to axum) to drop the Python
-  dependency entirely.
+which builds the adapter and runs the suite:
 
-## Open decisions
+```sh
+cargo build --locked -p polar-outpost --bin rust_client
+cd tasks/outpost-conformance && uv run pytest
+```
 
-1. Scope: full port (the client is the bulk, ~2–3k lines of Rust) vs.
-   Phase 0 only until the Outpost API stabilizes.
-2. Client home: `polar-rsh` `outpost` feature (recommended; the tower
-   transport is already there) vs. a separate `polar-outpost` crate.
-3. Driver: Python driver reusing the vendored snapshot server (fast,
-   needs `uv`) vs. pure-Rust conformance runner (self-contained,
-   bigger).
-4. Redis crate: `redis` (tokio) vs. `fred`.
+Set `E2E_REDIS_URL` (for example `redis://127.0.0.1:6379/0`) to run against
+an existing Redis instead of a testcontainer, and `POLAR_RUST_CLIENT` to
+test another build of the adapter. Useful pytest invocations:
+
+```sh
+uv run pytest -n auto          # scenarios in parallel, one container each
+uv run pytest -k "redis"       # a subset of scenarios
+```
+
+## Rust client
+
+The Rust Outpost client lives in `apps/polar-outpost` — a workspace-internal
+crate, not a published polar-rsh feature, so the SDK's published surface
+stays as it was. It ports Polar's upstream Python and TypeScript Outpost
+clients: the Redis key scheme, the shared Lua scripts (copied verbatim into
+`src/scripts.rs`), snapshot and grants pulling, confirm-before-snapshot,
+reducer math, and outage/restart behavior. Every Polar HTTP request rides a
+caller-supplied Tower transport — the same request shape the generated
+[`polar_rsh::v2026_10`] client sends, headers included — and
+`ReqwestTransport` is the bundled plain-HTTP one the conformance adapter
+uses. The crate imports the API version it needs (`2026-10`) directly.
+
+Not ported (none exercised by the harness): OpenTelemetry reporting (the
+harness sets `POLAR_OUTPOST_TELEMETRY=0`), the buffered-ingest settlement
+callbacks (`on_ack`/`on_rejected`), and applying `customer.state_changed`
+webhooks.
