@@ -46,6 +46,16 @@ jobs:
           git add vendor/polar
       - name: Discover, generate, and validate SDKs
         run: cargo run --locked -p sdkgen --
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Run the Outpost conformance suite against the generated SDK
+        run: |
+          cargo build --locked -p polar-outpost --bin rust_client
+          cd tasks/outpost-conformance
+          uv sync --frozen
+          uv run pytest -n auto
       - name: Classify API content changes
         id: changes
         run: cargo run --locked -p sdk-classify -- "$RUNNER_TEMP/sdk-before.json" sdkgen.lock.json
@@ -60,7 +70,7 @@ jobs:
             API specification content hashes are unchanged.
 
             Validation passed: compiler checks, SDK tests, API-version feature
-            matrix, formatting, and Clippy.
+            matrix, formatting, Clippy, and the Outpost scenario suite.
 
             Workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           SDK_PR_BODY: |
@@ -69,7 +79,7 @@ jobs:
             API content classification: `${{ steps.changes.outputs.kind }}`.
 
             Validation passed: compiler checks, SDK tests, API-version feature
-            matrix, formatting, and Clippy.
+            matrix, formatting, Clippy, and the Outpost scenario suite.
 
             API versions, source hashes, and validation fingerprints are
             recorded in `sdkgen.lock.json`.

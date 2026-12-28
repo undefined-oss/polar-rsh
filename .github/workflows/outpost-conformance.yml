@@ -1,5 +1,9 @@
 name: Outpost conformance
 
+# Runs the vendored scenario suite against the committed sources. The SDK
+# generation workflow (sdk-update.yml) runs this same suite after it
+# regenerates the SDKs, gating the update pull request on it.
+
 on:
   push:
     branches: [main]
