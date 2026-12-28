@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0](https://github.com/undefined-oss/polar-rsh/compare/polar-rsh-v0.4.0...polar-rsh-v0.5.0) - 2026-12-28
+
+### Added
+
+- *(sdk)* sync generation with upstream, regenerate all versions, add Outpost conformance ([#18](https://github.com/undefined-oss/polar-rsh/pull/18))
+- *(sdk)* update generated Polar SDKs ([#17](https://github.com/undefined-oss/polar-rsh/pull/17))
+- *(sdk)* update generated Polar SDKs ([#15](https://github.com/undefined-oss/polar-rsh/pull/15))
+
 ### Changed
 
 - **Breaking:** removed the `models` module layer. Every resource now lives
