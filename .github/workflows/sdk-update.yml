@@ -32,8 +32,17 @@ jobs:
           make-default: false
       - name: Install workspace Rust toolchain
         run: rustup show
-      - name: Cache Rust dependencies
-        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # kache caches rustc artifacts via RUSTC_WRAPPER and persists the store
+      # through GitHub Actions cache. PR comments stay off: these jobs grant
+      # at most pull-requests: read.
+      - name: Set up kache build cache
+        uses: kunobi-ninja/kache-action@66f8e9fa2c4dc1d4e3e1b2018a2cd8161ae41288 # v1
+        with:
+          # Pin the kache binary: the GitHub cache key embeds its version, so
+          # "latest" resets the whole store on every upstream release.
+          version: v2.5.1
+          save-cache: true
+          pr-comment: false
       - name: Install nextest
         uses: taiki-e/install-action@b80e2bb2635f28eb98b9fce1e2f0887e1535c6b2 # v2.90.0
         with:
