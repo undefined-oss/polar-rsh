@@ -219,8 +219,8 @@ pub enum WebhookPayload {
     },
     /// Sent when a new subscription is created.
     ///
-    /// When this event occurs, the subscription `status` might not be `active`
-    /// yet, as we can still have to wait for the first payment to be processed.
+    /// The subscription `status` is `active`, or `trialing` if it starts with a
+    /// trial.
     ///
     /// **Discord & Slack support:** Full
     #[serde(rename = "subscription.created")]

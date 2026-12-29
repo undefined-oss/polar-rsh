@@ -10,7 +10,7 @@ use crate::v2026_10::{
 #[derive(Debug, Clone, Default)]
 pub struct CustomersDeleteExternalParams {
     /// If true, also anonymize the customer's personal data for GDPR
-    /// compliance.
+    /// compliance. The customer's member records are anonymized too.
     pub anonymize: Option<bool>,
 }
 #[allow(deprecated)]

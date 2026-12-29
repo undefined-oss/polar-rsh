@@ -11,7 +11,8 @@ pub struct CustomersDeleteParams {
     /// If true, also anonymize the customer's personal data for GDPR
     /// compliance. This replaces email with a hashed version, hashes name and
     /// billing name (name preserved for businesses with tax_id), clears billing
-    /// address, and removes OAuth account data.
+    /// address, and removes OAuth account data. The customer's member records
+    /// are anonymized too.
     pub anonymize: Option<bool>,
 }
 #[allow(deprecated)]
