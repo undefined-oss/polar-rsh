@@ -704,6 +704,13 @@ impl<S> Shared<S> {
             && self.configured.load(Ordering::SeqCst)
     }
 
+    /// Whether close signalled: a loop that reads this leaves at its next
+    /// boundary, releasing the lock it holds, as upstream's cancelled tasks
+    /// unwind through their finally blocks.
+    async fn shutting_down(&self) -> bool {
+        self.shutdown.lock().await.as_ref().is_some_and(|sender| *sender.borrow())
+    }
+
     fn fail(&self, error: OutpostError) {
         let failure = if matches!(
             error,
@@ -928,13 +935,27 @@ where
             let _applying = shared.applying.lock().await;
         })
         .await;
-        if let Some(shutdown) = shared.shutdown.lock().await.take() {
+        // Signal first, as upstream cancels its task group: every loop
+        // leaves at its next boundary, releasing the locks it holds on the
+        // way out. The sender stays: the loops read it while they unwind.
+        if let Some(shutdown) = shared.shutdown.lock().await.as_ref() {
             let _ = shutdown.send(true);
         }
-        let tasks: Vec<JoinHandle<()>> = leaf(shared.tasks.lock()).drain(..).collect();
+        // Join the unwinding, bounded: the loops exit on their own and the
+        // join returns promptly. Anything still stuck past the ceiling is
+        // the safety net, as upstream's prompt cancellation makes its
+        // aclose return without one.
+        let mut tasks: Vec<JoinHandle<()>> = leaf(shared.tasks.lock()).drain(..).collect();
+        let _ = tokio::time::timeout(Duration::from_secs(30), async {
+            for task in tasks.iter_mut() {
+                let _ = task.await;
+            }
+        })
+        .await;
         for task in tasks {
             task.abort();
         }
+        let _ = shared.shutdown.lock().await.take();
         *shared.conn.write().await = None;
         shared.redis_available.store(false, Ordering::SeqCst);
         shared.running.store(false, Ordering::SeqCst);
@@ -1842,6 +1863,10 @@ where
     async fn drain_cold(self: &Arc<Self>) -> Result<(), OutpostError> {
         self.require_running().await?;
         loop {
+            // Close needs no new lock round: the drainer lets go here.
+            if self.shutting_down().await {
+                return Ok(());
+            }
             let Some(token) = self.take_lock(&self.cold_lock_key(), TIMEOUT).await? else {
                 return Ok(());
             };
@@ -1854,6 +1879,11 @@ where
             let drained: Result<(), OutpostError> = async {
                 sleep(Duration::from_millis(FETCH_BATCH_WINDOW)).await;
                 loop {
+                    // Close frees the cold lock promptly, as upstream's
+                    // cancelled drainer releases it in a finally block.
+                    if self.shutting_down().await {
+                        break;
+                    }
                     let mut batches: Vec<Vec<String>> = Vec::new();
                     while batches.len() < FETCH_CONCURRENCY {
                         let mut connection = self.connection().await?;
@@ -2187,6 +2217,11 @@ where
         let mut released = false;
         let pulled: Result<(), OutpostError> = async {
             loop {
+                // Close lets the page loop out at its boundary; the
+                // lock's release below still runs.
+                if self.shutting_down().await {
+                    break;
+                }
                 let cursor = self.hget(&self.pull_key(), "cursor").await?;
                 let mut path = format!("v1/outpost/changes?limit={PULL_LIMIT}");
                 if let Some(cursor) = cursor {
@@ -2672,7 +2707,7 @@ where
 {
     let mut failures = 0u32;
     loop {
-        if !shared.running.load(Ordering::SeqCst) {
+        if !shared.running.load(Ordering::SeqCst) || shared.shutting_down().await {
             return;
         }
         let answered = match shared.redis.get_multiplexed_async_connection().await {
@@ -2713,8 +2748,11 @@ where
 {
     loop {
         tokio::select! {
-            _ = sleep(Duration::from_secs(PULL_CHECK_INTERVAL)) => {}
+            biased;
+            // Close takes precedence over the timer: once it signalled, no
+            // last refresh starts.
             _ = shutdown.changed() => return,
+            _ = sleep(Duration::from_secs(PULL_CHECK_INTERVAL)) => {}
         }
         if let Err(error) = shared.refresh().await {
             // A Redis that does not answer does not stop the loop; any other
