@@ -25,11 +25,17 @@ rustdoc-args = ["--cfg", "docsrs"]
 [features]
 default = []
 presence = ["dep:presence-rs"]
+# Offline benefit-grants and meter tracking: needs no API version feature.
+# The Redis store rides along; the reqwest transport is a sub-feature so
+# merchants bringing their own Tower transport do not compile reqwest.
+outpost = ["dep:arc-swap", "dep:redis", "dep:sha1", "dep:base64", "dep:sha2", "dep:bytes", "dep:http", "dep:http-body", "dep:http-body-util", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:url", "dep:tokio"]
+outpost-reqwest = ["outpost", "dep:reqwest"]
 2026-04 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
 2026-10 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
 2027-01 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
 
 [dependencies]
+arc-swap = { version = "1.9.5", optional = true }
 base64 = { version = "0.23.1", optional = true }
 hmac = { version = "0.13.0", optional = true }
 sha2 = { version = "0.11.0", optional = true }
@@ -42,6 +48,9 @@ futures-util = { version = "0.3.34", optional = true }
 thiserror = { version = "2.0.24", optional = true }
 form_urlencoded = { version = "1.2.3", optional = true }
 percent-encoding = { version = "2.3.2", optional = true }
+redis = { version = "1.8", default-features = false, features = ["tokio-comp"], optional = true }
+reqwest = { version = "0.13", default-features = false, optional = true }
+sha1 = { version = "0.10", optional = true }
 tower = { version = "0.5.3", features = ["util"], optional = true }
 uuid = { version = "1.26.1", features = ["v4", "serde"], optional = true }
 presence-rs = { version = "0.2.0", features = ["serde"], optional = true }
@@ -52,4 +61,4 @@ monostate = { version = "1.0.3", optional = true }
 derive_more = { version = "2.1.1", features = ["full"], optional = true }
 url = { version = "2.5.9", features = ["serde"], optional = true }
 eros = { version = "0.8.1", default-features = false, optional = true }
-tokio = { version = "1", features = ["time"], optional = true }
+tokio = { version = "1", features = ["time", "rt", "sync", "macros"], optional = true }

@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `outpost` feature: Polar's offline benefit-grants and meter tracking
+  client as `polar_rsh::outpost`, independent of any API version — the
+  same Redis key scheme, shared Lua scripts, error messages, and wire
+  routes as the upstream Python and TypeScript clients, previously the
+  workspace crate `apps/polar-outpost` (which now carries only the
+  conformance adapter binary). `outpost-reqwest` adds the bundled
+  reqwest transport for merchants who do not bring their own.
+
 ## [0.5.0](https://github.com/undefined-oss/polar-rsh/compare/polar-rsh-v0.4.0...polar-rsh-v0.5.0) - 2026-12-28
 
 ### Added

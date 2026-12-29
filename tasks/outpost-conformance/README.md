@@ -1,9 +1,10 @@
 # Outpost conformance
 
 Status: **implemented** — the Rust Outpost client lives in
-`apps/polar-outpost` (a workspace crate, not a published polar-rsh feature),
-and Polar's vendored Outpost scenario harness passes against it. Originally
-recorded 2026-12-23 as a deferred plan.
+`polar_rsh::outpost` (the `outpost` feature of `apps/polar-rsh`, independent
+of any API version), with the stdio adapter in the workspace crate
+`apps/polar-outpost`, and Polar's vendored Outpost scenario harness passes
+against it. Originally recorded 2026-12-23 as a deferred plan.
 
 ## What runs
 
@@ -71,16 +72,18 @@ uv run pytest -k "redis"       # a subset of scenarios
 
 ## Rust client
 
-The Rust Outpost client lives in `apps/polar-outpost` — a workspace-internal
-crate, not a published polar-rsh feature, so the SDK's published surface
-stays as it was. It ports Polar's upstream Python and TypeScript Outpost
-clients: the Redis key scheme, the shared Lua scripts (copied verbatim into
-`src/scripts.rs`), snapshot and grants pulling, confirm-before-snapshot,
-reducer math, and outage/restart behavior. Every Polar HTTP request rides a
-caller-supplied Tower transport — the same request shape the generated
-[`polar_rsh::v2026_10`] client sends, headers included — and
-`ReqwestTransport` is the bundled plain-HTTP one the conformance adapter
-uses. The crate imports the API version it needs (`2026-10`) directly.
+The Rust Outpost client lives in `polar_rsh::outpost` — the `outpost`
+feature of `apps/polar-rsh`, needing no API version feature; the stdio
+adapter the harness launches is `apps/polar-outpost`'s `rust_client` binary.
+It ports Polar's upstream Python and TypeScript Outpost clients: the Redis
+key scheme, the shared Lua scripts (copied verbatim into
+`src/outpost/scripts.rs`), snapshot and grants pulling,
+confirm-before-snapshot, reducer math, and outage/restart behavior. Every
+Polar HTTP request rides a caller-supplied Tower transport — the same
+request shape the generated polar-rsh clients send, headers included,
+naming the ported API version unless the builder overrides it — and
+`ReqwestTransport` (the `outpost-reqwest` feature) is the plain-HTTP one
+the conformance adapter uses.
 
 Not ported (none exercised by the harness): OpenTelemetry reporting (the
 harness sets `POLAR_OUTPOST_TELEMETRY=0`), the buffered-ingest settlement

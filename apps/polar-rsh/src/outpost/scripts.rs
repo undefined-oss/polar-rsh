@@ -657,7 +657,7 @@ impl LuaScript {
     }
 
     pub(crate) fn sha(&self) -> &str {
-        self.sha.get_or_init(|| crate::reducer::hex(&Sha1::digest(self.code.as_bytes())))
+        self.sha.get_or_init(|| super::reducer::hex(&Sha1::digest(self.code.as_bytes())))
     }
 
     pub(crate) fn code(&self) -> &'static str {
@@ -697,7 +697,7 @@ mod tests {
             (BACKOFF_SCRIPT, &BACKOFF),
         ] {
             let digest = Sha1::digest(code.as_bytes());
-            assert_eq!(script.sha(), crate::reducer::hex(&digest));
+            assert_eq!(script.sha(), super::super::reducer::hex(&digest));
             assert_eq!(script.sha().len(), 40);
         }
     }

@@ -11,15 +11,15 @@
 use std::{
     collections::{BTreeMap, HashMap},
     sync::{
-        Arc, Mutex, RwLock as SyncRwLock,
+        Arc, Mutex,
         atomic::{AtomicBool, Ordering},
     },
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+use arc_swap::ArcSwap;
 use http::{Method, StatusCode};
 use http_body_util::BodyExt;
-use polar_rsh::v2026_10::client::{AccessToken, POLAR_VERSION};
 use redis::{Value as RedisValue, aio::MultiplexedConnection};
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value as JsonValue, json};
@@ -32,11 +32,11 @@ use tokio::{
 use tower::ServiceExt;
 use url::Url;
 
-use crate::{
+use super::{
     CONFIRM_BATCH, CONFIRM_TIMEOUT, FETCH_BATCH_WINDOW, FETCH_CONCURRENCY, FETCH_RETRY_DELAY,
     KEY_VERSION, MAX_PULL_RETRY_DELAY, POLL_INTERVAL, PULL_CHECK_INTERVAL, PULL_CONCURRENCY,
-    PULL_INTERVAL, PULL_LIMIT, PULL_LOCK_TTL, PULL_RETRY_DELAY, SNAPSHOT_BATCH, SNAPSHOT_TIMEOUT,
-    TIMEOUT, UNCONFIRMED,
+    PULL_INTERVAL, PULL_LIMIT, PULL_LOCK_TTL, PULL_RETRY_DELAY, RequestBody, SNAPSHOT_BATCH,
+    SNAPSHOT_TIMEOUT, TIMEOUT, UNCONFIRMED,
     errors::{OutpostError, is_lost},
     event::{EventInput, customer_key},
     reducer::{
@@ -48,8 +48,82 @@ use crate::{
         PREPARE_SNAPSHOT, READ_GRANTS, READ_STATES, RELEASE_LOCK, WRITE_BUCKET,
     },
     state::{ReducerState, consumed_units, decode_state, is_ready, statistics_of},
-    transport::RequestBody,
 };
+
+/// The API version Outpost names in its requests' `Polar-Version` header.
+///
+/// Outpost rides its own routes (`/v1/outpost/...`), independent of the
+/// generated API versions: this constant is the version those routes were
+/// ported against, not a feature the module depends on. A fleet running
+/// another version overrides it with [`OutpostBuilder::polar_version`].
+pub const POLAR_VERSION: &str = "2026-10";
+
+/// A bearer credential for Outpost, built from the same raw token the
+/// generated clients' `AccessToken` types wrap.
+///
+/// [`Debug`] and [`Display`] redact the credential; [`Self::to_header`] uses
+/// its actual value.
+#[derive(Clone, PartialEq, Eq)]
+pub struct AccessToken(String);
+/// The error [`AccessToken::try_new`] raises for an empty token.
+#[derive(Debug, PartialEq, Eq)]
+pub struct AccessTokenValidationError;
+impl std::fmt::Display for AccessTokenValidationError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("access token can't be empty")
+    }
+}
+impl std::error::Error for AccessTokenValidationError {}
+impl AccessToken {
+    /// Prefix a nonempty raw token with `Bearer `.
+    ///
+    /// HTTP header validation is deferred to [`Self::to_header`].
+    ///
+    /// # Errors
+    /// Returns [`AccessTokenValidationError`] if `token` is empty.
+    pub fn try_new(token: &str) -> Result<Self, AccessTokenValidationError> {
+        if token.is_empty() {
+            return Err(AccessTokenValidationError);
+        }
+        Ok(Self(format!("Bearer {token}")))
+    }
+
+    /// Convert the credential into an authorization header marked as
+    /// sensitive.
+    ///
+    /// # Errors
+    /// Returns an error if the credential contains invalid HTTP header
+    /// characters.
+    pub fn to_header(&self) -> Result<http::HeaderValue, http::header::InvalidHeaderValue> {
+        let mut header = http::HeaderValue::from_str(&self.0)?;
+        header.set_sensitive(true);
+        Ok(header)
+    }
+}
+impl std::fmt::Display for AccessToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Bearer [REDACTED]")
+    }
+}
+impl std::fmt::Debug for AccessToken {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("Bearer [REDACTED]")
+    }
+}
+impl TryFrom<String> for AccessToken {
+    type Error = AccessTokenValidationError;
+
+    fn try_from(value: String) -> Result<Self, Self::Error> {
+        AccessToken::try_new(value.as_ref())
+    }
+}
+impl core::str::FromStr for AccessToken {
+    type Err = AccessTokenValidationError;
+
+    fn from_str(value: &str) -> Result<Self, Self::Err> {
+        AccessToken::try_new(value)
+    }
+}
 
 /// Polar's configuration of an organization's reducers, as the
 /// `/v1/outpost/configuration` route answers.
@@ -231,23 +305,25 @@ impl FetchEvent {
     }
 }
 
-/// One shared look at the fleet's fetch count, `POLL_INTERVAL` apart.
+/// One shared look at the fleet's fetch count, `POLL_INTERVAL` apart. The
+/// count rides the signal, as upstream's shared promise carries it to
+/// every awaiter: no second cell to guard.
 #[derive(Debug)]
 struct FetchedPoll {
-    done: watch::Sender<bool>,
-    count: Mutex<Option<Option<String>>>,
+    done: watch::Sender<Option<Option<String>>>,
 }
 
 impl FetchedPoll {
     async fn wait(&self) -> Option<Option<String>> {
         let mut receiver = self.done.subscribe();
-        let _ = receiver.wait_for(|done| *done).await;
-        self.count.lock().expect("unpoisoned").clone()
+        // A channel closed before its reply, as when the instance stopped
+        // mid-poll, counts as no reply.
+        let _ = receiver.wait_for(Option::is_some).await;
+        (*receiver.borrow()).clone()
     }
 
     fn finish(&self, count: Option<Option<String>>) {
-        *self.count.lock().expect("unpoisoned") = count;
-        let _ = self.done.send(true);
+        let _ = self.done.send(count);
     }
 }
 
@@ -256,15 +332,15 @@ struct LockRenewer<S> {
     shared: Arc<Shared<S>>,
     key: String,
     token: String,
-    ttl: f64,
+    ttl: u64,
 }
 
 /// Extends a lock at most once per quarter of its time to live: it stays
 /// held, and a page of snapshots does not cost a command each.
 struct ThrottledRenewer<S> {
     inner: Arc<LockRenewer<S>>,
-    extended: Mutex<Option<f64>>,
-    ttl: f64,
+    extended: Mutex<Option<Instant>>,
+    ttl: Duration,
 }
 
 /// Where a configuration comes from.
@@ -346,20 +422,21 @@ fn is_client_error(status: u16) -> bool {
 
 /// The plumbing every Outpost HTTP route rides: a caller-supplied Tower
 /// transport, the endpoint, the credential, and the default request
-/// deadline. Requests carry the same headers the generated
-/// [`polar_rsh::v2026_10`] client sends, including that API version's
-/// `Polar-Version`.
+/// deadline. Requests carry the headers the generated Polar clients send,
+/// including the `Polar-Version` Outpost names — [`POLAR_VERSION`] unless
+/// the builder overrode it.
 struct PolarEndpoint<S> {
     service: S,
     base_url: Url,
     authorization: Option<http::HeaderValue>,
+    polar_version: String,
     timeout: Duration,
 }
 
 impl<S> PolarEndpoint<S> {
     /// Build a request: relative paths join with the base URL's path as a
-    /// directory, JSON bodies carry the content type, and the API version
-    /// names itself.
+    /// directory, JSON bodies carry the content type, and Outpost names its
+    /// API version.
     fn build(
         &self,
         method: Method,
@@ -376,7 +453,7 @@ impl<S> PolarEndpoint<S> {
             .uri(format!("{base_url}{path}").as_str())
             .method(method)
             .header("Accept", "application/json")
-            .header("Polar-Version", POLAR_VERSION);
+            .header("Polar-Version", self.polar_version.as_str());
         if let Some(authorization) = &self.authorization {
             request = request.header(http::header::AUTHORIZATION, authorization.clone());
         }
@@ -409,10 +486,10 @@ where
         method: Method,
         path: &str,
         body: Option<Vec<u8>>,
-        timeout: Option<f64>,
+        timeout: Option<Duration>,
     ) -> Result<T, OutpostError> {
         let request = self.build(method, path, body)?;
-        let deadline = Duration::from_secs_f64(timeout.unwrap_or(self.timeout.as_secs_f64()));
+        let deadline = timeout.unwrap_or(self.timeout);
         let future = async {
             let response = self
                 .service
@@ -445,7 +522,78 @@ where
     }
 }
 
-/// The client state every background task shares.
+/// The configuration this instance serves, swapped whole so every reader
+/// sees one consistent copy: the reducers with their compiled matchers,
+/// the benefits, and the key prefix they are stored under.
+struct ConfigState {
+    prefix: String,
+    reducers: Vec<Reducer>,
+    matchers: Vec<ReducerMatcher>,
+    benefits: HashMap<String, ConfigurationBenefit>,
+}
+
+impl ConfigState {
+    fn new() -> Self {
+        Self {
+            prefix: KEY_VERSION.to_owned(),
+            reducers: Vec::new(),
+            matchers: Vec::new(),
+            benefits: HashMap::new(),
+        }
+    }
+}
+
+/// The fleet-scoped cells, read and written as one: the standing failure
+/// and when it happened, the pull's clock, and the counts a read compares
+/// its states against.
+#[derive(Clone)]
+struct FleetState {
+    failure: Option<OutpostError>,
+    failed_at: f64,
+    pulled_at: f64,
+    pull_interval: f64,
+    pull_retry_at: f64,
+    resets: Option<i64>,
+    configuration_revision: Option<i64>,
+}
+
+impl FleetState {
+    fn new() -> Self {
+        Self {
+            failure: None,
+            failed_at: 0.0,
+            pulled_at: 0.0,
+            pull_interval: PULL_INTERVAL as f64,
+            pull_retry_at: 0.0,
+            resets: None,
+            configuration_revision: None,
+        }
+    }
+
+    /// Records a pull at `at`: a pull that succeeded since the failure, on
+    /// this instance or another, ends it.
+    fn pulled(&mut self, at: f64) {
+        self.pulled_at = at;
+        if self.failure.is_some() && at > self.failed_at {
+            self.failure = None;
+        }
+    }
+}
+
+/// A lock of one of the leaf cells (`queued`, `tasks`, a renewer's
+/// throttle), recovered from a poison: the segments that hold them are
+/// infallible, so the data is sound even where a panic elsewhere left the
+/// lock poisoned.
+fn leaf<T>(result: std::sync::LockResult<T>) -> T {
+    result.unwrap_or_else(|error| error.into_inner())
+}
+
+/// The client state every background task shares. The two mutable groups
+/// are read-mostly snapshot cells ([`ArcSwap`]): reads never queue behind
+/// anything, writes are whole-snapshot swaps, and nothing can be poisoned.
+/// The single-flight cells keep their async mutexes, as upstream's events
+/// and promise dedups; the leaf mutexes hold infallible segments, so a
+/// poisoned one recovers its data instead of cascading.
 struct Shared<S> {
     endpoint: PolarEndpoint<S>,
     redis: redis::Client,
@@ -453,18 +601,9 @@ struct Shared<S> {
     running: AtomicBool,
     redis_available: AtomicBool,
     configured: AtomicBool,
-    failure: SyncRwLock<Option<OutpostError>>,
-    failed_at: SyncRwLock<f64>,
-    reducers: SyncRwLock<Vec<Reducer>>,
-    matchers: SyncRwLock<Vec<ReducerMatcher>>,
-    benefits: SyncRwLock<HashMap<String, ConfigurationBenefit>>,
-    prefix: SyncRwLock<String>,
+    configuration: ArcSwap<ConfigState>,
+    fleet: ArcSwap<FleetState>,
     configuration_key: String,
-    configuration_revision: SyncRwLock<Option<i64>>,
-    resets: SyncRwLock<Option<i64>>,
-    pulled_at: SyncRwLock<f64>,
-    pull_interval: SyncRwLock<f64>,
-    pull_retry_at: SyncRwLock<f64>,
     applying: AsyncMutex<()>,
     queued: Mutex<Vec<String>>,
     requesting: AsyncMutex<HashMap<String, Arc<FetchEvent>>>,
@@ -472,8 +611,8 @@ struct Shared<S> {
     fetched_poll: AsyncMutex<Option<Arc<FetchedPoll>>>,
     shutdown: AsyncMutex<Option<watch::Sender<bool>>>,
     tasks: Mutex<Vec<JoinHandle<()>>>,
-    snapshot_timeout: f64,
-    confirm_timeout: f64,
+    snapshot_timeout: Duration,
+    confirm_timeout: Duration,
 }
 
 impl<S> Shared<S> {
@@ -488,7 +627,7 @@ impl<S> Shared<S> {
             probe.headers().get("Polar-Organization").and_then(|value| value.to_str().ok()),
         ]))
         .map_err(|error| OutpostError::BuildRequest(error.to_string()))?;
-        let identity = crate::reducer::hex(&Sha256::digest(&identity));
+        let identity = super::reducer::hex(&Sha256::digest(&identity));
         Ok(Self {
             endpoint,
             redis,
@@ -496,18 +635,9 @@ impl<S> Shared<S> {
             running: AtomicBool::new(false),
             redis_available: AtomicBool::new(false),
             configured: AtomicBool::new(false),
-            failure: SyncRwLock::new(None),
-            failed_at: SyncRwLock::new(0.0),
-            reducers: SyncRwLock::new(Vec::new()),
-            matchers: SyncRwLock::new(Vec::new()),
-            benefits: SyncRwLock::new(HashMap::new()),
-            prefix: SyncRwLock::new(KEY_VERSION.to_owned()),
+            configuration: ArcSwap::from_pointee(ConfigState::new()),
+            fleet: ArcSwap::from_pointee(FleetState::new()),
             configuration_key: format!("{KEY_VERSION}:configuration:{identity}"),
-            configuration_revision: SyncRwLock::new(None),
-            resets: SyncRwLock::new(None),
-            pulled_at: SyncRwLock::new(0.0),
-            pull_interval: SyncRwLock::new(PULL_INTERVAL),
-            pull_retry_at: SyncRwLock::new(0.0),
             applying: AsyncMutex::new(()),
             queued: Mutex::new(Vec::new()),
             requesting: AsyncMutex::new(HashMap::new()),
@@ -515,13 +645,13 @@ impl<S> Shared<S> {
             fetched_poll: AsyncMutex::new(None),
             shutdown: AsyncMutex::new(None),
             tasks: Mutex::new(Vec::new()),
-            snapshot_timeout: SNAPSHOT_TIMEOUT,
-            confirm_timeout: CONFIRM_TIMEOUT,
+            snapshot_timeout: Duration::from_secs(SNAPSHOT_TIMEOUT),
+            confirm_timeout: Duration::from_secs(CONFIRM_TIMEOUT),
         })
     }
 
     fn prefix(&self) -> String {
-        self.prefix.read().expect("unpoisoned").clone()
+        self.configuration.load().prefix.clone()
     }
 
     fn pull_key(&self) -> String {
@@ -549,27 +679,29 @@ impl<S> Shared<S> {
     }
 
     fn reducers(&self) -> Vec<Reducer> {
-        self.reducers.read().expect("unpoisoned").clone()
+        self.configuration.load().reducers.clone()
     }
 
     fn resets(&self) -> Option<i64> {
-        *self.resets.read().expect("unpoisoned")
+        self.fleet.load().resets
+    }
+
+    fn set_resets(&self, resets: Option<i64>) {
+        self.fleet.rcu(|fleet| {
+            let mut next = (**fleet).clone();
+            next.resets = resets;
+            Arc::new(next)
+        });
+    }
+
+    fn configuration_revision(&self) -> Option<i64> {
+        self.fleet.load().configuration_revision
     }
 
     fn connected(&self) -> bool {
-        self.failure.read().expect("unpoisoned").is_none()
+        self.fleet.load().failure.is_none()
             && self.redis_available.load(Ordering::SeqCst)
             && self.configured.load(Ordering::SeqCst)
-    }
-
-    /// A pull that succeeded since the failure, on this instance or
-    /// another, ends it.
-    fn pulled(&self, at: f64) {
-        *self.pulled_at.write().expect("unpoisoned") = at;
-        let mut failure = self.failure.write().expect("unpoisoned");
-        if failure.is_some() && at > *self.failed_at.read().expect("unpoisoned") {
-            *failure = None;
-        }
     }
 
     fn fail(&self, error: OutpostError) {
@@ -587,8 +719,12 @@ impl<S> Shared<S> {
         } else {
             OutpostError::Stopped
         };
-        *self.failure.write().expect("unpoisoned") = Some(failure);
-        *self.failed_at.write().expect("unpoisoned") = now();
+        self.fleet.rcu(|fleet| {
+            let mut next = (**fleet).clone();
+            next.failure = Some(failure.clone());
+            next.failed_at = now();
+            Arc::new(next)
+        });
     }
 
     fn fail_unless_transient(&self, error: OutpostError) {
@@ -602,7 +738,7 @@ impl<S> Shared<S> {
         F: std::future::Future<Output = ()> + Send + 'static,
     {
         let handle = tokio::spawn(future);
-        let mut tasks = self.tasks.lock().expect("unpoisoned");
+        let mut tasks = leaf(self.tasks.lock());
         tasks.retain(|handle| !handle.is_finished());
         tasks.push(handle);
     }
@@ -623,6 +759,7 @@ pub struct Outpost<S> {
 pub struct OutpostBuilder {
     access_token: Option<AccessToken>,
     base_url: Url,
+    polar_version: String,
     timeout: Duration,
 }
 
@@ -634,6 +771,7 @@ impl OutpostBuilder {
             access_token: access_token.into(),
             // Production, as the 2026-10 API version's default environment.
             base_url: Url::parse("https://api.polar.sh").expect("the production URL parses"),
+            polar_version: POLAR_VERSION.to_owned(),
             timeout: Duration::from_secs(5),
         }
     }
@@ -641,6 +779,14 @@ impl OutpostBuilder {
     /// Override the endpoint, including any subsequent changes.
     pub fn base_url(mut self, base_url: Url) -> Self {
         self.base_url = base_url;
+        self
+    }
+
+    /// Override the API version Outpost names in its requests'
+    /// `Polar-Version` header. The default is [`POLAR_VERSION`]; a fleet
+    /// running another version matches its generated client's header.
+    pub fn polar_version(mut self, version: impl Into<String>) -> Self {
+        self.polar_version = version.into();
         self
     }
 
@@ -654,7 +800,7 @@ impl OutpostBuilder {
     /// Build a client over a caller-supplied Tower transport and a Redis
     /// URL. Construction places no service bounds on `S`; starting requires
     /// a cloneable service accepting
-    /// [`http::Request<RequestBody>`](crate::transport::RequestBody).
+    /// [`http::Request<RequestBody>`](super::RequestBody).
     ///
     /// # Errors
     /// Returns an error if the Redis URL is malformed or the configuration
@@ -670,6 +816,7 @@ impl OutpostBuilder {
             service: transport,
             base_url: self.base_url,
             authorization,
+            polar_version: self.polar_version,
             timeout: self.timeout,
         };
         let redis = redis::Client::open(redis_url)
@@ -723,10 +870,14 @@ where
             return Err(OutpostError::AlreadyConnected);
         }
         shared.configured.store(false, Ordering::SeqCst);
-        *shared.pull_retry_at.write().expect("unpoisoned") = 0.0;
-        *shared.configuration_revision.write().expect("unpoisoned") = None;
-        *shared.resets.write().expect("unpoisoned") = None;
-        *shared.failure.write().expect("unpoisoned") = None;
+        shared.fleet.rcu(|fleet| {
+            let mut next = (**fleet).clone();
+            next.pull_retry_at = 0.0;
+            next.configuration_revision = None;
+            next.resets = None;
+            next.failure = None;
+            Arc::new(next)
+        });
         let connection = shared.connect_redis().await?;
         *shared.conn.write().await = Some(connection);
         shared.redis_available.store(true, Ordering::SeqCst);
@@ -765,7 +916,7 @@ where
 
     async fn teardown(&self) {
         let shared = self.shared.clone();
-        let _ = tokio::time::timeout(Duration::from_secs_f64(30.0), async {
+        let _ = tokio::time::timeout(Duration::from_secs(30), async {
             if let Some(pulling) = shared.pulling.lock().await.clone() {
                 pulling.wait().await;
             }
@@ -780,8 +931,7 @@ where
         if let Some(shutdown) = shared.shutdown.lock().await.take() {
             let _ = shutdown.send(true);
         }
-        let tasks: Vec<JoinHandle<()>> =
-            shared.tasks.lock().expect("unpoisoned").drain(..).collect();
+        let tasks: Vec<JoinHandle<()>> = leaf(shared.tasks.lock()).drain(..).collect();
         for task in tasks {
             task.abort();
         }
@@ -789,15 +939,16 @@ where
         shared.redis_available.store(false, Ordering::SeqCst);
         shared.running.store(false, Ordering::SeqCst);
         shared.configured.store(false, Ordering::SeqCst);
-        *shared.failure.write().expect("unpoisoned") = None;
-        shared.reducers.write().expect("unpoisoned").clear();
-        shared.matchers.write().expect("unpoisoned").clear();
-        shared.benefits.write().expect("unpoisoned").clear();
-        *shared.prefix.write().expect("unpoisoned") = KEY_VERSION.to_owned();
+        shared.fleet.rcu(|fleet| {
+            let mut next = (**fleet).clone();
+            next.failure = None;
+            Arc::new(next)
+        });
+        shared.configuration.store(Arc::new(ConfigState::new()));
         shared.requesting.lock().await.clear();
         *shared.pulling.lock().await = None;
         *shared.fetched_poll.lock().await = None;
-        shared.queued.lock().expect("unpoisoned").clear();
+        leaf(shared.queued.lock()).clear();
     }
 
     /// Whether the instance serves: configured, with Redis answering and no
@@ -875,7 +1026,7 @@ where
     B::Error: std::error::Error + Send + Sync + 'static,
 {
     async fn connect_redis(&self) -> Result<MultiplexedConnection, OutpostError> {
-        let deadline = Instant::now() + Duration::from_secs_f64(TIMEOUT);
+        let deadline = Instant::now() + Duration::from_secs(TIMEOUT);
         let mut failures = 0u32;
         loop {
             // A connection the server closes at once, as under a burst of
@@ -907,7 +1058,7 @@ where
     /// pull goes on behind it, at its backoff: one that succeeds ends the
     /// failure.
     async fn require_running(self: &Arc<Self>) -> Result<(), OutpostError> {
-        if let Some(failure) = self.failure.read().expect("unpoisoned").clone() {
+        if let Some(failure) = self.fleet.load().failure.clone() {
             self.refresh_quietly();
             return Err(failure);
         }
@@ -1112,11 +1263,12 @@ where
     }
 
     /// A lock holds its owner's token: only the owner extends or releases
-    /// it. Past its TTL, it may be another instance's.
+    /// it. Past its TTL, it may be another instance's. The TTL is in
+    /// seconds.
     async fn take_lock(
         self: &Arc<Self>,
         key: &str,
-        ttl: f64,
+        ttl: u64,
     ) -> Result<Option<String>, OutpostError> {
         let token = uuid::Uuid::new_v4().simple().to_string();
         let mut connection = self.connection().await?;
@@ -1124,7 +1276,7 @@ where
             .arg(key)
             .arg(&token)
             .arg("PX")
-            .arg((ttl * 1000.0) as i64)
+            .arg(ttl * 1000)
             .arg("NX")
             .query_async::<RedisValue>(&mut connection)
             .await;
@@ -1136,9 +1288,9 @@ where
         self: &Arc<Self>,
         key: &str,
         token: &str,
-        ttl: f64,
+        ttl: u64,
     ) -> Result<bool, OutpostError> {
-        let args = vec![token.to_owned(), ((ttl * 1000.0) as i64).to_string()];
+        let args = vec![token.to_owned(), (ttl * 1000).to_string()];
         let result = self.call_script(&EXTEND_LOCK, &[key.to_owned()], &args).await?;
         Ok(opt_i64(&result).unwrap_or(0) != 0)
     }
@@ -1149,24 +1301,22 @@ where
         Ok(opt_i64(&result).unwrap_or(0) != 0)
     }
 
-    /// One more failure on the key, for the whole fleet: when to try again.
-    /// A Redis that does not answer counts the failure locally.
+    /// One more failure on the key, for the whole fleet: when to try again,
+    /// in seconds since the epoch. A Redis that does not answer counts the
+    /// failure locally.
     async fn back_off(
         self: &Arc<Self>,
         key: &str,
         forget_after: Option<i64>,
-        first: f64,
-        maximum: f64,
+        first: u64,
+        maximum: u64,
     ) -> f64 {
-        let local = now_ms() + (first * 1000.0) as i64;
+        let local = now_ms() + (first * 1000) as i64;
         if !self.running.load(Ordering::SeqCst) {
             return local as f64 / 1000.0;
         }
-        let mut args = vec![
-            now_ms().to_string(),
-            ((first * 1000.0) as i64).to_string(),
-            ((maximum * 1000.0) as i64).to_string(),
-        ];
+        let mut args =
+            vec![now_ms().to_string(), (first * 1000).to_string(), (maximum * 1000).to_string()];
         if let Some(forget) = forget_after {
             args.push(forget.to_string());
         }
@@ -1182,7 +1332,7 @@ where
         method: Method,
         path: &str,
         body: Option<Vec<u8>>,
-        timeout: Option<f64>,
+        timeout: Option<Duration>,
     ) -> Result<T, OutpostError> {
         self.endpoint.request(method, path, body, timeout).await
     }
@@ -1220,7 +1370,7 @@ where
         let reducers: Vec<Reducer> = configuration
             .reducers
             .iter()
-            .filter(|reducer| crate::reducer::is_reducible(reducer))
+            .filter(|reducer| super::reducer::is_reducible(reducer))
             .cloned()
             .collect();
         let matchers = with_matchers(&reducers);
@@ -1229,10 +1379,9 @@ where
             .iter()
             .map(|benefit| (benefit.id.clone(), benefit.clone()))
             .collect();
-        *self.prefix.write().expect("unpoisoned") = prefix;
-        *self.reducers.write().expect("unpoisoned") = reducers;
-        *self.matchers.write().expect("unpoisoned") = matchers;
-        *self.benefits.write().expect("unpoisoned") = benefits;
+        // One swap, so every reader sees the reducers, their matchers, the
+        // benefits, and the prefix of one configuration together.
+        self.configuration.store(Arc::new(ConfigState { prefix, reducers, matchers, benefits }));
         self.configured.store(true, Ordering::SeqCst);
         Ok(true)
     }
@@ -1284,8 +1433,8 @@ where
         Self::validate(&event)?;
         let parsed = event.parse()?;
         let bucket_start = get_bucket_start(&parsed.timestamp);
-        let matchers = self.matchers.read().expect("unpoisoned").clone();
-        let matches = match_event(&matchers, &parsed)?;
+        let configuration = self.configuration.load_full();
+        let matches = match_event(&configuration.matchers, &parsed)?;
         if matches.is_empty() {
             return Ok(());
         }
@@ -1433,8 +1582,8 @@ where
         };
         // A benefit created since the configuration was read: its metadata
         // comes with the next one.
-        let benefits = self.benefits.read().expect("unpoisoned").clone();
-        let benefit = benefits.get(&held).cloned().unwrap_or(ConfigurationBenefit {
+        let configuration = self.configuration.load_full();
+        let benefit = configuration.benefits.get(&held).cloned().unwrap_or(ConfigurationBenefit {
             id: held.clone(),
             external_id: query.external_benefit_id.clone(),
             metadata: Map::new(),
@@ -1455,7 +1604,7 @@ where
         reducers: &[Reducer],
         statistics: &[String],
     ) -> Result<Vec<Option<ReducerState>>, OutpostError> {
-        let deadline = Instant::now() + Duration::from_secs_f64(self.snapshot_timeout);
+        let deadline = Instant::now() + self.snapshot_timeout;
         let (mut states, mut fetched) = self.load(customer, reducers, statistics).await?;
         // Polar sends no snapshot without a connection.
         if !self.connected() {
@@ -1501,7 +1650,7 @@ where
         let mut reads = array(result);
         let fetched = reads.pop().and_then(|value| opt_string(&value));
         let resets = reads.pop().and_then(|value| opt_i64(&value));
-        *self.resets.write().expect("unpoisoned") = resets;
+        self.set_resets(resets);
         let now_millis = now() * 1000.0;
         let mut states = Vec::with_capacity(reads.len());
         for read in reads {
@@ -1532,11 +1681,11 @@ where
         if let Some(poll) = self.fetched_poll.lock().await.clone() {
             return Ok(poll.wait().await.flatten());
         }
-        let (done, _) = watch::channel(false);
-        let poll = Arc::new(FetchedPoll { done, count: Mutex::new(None) });
+        let (done, _) = watch::channel(None);
+        let poll = Arc::new(FetchedPoll { done });
         *self.fetched_poll.lock().await = Some(poll.clone());
         let count = async {
-            sleep(Duration::from_secs_f64(POLL_INTERVAL)).await;
+            sleep(Duration::from_millis(POLL_INTERVAL)).await;
             shared.require_running().await?;
             shared.hget(&shared.pull_key(), "fetched").await
         }
@@ -1559,7 +1708,7 @@ where
         customer: &str,
         fields: &[String],
     ) -> Result<Held, OutpostError> {
-        let deadline = Instant::now() + Duration::from_secs_f64(self.snapshot_timeout);
+        let deadline = Instant::now() + self.snapshot_timeout;
         let identity = format!("{customer}:grants");
         let keys = vec![
             format!("{}:grants:{customer}", self.prefix()),
@@ -1576,7 +1725,7 @@ where
             let held = reply.get(3).and_then(opt_string);
             let resets = reply.get(4).and_then(opt_i64);
             let fetched = reply.get(5).and_then(opt_string);
-            *self.resets.write().expect("unpoisoned") = resets;
+            self.set_resets(resets);
             if let Some(retry_at) = retry_at.as_deref().and_then(seconds)
                 && retry_at > now() * 1000.0
             {
@@ -1623,7 +1772,7 @@ where
         let fetching = Arc::new(FetchEvent::new());
         requesting.insert(identity.to_owned(), fetching.clone());
         drop(requesting);
-        let mut queued = self.queued.lock().expect("unpoisoned");
+        let mut queued = leaf(self.queued.lock());
         let was_empty = queued.is_empty();
         queued.push(identity.to_owned());
         drop(queued);
@@ -1640,7 +1789,7 @@ where
     /// and asks for the fleet's cold customers.
     async fn fetch_queued(self: Arc<Self>) {
         tokio::task::yield_now().await;
-        let queued: Vec<String> = self.queued.lock().expect("unpoisoned").drain(..).collect();
+        let queued: Vec<String> = leaf(self.queued.lock()).drain(..).collect();
         let result: Result<(), OutpostError> = async {
             self.require_running().await?;
             // A customer already queued or asked for stays out of the queue
@@ -1651,7 +1800,7 @@ where
                     .arg(self.fetch_key(identity))
                     .arg(1)
                     .arg("PX")
-                    .arg((TIMEOUT * 1000.0) as i64)
+                    .arg(TIMEOUT * 1000)
                     .arg("NX");
             }
             let marked = {
@@ -1703,7 +1852,7 @@ where
                 ttl: TIMEOUT,
             });
             let drained: Result<(), OutpostError> = async {
-                sleep(Duration::from_secs_f64(FETCH_BATCH_WINDOW)).await;
+                sleep(Duration::from_millis(FETCH_BATCH_WINDOW)).await;
                 loop {
                     let mut batches: Vec<Vec<String>> = Vec::new();
                     while batches.len() < FETCH_CONCURRENCY {
@@ -1782,7 +1931,7 @@ where
                 }
             }
             let resets = self.resets();
-            let deadline = Instant::now() + Duration::from_secs_f64(self.snapshot_timeout);
+            let deadline = Instant::now() + self.snapshot_timeout;
             let snapshots =
                 self.ask("v1/outpost/meter-usage", requested, &renewer, deadline).await?;
             let granted = self.ask("v1/outpost/benefit-grants", grants, &renewer, deadline).await?;
@@ -1870,22 +2019,24 @@ where
                     if is_client_error(status) && status != 429 {
                         return Err(error);
                     }
-                    let wait = retry_after.unwrap_or(delay);
-                    if Instant::now() + Duration::from_secs_f64(wait) >= deadline {
+                    // Polar's `Retry-After` is seconds; the local delay is
+                    // milliseconds.
+                    let wait =
+                        retry_after.map(|seconds| (seconds * 1000.0) as u64).unwrap_or(delay);
+                    if Instant::now() + Duration::from_millis(wait) >= deadline {
                         return Err(error);
                     }
-                    sleep(Duration::from_secs_f64(wait)).await;
+                    sleep(Duration::from_millis(wait)).await;
                     renewer.renew().await?;
-                    delay *= 2.0;
+                    delay = delay.saturating_mul(2);
                 }
                 Err(error @ (OutpostError::Http(_) | OutpostError::Timeout)) => {
-                    let wait = delay;
-                    if Instant::now() + Duration::from_secs_f64(wait) >= deadline {
+                    if Instant::now() + Duration::from_millis(delay) >= deadline {
                         return Err(error);
                     }
-                    sleep(Duration::from_secs_f64(wait)).await;
+                    sleep(Duration::from_millis(delay)).await;
                     renewer.renew().await?;
-                    delay *= 2.0;
+                    delay = delay.saturating_mul(2);
                 }
                 Err(error) => return Err(error),
             }
@@ -1904,14 +2055,12 @@ where
             return Ok(());
         }
         let stale = {
-            let pulled_at = *self.pulled_at.read().expect("unpoisoned");
-            let interval = *self.pull_interval.read().expect("unpoisoned");
-            let retry_at = *self.pull_retry_at.read().expect("unpoisoned");
-            now() - pulled_at >= 2.0 * interval && retry_at == 0.0
+            let fleet = self.fleet.load_full();
+            now() - fleet.pulled_at >= 2.0 * fleet.pull_interval && fleet.pull_retry_at == 0.0
         };
         let pulling = self.start_pull(stale).await;
         if stale {
-            let timeout = Duration::from_secs_f64(self.snapshot_timeout);
+            let timeout = self.snapshot_timeout;
             let _ = tokio::time::timeout(timeout, pulling.wait()).await;
         }
         Ok(())
@@ -1919,22 +2068,24 @@ where
 
     fn pull_due(&self) -> bool {
         let now = now();
-        let pulled_at = *self.pulled_at.read().expect("unpoisoned");
-        let interval = *self.pull_interval.read().expect("unpoisoned");
-        let retry_at = *self.pull_retry_at.read().expect("unpoisoned");
-        now - pulled_at >= interval && now >= retry_at
+        let fleet = self.fleet.load_full();
+        now - fleet.pulled_at >= fleet.pull_interval && now >= fleet.pull_retry_at
     }
 
     async fn load_pull(self: &Arc<Self>) -> Result<(), OutpostError> {
         let fields = ["pulled_at", "next_poll_in", "retry_at", "configuration", "reset"];
         let values = self.hmget(&self.pull_key(), &fields).await?;
         let configured = values[3].as_deref().and_then(|text| text.parse::<i64>().ok());
-        let revision = *self.configuration_revision.read().expect("unpoisoned");
+        let revision = self.configuration_revision();
         // Another instance pulled a new configuration, maybe while this one
         // started. Redis holds it; once Redis lost it, the next read tries
         // again.
         if configured != revision && self.configure(ConfigureSource::Redis).await? {
-            *self.configuration_revision.write().expect("unpoisoned") = configured;
+            self.fleet.rcu(|fleet| {
+                let mut next = (**fleet).clone();
+                next.configuration_revision = configured;
+                Arc::new(next)
+            });
         }
         let pulled_at =
             values[0].as_deref().and_then(seconds).map(|millis| millis / 1000.0).unwrap_or(0.0);
@@ -1942,14 +2093,19 @@ where
             .as_deref()
             .and_then(seconds)
             .map(|millis| millis / 1000.0)
-            .unwrap_or(PULL_INTERVAL);
+            .unwrap_or(PULL_INTERVAL as f64);
         let retry_at =
             values[2].as_deref().and_then(seconds).map(|millis| millis / 1000.0).unwrap_or(0.0);
         let resets = values[4].as_deref().and_then(|text| text.parse::<i64>().ok());
-        self.pulled(pulled_at);
-        *self.pull_interval.write().expect("unpoisoned") = next_poll_in;
-        *self.pull_retry_at.write().expect("unpoisoned") = retry_at;
-        *self.resets.write().expect("unpoisoned") = resets;
+        // One reply from the pull hash, one move of the fleet's cells.
+        self.fleet.rcu(|fleet| {
+            let mut next = (**fleet).clone();
+            next.pulled(pulled_at);
+            next.pull_interval = next_poll_in;
+            next.pull_retry_at = retry_at;
+            next.resets = resets;
+            Arc::new(next)
+        });
         Ok(())
     }
 
@@ -1978,7 +2134,11 @@ where
             // same cursor, later.
             let retry_at =
                 self.back_off(&self.pull_key(), None, PULL_RETRY_DELAY, MAX_PULL_RETRY_DELAY).await;
-            *self.pull_retry_at.write().expect("unpoisoned") = retry_at;
+            self.fleet.rcu(|fleet| {
+                let mut next = (**fleet).clone();
+                next.pull_retry_at = retry_at;
+                Arc::new(next)
+            });
             self.fail_unless_transient(error);
         }
         self.pulling.lock().await.take();
@@ -1994,7 +2154,11 @@ where
         if let Some(retry_at) = retry_at.as_deref().and_then(seconds)
             && retry_at > now() * 1000.0
         {
-            *self.pull_retry_at.write().expect("unpoisoned") = retry_at / 1000.0;
+            self.fleet.rcu(|fleet| {
+                let mut next = (**fleet).clone();
+                next.pull_retry_at = retry_at / 1000.0;
+                Arc::new(next)
+            });
             return Ok(());
         }
         let Some(token) = self.take_lock(&self.pull_lock_key(), PULL_LOCK_TTL).await? else {
@@ -2004,8 +2168,12 @@ where
             if wait {
                 self.wait_for_pull().await?;
             } else {
-                let interval = *self.pull_interval.read().expect("unpoisoned");
-                self.pulled(now() - interval + PULL_CHECK_INTERVAL);
+                // Checks the pull again once a pull check has passed.
+                self.fleet.rcu(|fleet| {
+                    let mut next = (**fleet).clone();
+                    next.pulled(now() - next.pull_interval + PULL_CHECK_INTERVAL as f64);
+                    Arc::new(next)
+                });
             }
             return Ok(());
         };
@@ -2048,11 +2216,15 @@ where
                 }
                 if changes.reset {
                     let resets = self.hincrby(&self.pull_key(), "reset", 1).await?;
-                    *self.resets.write().expect("unpoisoned") = Some(resets);
+                    self.set_resets(Some(resets));
                 }
                 if changes.configuration_changed {
                     let revision = self.hincrby(&self.pull_key(), "configuration", 1).await?;
-                    *self.configuration_revision.write().expect("unpoisoned") = Some(revision);
+                    self.fleet.rcu(|fleet| {
+                        let mut next = (**fleet).clone();
+                        next.configuration_revision = Some(revision);
+                        Arc::new(next)
+                    });
                 }
                 // Each customer's snapshots apply in order; customers apply
                 // side by side.
@@ -2134,9 +2306,14 @@ where
                     .await?;
                 let committed = opt_i64(&committed).unwrap_or(0) == 1;
                 if committed {
-                    self.pulled(pulled_at as f64 / 1000.0);
-                    *self.pull_interval.write().expect("unpoisoned") = changes.next_poll_in;
-                    *self.pull_retry_at.write().expect("unpoisoned") = 0.0;
+                    // One commit, one move of the pull's cells.
+                    self.fleet.rcu(|fleet| {
+                        let mut next = (**fleet).clone();
+                        next.pulled(pulled_at as f64 / 1000.0);
+                        next.pull_interval = changes.next_poll_in;
+                        next.pull_retry_at = 0.0;
+                        Arc::new(next)
+                    });
                 }
                 released = !committed || !changes.has_more;
                 if released {
@@ -2155,12 +2332,12 @@ where
     /// Another instance holds the pull: it has ended, pulled or failed, once
     /// its lock is gone.
     async fn wait_for_pull(self: &Arc<Self>) -> Result<(), OutpostError> {
-        let deadline = Instant::now() + Duration::from_secs_f64(TIMEOUT);
+        let deadline = Instant::now() + Duration::from_secs(TIMEOUT);
         while self.exists(&self.pull_lock_key()).await? != 0 {
             if Instant::now() >= deadline {
                 break;
             }
-            sleep(Duration::from_secs_f64(POLL_INTERVAL)).await;
+            sleep(Duration::from_millis(POLL_INTERVAL)).await;
         }
         self.load_pull().await
     }
@@ -2191,7 +2368,7 @@ where
             let _ = self
                 .back_off(
                     &missing_key,
-                    Some((2.0 * MAX_PULL_RETRY_DELAY * 1000.0) as i64),
+                    Some((2 * MAX_PULL_RETRY_DELAY * 1000) as i64),
                     PULL_RETRY_DELAY,
                     MAX_PULL_RETRY_DELAY,
                 )
@@ -2265,7 +2442,7 @@ where
             let _ = self
                 .back_off(
                     &self.missing_key(&identity),
-                    Some((2.0 * MAX_PULL_RETRY_DELAY * 1000.0) as i64),
+                    Some((2 * MAX_PULL_RETRY_DELAY * 1000) as i64),
                     PULL_RETRY_DELAY,
                     MAX_PULL_RETRY_DELAY,
                 )
@@ -2536,7 +2713,7 @@ where
 {
     loop {
         tokio::select! {
-            _ = sleep(Duration::from_secs_f64(PULL_CHECK_INTERVAL)) => {}
+            _ = sleep(Duration::from_secs(PULL_CHECK_INTERVAL)) => {}
             _ = shutdown.changed() => return,
         }
         if let Err(error) = shared.refresh().await {
@@ -2578,19 +2755,21 @@ where
     B: http_body::Body<Data = bytes::Bytes> + Send + 'static,
     B::Error: std::error::Error + Send + Sync + 'static,
 {
-    fn new(inner: Arc<LockRenewer<S>>, ttl: f64) -> Self {
-        Self { inner, extended: Mutex::new(None), ttl }
+    /// `ttl` is the lock's time to live in seconds; the throttled renewal
+    /// extends at most once per quarter of it.
+    fn new(inner: Arc<LockRenewer<S>>, ttl: u64) -> Self {
+        Self { inner, extended: Mutex::new(None), ttl: Duration::from_secs(ttl) }
     }
 
     async fn renew_throttled(&self) -> Result<(), OutpostError> {
         let due = {
-            let mut extended = self.extended.lock().expect("unpoisoned");
+            let mut extended = leaf(self.extended.lock());
             let due = match *extended {
-                Some(at) => now() - at >= self.ttl / 4.0,
+                Some(at) => at.elapsed() >= self.ttl / 4,
                 None => true,
             };
             if due {
-                *extended = Some(now());
+                *extended = Some(Instant::now());
             }
             due
         };

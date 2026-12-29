@@ -277,32 +277,35 @@ Track processed webhook IDs in your application to handle duplicate deliveries.
 
 ## Outpost
 
-The Outpost tracking client — Polar's offline benefit-grants and meter
-tracking — lives in the workspace crate
-[`apps/polar-outpost`](apps/polar-outpost/README.md), not in a published
-SDK feature: it reduces metering events locally in Redis, pulls snapshots
-and benefit grants from Polar, and keeps reads available through Polar
-outages. It is a port of the upstream Python and TypeScript clients — same
-Redis key scheme, same shared Lua scripts, same error messages — and its
-requests ride any Tower-compatible transport with the headers of the API
-version the crate imports (`2026-10`); `ReqwestTransport` is the bundled
-plain-HTTP one:
+The `outpost` feature exposes `polar_rsh::outpost` — Polar's offline
+benefit-grants and meter tracking client — independently of any API
+version. It reduces metering events locally in Redis, pulls snapshots and
+benefit grants from Polar, and keeps reads available through Polar outages.
+It is a port of the upstream Python and TypeScript clients — same Redis key
+scheme, same shared Lua scripts, same error messages — riding Polar's own
+`/v1/outpost/...` routes: requests name the API version they were ported
+against (`POLAR_VERSION`), and a fleet running another version overrides it
+with `.polar_version(...)`. Every request rides a caller-supplied
+Tower-compatible transport; `outpost-reqwest` adds the bundled plain-HTTP
+one:
 
 ```rust
-use polar_outpost::{Outpost, ReqwestTransport};
-use polar_rsh::v2026_10::client::AccessToken;
-use url::Url;
-
+# use polar_rsh::outpost::{AccessToken, Outpost, ReqwestTransport};
+# use url::Url;
+# async fn example() -> Result<(), Box<dyn std::error::Error>> {
 let mut outpost = Outpost::builder(AccessToken::try_new("polar_oat_000")?)
     .build_with(ReqwestTransport::new()?, "redis://127.0.0.1:6379/0")?;
 outpost.start().await?;
-# Ok::<(), Box<dyn std::error::Error>>(())
+# Ok(())
+# }
 ```
 
 `track` records events, `meter` reads balances, `benefit` checks grants, and
 `actor` waits for a customer's readiness. Polar's cross-language scenario
-harness passes against this client: `just conformance` runs it (Redis in a
-Docker testcontainer, or `E2E_REDIS_URL`). See
+harness passes against this client: `just conformance` builds the stdio
+adapter ([`apps/polar-outpost`](apps/polar-outpost/README.md), a workspace
+crate) and runs the suite (Redis in a Docker testcontainer, or
+`E2E_REDIS_URL`). See
 [`tasks/outpost-conformance/README.md`](tasks/outpost-conformance/README.md).
 
 ## Roadmap

@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
-use crate::{
+use super::{
     errors::OutpostError,
     event::{Event, PropertyReader},
 };
@@ -251,7 +251,12 @@ pub fn get_bucket_start(timestamp: &Timestamp) -> i64 {
 pub(crate) fn unique_values(hashes: Option<&str>) -> Vec<String> {
     let raw =
         base64::engine::general_purpose::STANDARD.decode(hashes.unwrap_or("")).unwrap_or_default();
-    raw.as_chunks::<16>().0.iter().map(|chunk| format!("u:{}", hex(chunk))).collect()
+    // Full 16-byte chunks only, as upstream slices them; a trailing partial
+    // chunk is malformed input.
+    raw.chunks(16)
+        .filter(|chunk| chunk.len() == 16)
+        .map(|chunk| format!("u:{}", hex(chunk)))
+        .collect()
 }
 
 /// A last reducer's entry: the event's timestamp and its value.
@@ -562,7 +567,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
-    use crate::event::{Event, EventInput};
+    use crate::outpost::event::{Event, EventInput};
 
     fn event(name: &str, metadata: Value, at: &str) -> Event {
         EventInput {
