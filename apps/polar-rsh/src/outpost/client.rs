@@ -12,7 +12,7 @@ use std::{
     collections::{BTreeMap, HashMap},
     sync::{
         Arc, Mutex,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
@@ -336,10 +336,18 @@ struct LockRenewer<S> {
 }
 
 /// Extends a lock at most once per quarter of its time to live: it stays
-/// held, and a page of snapshots does not cost a command each.
+/// held, and a page of snapshots does not cost a command each. The last
+/// extension is one atomic — the check and the mark are a single
+/// compare-and-swap, as upstream's synchronous closure is atomic by the
+/// event loop — so a lost racer sees the winner's fresh mark and skips,
+/// with no lock and nothing to poison.
 struct ThrottledRenewer<S> {
     inner: Arc<LockRenewer<S>>,
-    extended: Mutex<Option<Instant>>,
+    /// Milliseconds since `anchor` of the last extension; zero before the
+    /// first. Relaxed ordering suffices: nothing is published through the
+    /// mark beyond the decision itself.
+    extended: AtomicU64,
+    anchor: Instant,
     ttl: Duration,
 }
 
@@ -580,10 +588,9 @@ impl FleetState {
     }
 }
 
-/// A lock of one of the leaf cells (`queued`, `tasks`, a renewer's
-/// throttle), recovered from a poison: the segments that hold them are
-/// infallible, so the data is sound even where a panic elsewhere left the
-/// lock poisoned.
+/// A lock of one of the leaf cells (`queued`, `tasks`), recovered from a
+/// poison: the segments that hold them are infallible, so the data is
+/// sound even where a panic elsewhere left the lock poisoned.
 fn leaf<T>(result: std::sync::LockResult<T>) -> T {
     result.unwrap_or_else(|error| error.into_inner())
 }
@@ -2796,22 +2803,28 @@ where
     /// `ttl` is the lock's time to live in seconds; the throttled renewal
     /// extends at most once per quarter of it.
     fn new(inner: Arc<LockRenewer<S>>, ttl: u64) -> Self {
-        Self { inner, extended: Mutex::new(None), ttl: Duration::from_secs(ttl) }
+        Self {
+            inner,
+            extended: AtomicU64::new(0),
+            anchor: Instant::now(),
+            ttl: Duration::from_secs(ttl),
+        }
     }
 
     async fn renew_throttled(&self) -> Result<(), OutpostError> {
-        let due = {
-            let mut extended = leaf(self.extended.lock());
-            let due = match *extended {
-                Some(at) => at.elapsed() >= self.ttl / 4,
-                None => true,
-            };
-            if due {
-                *extended = Some(Instant::now());
-            }
-            due
-        };
-        if due {
+        let quarter = self.ttl.as_millis() as u64 / 4;
+        let now = self.anchor.elapsed().as_millis() as u64;
+        let last = self.extended.load(Ordering::Relaxed);
+        let due = last == 0 || now - last >= quarter;
+        // The mark races: whoever wins the exchange renews, and the losers
+        // see its fresh mark, as a contender of the lock-based version
+        // finds the mark already set.
+        let renewed = due
+            && self
+                .extended
+                .compare_exchange(last, now, Ordering::Relaxed, Ordering::Relaxed)
+                .is_ok();
+        if renewed {
             self.inner.renew().await?;
         }
         Ok(())
