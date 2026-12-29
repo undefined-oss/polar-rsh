@@ -363,16 +363,19 @@ enum ConfigureSource {
     Either,
 }
 
-fn now() -> f64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).expect("the clock is past the epoch").as_secs_f64()
-}
-
 fn now_ms() -> i64 {
-    (now() * 1000.0) as i64
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .expect("the clock is past the epoch")
+        .as_millis()
+        .try_into()
+        .expect("milliseconds since the epoch fit an i64")
 }
 
-fn seconds(value: &str) -> Option<f64> {
-    value.parse::<f64>().ok()
+/// A millisecond timestamp or interval as Redis stores it: the wire format
+/// of the fleet's clock, parsed whole.
+fn millis(value: &str) -> Option<i64> {
+    value.parse::<i64>().ok()
 }
 
 fn json_number(value: f64) -> JsonNumber {
@@ -553,14 +556,20 @@ impl ConfigState {
 
 /// The fleet-scoped cells, read and written as one: the standing failure
 /// and when it happened, the pull's clock, and the counts a read compares
-/// its states against.
+/// its states against. The clock is integer milliseconds — the unit Redis
+/// stores — so no value converts between representations, and every
+/// comparison is exact.
 #[derive(Clone)]
 struct FleetState {
     failure: Option<OutpostError>,
-    failed_at: f64,
-    pulled_at: f64,
-    pull_interval: f64,
-    pull_retry_at: f64,
+    /// Milliseconds since the epoch.
+    failed_at: i64,
+    pulled_at: i64,
+    /// Milliseconds between pulls.
+    pull_interval: i64,
+    /// Milliseconds since the epoch before the fleet pulls again; zero
+    /// holds nobody back.
+    pull_retry_at: i64,
     resets: Option<i64>,
     configuration_revision: Option<i64>,
 }
@@ -569,18 +578,18 @@ impl FleetState {
     fn new() -> Self {
         Self {
             failure: None,
-            failed_at: 0.0,
-            pulled_at: 0.0,
-            pull_interval: PULL_INTERVAL as f64,
-            pull_retry_at: 0.0,
+            failed_at: 0,
+            pulled_at: 0,
+            pull_interval: PULL_INTERVAL * 1000,
+            pull_retry_at: 0,
             resets: None,
             configuration_revision: None,
         }
     }
 
-    /// Records a pull at `at`: a pull that succeeded since the failure, on
-    /// this instance or another, ends it.
-    fn pulled(&mut self, at: f64) {
+    /// Records a pull at `at` (milliseconds since the epoch): a pull that
+    /// succeeded since the failure, on this instance or another, ends it.
+    fn pulled(&mut self, at: i64) {
         self.pulled_at = at;
         if self.failure.is_some() && at > self.failed_at {
             self.failure = None;
@@ -736,7 +745,7 @@ impl<S> Shared<S> {
         self.fleet.rcu(|fleet| {
             let mut next = (**fleet).clone();
             next.failure = Some(failure.clone());
-            next.failed_at = now();
+            next.failed_at = now_ms();
             Arc::new(next)
         });
     }
@@ -886,7 +895,7 @@ where
         shared.configured.store(false, Ordering::SeqCst);
         shared.fleet.rcu(|fleet| {
             let mut next = (**fleet).clone();
-            next.pull_retry_at = 0.0;
+            next.pull_retry_at = 0;
             next.configuration_revision = None;
             next.resets = None;
             next.failure = None;
@@ -1330,18 +1339,18 @@ where
     }
 
     /// One more failure on the key, for the whole fleet: when to try again,
-    /// in seconds since the epoch. A Redis that does not answer counts the
-    /// failure locally.
+    /// in milliseconds since the epoch, as the backoff script stores it. A
+    /// Redis that does not answer counts the failure locally.
     async fn back_off(
         self: &Arc<Self>,
         key: &str,
         forget_after: Option<i64>,
         first: u64,
         maximum: u64,
-    ) -> f64 {
+    ) -> i64 {
         let local = now_ms() + (first * 1000) as i64;
         if !self.running.load(Ordering::SeqCst) {
-            return local as f64 / 1000.0;
+            return local;
         }
         let mut args =
             vec![now_ms().to_string(), (first * 1000).to_string(), (maximum * 1000).to_string()];
@@ -1349,8 +1358,8 @@ where
             args.push(forget.to_string());
         }
         match self.call_script(&BACKOFF, &[key.to_owned()], &args).await {
-            Ok(retry_at) => opt_i64(&retry_at).unwrap_or(local) as f64 / 1000.0,
-            Err(_) => local as f64 / 1000.0,
+            Ok(retry_at) => opt_i64(&retry_at).unwrap_or(local),
+            Err(_) => local,
         }
     }
 
@@ -1679,13 +1688,13 @@ where
         let fetched = reads.pop().and_then(|value| opt_string(&value));
         let resets = reads.pop().and_then(|value| opt_i64(&value));
         self.set_resets(resets);
-        let now_millis = now() * 1000.0;
+        let now = now_ms();
         let mut states = Vec::with_capacity(reads.len());
         for read in reads {
             let mut entry = array(read).into_iter();
             let retry_at = entry.next().and_then(|value| opt_string(&value));
-            let known = match retry_at.as_deref().and_then(seconds) {
-                Some(retry_at) => retry_at <= now_millis,
+            let known = match retry_at.as_deref().and_then(millis) {
+                Some(retry_at) => retry_at <= now,
                 None => true,
             };
             let kept = entry
@@ -1754,8 +1763,8 @@ where
             let resets = reply.get(4).and_then(opt_i64);
             let fetched = reply.get(5).and_then(opt_string);
             self.set_resets(resets);
-            if let Some(retry_at) = retry_at.as_deref().and_then(seconds)
-                && retry_at > now() * 1000.0
+            if let Some(retry_at) = retry_at.as_deref().and_then(millis)
+                && retry_at > now_ms()
             {
                 return Ok(Held::UnknownCustomer);
             }
@@ -2093,7 +2102,7 @@ where
         }
         let stale = {
             let fleet = self.fleet.load_full();
-            now() - fleet.pulled_at >= 2.0 * fleet.pull_interval && fleet.pull_retry_at == 0.0
+            now_ms() - fleet.pulled_at >= 2 * fleet.pull_interval && fleet.pull_retry_at == 0
         };
         let pulling = self.start_pull(stale).await;
         if stale {
@@ -2104,7 +2113,7 @@ where
     }
 
     fn pull_due(&self) -> bool {
-        let now = now();
+        let now = now_ms();
         let fleet = self.fleet.load_full();
         now - fleet.pulled_at >= fleet.pull_interval && now >= fleet.pull_retry_at
     }
@@ -2124,15 +2133,9 @@ where
                 Arc::new(next)
             });
         }
-        let pulled_at =
-            values[0].as_deref().and_then(seconds).map(|millis| millis / 1000.0).unwrap_or(0.0);
-        let next_poll_in = values[1]
-            .as_deref()
-            .and_then(seconds)
-            .map(|millis| millis / 1000.0)
-            .unwrap_or(PULL_INTERVAL as f64);
-        let retry_at =
-            values[2].as_deref().and_then(seconds).map(|millis| millis / 1000.0).unwrap_or(0.0);
+        let pulled_at = values[0].as_deref().and_then(millis).unwrap_or(0);
+        let next_poll_in = values[1].as_deref().and_then(millis).unwrap_or(PULL_INTERVAL * 1000);
+        let retry_at = values[2].as_deref().and_then(millis).unwrap_or(0);
         let resets = values[4].as_deref().and_then(|text| text.parse::<i64>().ok());
         // One reply from the pull hash, one move of the fleet's cells.
         self.fleet.rcu(|fleet| {
@@ -2188,12 +2191,12 @@ where
         self.require_redis().await?;
         // A pull another instance failed still holds the fleet back.
         let retry_at = self.hget(&self.pull_key(), "retry_at").await?;
-        if let Some(retry_at) = retry_at.as_deref().and_then(seconds)
-            && retry_at > now() * 1000.0
+        if let Some(retry_at) = retry_at.as_deref().and_then(millis)
+            && retry_at > now_ms()
         {
             self.fleet.rcu(|fleet| {
                 let mut next = (**fleet).clone();
-                next.pull_retry_at = retry_at / 1000.0;
+                next.pull_retry_at = retry_at;
                 Arc::new(next)
             });
             return Ok(());
@@ -2208,7 +2211,7 @@ where
                 // Checks the pull again once a pull check has passed.
                 self.fleet.rcu(|fleet| {
                     let mut next = (**fleet).clone();
-                    next.pulled(now() - next.pull_interval + PULL_CHECK_INTERVAL as f64);
+                    next.pulled(now_ms() - next.pull_interval + PULL_CHECK_INTERVAL as i64 * 1000);
                     Arc::new(next)
                 });
             }
@@ -2348,12 +2351,15 @@ where
                     .await?;
                 let committed = opt_i64(&committed).unwrap_or(0) == 1;
                 if committed {
-                    // One commit, one move of the pull's cells.
+                    // One commit, one move of the pull's cells. Polar's
+                    // interval is fractional seconds; it converts to the
+                    // fleet's milliseconds once, here.
+                    let interval = (changes.next_poll_in * 1000.0).round() as i64;
                     self.fleet.rcu(|fleet| {
                         let mut next = (**fleet).clone();
-                        next.pulled(pulled_at as f64 / 1000.0);
-                        next.pull_interval = changes.next_poll_in;
-                        next.pull_retry_at = 0.0;
+                        next.pulled(pulled_at);
+                        next.pull_interval = interval;
+                        next.pull_retry_at = 0;
                         Arc::new(next)
                     });
                 }
