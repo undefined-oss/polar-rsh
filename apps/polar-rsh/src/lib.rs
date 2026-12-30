@@ -20,6 +20,10 @@
 #[cfg_attr(docsrs, doc(cfg(feature = "presence")))]
 pub use presence_rs::{self, Presence};
 
+#[cfg(feature = "metering")]
+#[cfg_attr(docsrs, doc(cfg(feature = "metering")))]
+pub mod metering;
+
 #[cfg(feature = "outpost")]
 #[cfg_attr(docsrs, doc(cfg(feature = "outpost")))]
 pub mod outpost;

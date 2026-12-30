@@ -215,7 +215,7 @@ where
     /// Queues the identity once. The instance holding the cold lock asks
     /// Polar for the fleet's cold customers together and applies their
     /// states and grants.
-    async fn fetch(self: &Arc<Self>, identity: &str) -> Arc<FetchEvent> {
+    pub(super) async fn fetch(self: &Arc<Self>, identity: &str) -> Arc<FetchEvent> {
         let mut requesting = self.fetches.requesting.lock().await;
         if let Some(fetching) = requesting.get(identity) {
             return fetching.clone();

@@ -10,8 +10,8 @@ use serde_json::json;
 use super::{
     CONFIRM_BATCH, MAX_PULL_RETRY_DELAY, PULL_RETRY_DELAY, RequestBody, UNCONFIRMED,
     errors::OutpostError,
-    event::customer_key,
-    reducer::{format_num, last_entry, unique_values},
+    event::{EventInput, customer_key},
+    reducer::{format_num, get_bucket_start, last_entry, match_event, unique_values},
     scripts::{APPLY_GRANTS, APPLY_SNAPSHOT, CONFIRM, PREPARE_SNAPSHOT},
     shared::{LockRenewer, Shared, array, customer_arguments, opt_i64},
     telemetry::{KeyValue as TelemetryKeyValue, SpanGuard},
@@ -103,6 +103,81 @@ where
         args.extend(fields);
         let applied = self.call_script(&APPLY_GRANTS, &[key, missing_key], &args).await?;
         Ok(opt_i64(&applied).unwrap_or(0) == 1)
+    }
+
+    /// The events Polar's ingestion API acknowledged: settle them out of
+    /// the pending hashes so a later snapshot counts them once, and ask
+    /// for the identities the reply says are waiting.
+    pub(super) async fn on_ack(
+        self: &Arc<Self>,
+        events: &[EventInput],
+    ) -> Result<(), OutpostError> {
+        let groups = self.settlements(events);
+        if groups.is_empty() {
+            return Ok(());
+        }
+        let (keys, args) = confirm_arguments(&self.prefix(), "ack", &groups);
+        let waiting = self.call_script(&CONFIRM, &keys, &args).await?;
+        // Polar holds these events, but no snapshot counts them yet: ask
+        // for one now rather than at the customer's next change, which may
+        // never come.
+        let identities: Vec<String> = groups.keys().map(|(identity, _)| identity.clone()).collect();
+        for position in array(waiting) {
+            if let Some(index) = opt_i64(&position)
+                && let Some(identity) = identities.get((index - 1) as usize)
+            {
+                self.fetch(identity).await;
+            }
+        }
+        Ok(())
+    }
+
+    /// The events Polar's ingestion API permanently rejected: settle them
+    /// out of the pending hashes so they count nothing.
+    pub(super) async fn on_rejected(
+        self: &Arc<Self>,
+        events: &[EventInput],
+        reason: &str,
+    ) -> Result<(), OutpostError> {
+        if reason != "permanent_error" {
+            return Ok(());
+        }
+        let groups = self.settlements(events);
+        if groups.is_empty() {
+            return Ok(());
+        }
+        let (keys, args) = confirm_arguments(&self.prefix(), "reject", &groups);
+        self.call_script(&CONFIRM, &keys, &args).await?;
+        Ok(())
+    }
+
+    /// The events' ids, by the (identity, bucket) whose pending usage they
+    /// settle. An event another SDK queued in a form this one cannot parse
+    /// settles nothing here: it stays pending until the snapshot that
+    /// counts it.
+    fn settlements(&self, events: &[EventInput]) -> BTreeMap<(String, i64), Vec<String>> {
+        let mut groups: BTreeMap<(String, i64), Vec<String>> = BTreeMap::new();
+        for event in events {
+            let parsed = match event.parse() {
+                Ok(parsed) => parsed,
+                Err(_) => continue,
+            };
+            let bucket_start = get_bucket_start(&parsed.timestamp);
+            let matchers = self.polar.configuration.load().matchers.clone();
+            let matches = match match_event(&matchers, &parsed) {
+                Ok(matches) => matches,
+                Err(_) => continue,
+            };
+            let external_id = match &event.external_id {
+                Some(id) => id.clone(),
+                None => continue,
+            };
+            for (reducer_id, _) in matches {
+                let identity = format!("{}:{reducer_id}", parsed.external_customer_id);
+                groups.entry((identity, bucket_start)).or_default().push(external_id.clone());
+            }
+        }
+        groups
     }
 
     /// Applies Polar's snapshot, unless pulled for a customer nobody here

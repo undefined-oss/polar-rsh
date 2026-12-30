@@ -356,6 +356,31 @@ where
     ) -> Result<Option<GrantedBenefit>, OutpostError> {
         guard(self.shared.benefit(&query).await)
     }
+
+    /// Settles the events Polar's ingestion API acknowledged: their pending
+    /// usage in Redis counts nothing further, and the identities the reply
+    /// names get a snapshot now rather than at the customer's next change.
+    ///
+    /// # Errors
+    /// Returns an error if Redis is unavailable or the settlement cannot
+    /// run.
+    pub async fn on_ack(&self, events: &[EventInput]) -> Result<(), OutpostError> {
+        guard(self.shared.on_ack(events).await)
+    }
+
+    /// Settles the events Polar's ingestion API permanently rejected: their
+    /// pending usage counts nothing.
+    ///
+    /// # Errors
+    /// Returns an error if Redis is unavailable or the settlement cannot
+    /// run.
+    pub async fn on_rejected(
+        &self,
+        events: &[EventInput],
+        reason: &str,
+    ) -> Result<(), OutpostError> {
+        guard(self.shared.on_rejected(events, reason).await)
+    }
 }
 
 /// The lost link plays upstream's `UnavailableRedisError` once it reaches a
