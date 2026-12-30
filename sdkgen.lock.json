@@ -1,6 +1,6 @@
 {
   "format": 3,
-  "upstream_revision": "6ab5bd9ab8faab1760083fb8d2cab2db74ebe539",
+  "upstream_revision": "d042fbe58fa19fb6370152a2036fa735712bb07b",
   "versions": {
     "2026-04": {
       "source": "vendor/polar/docs/openapi/2026-04.openapi.json",
@@ -9,8 +9,8 @@
       "status": "validated",
       "generated_hash": "a551747a5ebecc0f70f3606c60a6f1029f66d35920ceeaf25744529273c86bf9",
       "validated_hash": "a551747a5ebecc0f70f3606c60a6f1029f66d35920ceeaf25744529273c86bf9",
-      "generator_fingerprint": "ea6789f552ee4f3a2eb4ae75c892aafa4819d195f26d8cce262bf74233051c2c",
-      "validation_fingerprint": "049ccec12e4af4f786992f26ff213c240e7fae1d1cd01dee192b27945d80629a"
+      "generator_fingerprint": "feeb144a7debc6595ff24c65032811859fcac1ae12ea8ad724acb9641722f2f6",
+      "validation_fingerprint": "fa7f569d6e812b67ec259b12edb566e6a8b472febc949d4cd2f153005ade979f"
     },
     "2026-10": {
       "source": "vendor/polar/docs/openapi/2026-10.openapi.json",
@@ -19,8 +19,8 @@
       "status": "validated",
       "generated_hash": "7163f4c8e91a30cc801ca94ad0e03900bd8f22666027dc405ee9a3026c473092",
       "validated_hash": "7163f4c8e91a30cc801ca94ad0e03900bd8f22666027dc405ee9a3026c473092",
-      "generator_fingerprint": "ea6789f552ee4f3a2eb4ae75c892aafa4819d195f26d8cce262bf74233051c2c",
-      "validation_fingerprint": "049ccec12e4af4f786992f26ff213c240e7fae1d1cd01dee192b27945d80629a"
+      "generator_fingerprint": "feeb144a7debc6595ff24c65032811859fcac1ae12ea8ad724acb9641722f2f6",
+      "validation_fingerprint": "fa7f569d6e812b67ec259b12edb566e6a8b472febc949d4cd2f153005ade979f"
     },
     "2027-01": {
       "source": "vendor/polar/docs/openapi/2027-01.openapi.json",
@@ -29,8 +29,8 @@
       "status": "validated",
       "generated_hash": "589343093c4d0a3672fb1f71a94d823adb3aab1252c8a2109cbf6442fd2b1f59",
       "validated_hash": "589343093c4d0a3672fb1f71a94d823adb3aab1252c8a2109cbf6442fd2b1f59",
-      "generator_fingerprint": "ea6789f552ee4f3a2eb4ae75c892aafa4819d195f26d8cce262bf74233051c2c",
-      "validation_fingerprint": "049ccec12e4af4f786992f26ff213c240e7fae1d1cd01dee192b27945d80629a"
+      "generator_fingerprint": "feeb144a7debc6595ff24c65032811859fcac1ae12ea8ad724acb9641722f2f6",
+      "validation_fingerprint": "fa7f569d6e812b67ec259b12edb566e6a8b472febc949d4cd2f153005ade979f"
     }
   }
 }
