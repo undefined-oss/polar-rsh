@@ -25,6 +25,7 @@ use super::{
     endpoint::PolarEndpoint,
     errors::OutpostError,
     reducer::{Reducer, ReducerMatcher},
+    telemetry::Telemetry,
     wire::{ConfigurationBenefit, JsonNumber},
 };
 
@@ -359,6 +360,9 @@ pub(super) struct Shared<S> {
     pub(super) fetches: Fetches,
     pub(super) lifecycle: Lifecycle,
     pub(super) pipeline: Pipeline,
+    /// The OpenTelemetry reporting: inert unless the feature and the
+    /// environment leave it on.
+    pub(super) telemetry: Telemetry,
     pub(super) snapshot_timeout: Duration,
     pub(super) confirm_timeout: Duration,
 }
@@ -391,6 +395,7 @@ impl<S> Shared<S> {
             fetches: Fetches::default(),
             lifecycle: Lifecycle::default(),
             pipeline: Pipeline::default(),
+            telemetry: Telemetry::default(),
             snapshot_timeout: Duration::from_secs(SNAPSHOT_TIMEOUT),
             confirm_timeout: Duration::from_secs(CONFIRM_TIMEOUT),
         })

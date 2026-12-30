@@ -187,7 +187,16 @@ where
             next.failure = None;
             Arc::new(next)
         });
-        let connection = shared.connect_redis().await?;
+        // The reporting rides along: providers, instruments, and the
+        // connection id its spans carry.
+        shared.telemetry.start();
+        let mut connect = shared.telemetry.span("outpost.redis.connect", &[]);
+        let connection = shared.connect_redis().await;
+        if let Err(error) = &connection {
+            connect.error(error);
+        }
+        drop(connect);
+        let connection = connection?;
         *shared.store.conn.write().await = Some(connection);
         shared.store.available.store(true, Ordering::SeqCst);
         shared.lifecycle.running.store(true, Ordering::SeqCst);
@@ -449,12 +458,22 @@ where
     }
 
     pub(super) async fn track(self: &Arc<Self>, event: EventInput) -> Result<(), OutpostError> {
+        let mut ingest = self.telemetry.measure_ingest();
+        let result = self.track_inner(event).await;
+        if result.is_err() {
+            ingest.failed();
+        }
+        result
+    }
+
+    async fn track_inner(self: &Arc<Self>, event: EventInput) -> Result<(), OutpostError> {
         self.require_running().await?;
         Self::validate(&event)?;
         let parsed = event.parse()?;
         let bucket_start = get_bucket_start(&parsed.timestamp);
         let configuration = self.polar.configuration.load_full();
         let matches = match_event(&configuration.matchers, &parsed)?;
+        self.telemetry.record_buckets(matches.len() as u64);
         if matches.is_empty() {
             return Ok(());
         }
@@ -475,6 +494,20 @@ where
     }
 
     pub(super) async fn meter(
+        self: &Arc<Self>,
+        query: &MeterQuery,
+    ) -> Result<Option<CustomerMeter>, OutpostError> {
+        let mut read = self.telemetry.measure_read("meter");
+        let result = self.meter_inner(query).await;
+        match &result {
+            Ok(Some(_)) => read.set_outcome("ready"),
+            Ok(None) => read.set_outcome("unknown_customer"),
+            Err(error) => read.failed(error),
+        }
+        result
+    }
+
+    async fn meter_inner(
         self: &Arc<Self>,
         query: &MeterQuery,
     ) -> Result<Option<CustomerMeter>, OutpostError> {
@@ -556,6 +589,20 @@ where
         customer_id: Option<&str>,
         external_customer_id: Option<&str>,
     ) -> Result<(), OutpostError> {
+        let mut read = self.telemetry.measure_read("actor");
+        let result = self.actor_inner(customer_id, external_customer_id).await;
+        match &result {
+            Ok(()) => read.set_outcome("ready"),
+            Err(error) => read.failed(error),
+        }
+        result
+    }
+
+    async fn actor_inner(
+        self: &Arc<Self>,
+        customer_id: Option<&str>,
+        external_customer_id: Option<&str>,
+    ) -> Result<(), OutpostError> {
         let customer = customer_key(customer_id, external_customer_id)?;
         self.require_running().await?;
         self.refresh().await?;
@@ -566,6 +613,20 @@ where
     }
 
     pub(super) async fn benefit(
+        self: &Arc<Self>,
+        query: &BenefitQuery,
+    ) -> Result<Option<GrantedBenefit>, OutpostError> {
+        let mut read = self.telemetry.measure_read("benefit");
+        let result = self.benefit_inner(query).await;
+        match &result {
+            Ok(Some(_)) => read.set_outcome("ready"),
+            Ok(None) => read.set_outcome("unknown_customer"),
+            Err(error) => read.failed(error),
+        }
+        result
+    }
+
+    async fn benefit_inner(
         self: &Arc<Self>,
         query: &BenefitQuery,
     ) -> Result<Option<GrantedBenefit>, OutpostError> {

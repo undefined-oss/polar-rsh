@@ -57,7 +57,6 @@ mod reducer;
 mod scripts;
 mod shared;
 mod state;
-#[cfg(feature = "outpost-telemetry")]
 mod telemetry;
 mod token;
 #[cfg(feature = "outpost-reqwest")]

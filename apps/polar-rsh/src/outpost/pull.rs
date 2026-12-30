@@ -23,6 +23,7 @@ use super::{
         FetchEvent, LockRenewer, Shared, ThrottledRenewer, is_client_error, millis, now_ms,
         opt_i64, percent_encode_query,
     },
+    telemetry::SpanGuard,
     wire::{Changes, Snapshot},
 };
 
@@ -117,8 +118,20 @@ where
     }
 
     async fn run_pull(self: Arc<Self>, done: Arc<FetchEvent>, wait: bool) {
-        let result = self.pull_changes(wait).await;
-        if let Err(error) = result {
+        // The pull rides one span: the pages it walks and the lock it holds
+        // land on it, and the mark it leaves tells a later read how many
+        // pulls its numbers stand for.
+        let mut span = self.telemetry.span("outpost.pull", &[]);
+        let result = self.pull_changes(&mut span, wait).await;
+        let error = match &result {
+            Err(error) => {
+                span.error(error);
+                Some(error.clone())
+            }
+            Ok(()) => None,
+        };
+        drop(span);
+        if let Some(error) = error {
             // Polar or Redis failed: the next pull starts again from the
             // same cursor, later.
             let retry_at =
@@ -136,7 +149,11 @@ where
 
     /// One instance of the fleet pulls at a time: the others learn the
     /// result through Redis.
-    async fn pull_changes(self: &Arc<Self>, wait: bool) -> Result<(), OutpostError> {
+    async fn pull_changes(
+        self: &Arc<Self>,
+        span: &mut SpanGuard,
+        wait: bool,
+    ) -> Result<(), OutpostError> {
         self.require_redis().await?;
         // A pull another instance failed still holds the fleet back.
         let retry_at = self.hget(&self.pull_key(), "retry_at").await?;
@@ -151,6 +168,9 @@ where
             return Ok(());
         }
         let Some(token) = self.take_lock(&self.pull_lock_key(), PULL_LOCK_TTL).await? else {
+            // The pull leaves its span: another instance of the fleet holds
+            // the lock, and this one's read learns nothing new.
+            span.set_bool("outpost.pull.locked", true);
             // Unless a read needs it, this instance does not wait for the
             // other one's pull: it checks the pull again once a pull check
             // has passed.
