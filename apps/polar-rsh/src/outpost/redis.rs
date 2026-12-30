@@ -37,7 +37,7 @@ where
         loop {
             // A connection the server closes at once, as under a burst of
             // new ones, is tried again until the timeout.
-            let failure = match self.redis.get_multiplexed_async_connection().await {
+            let failure = match self.store.redis.get_multiplexed_async_connection().await {
                 Ok(connection) => {
                     let mut connection = connection;
                     match redis::cmd("PING").query_async::<RedisValue>(&mut connection).await {
@@ -57,7 +57,7 @@ where
     }
 
     pub(super) async fn connection(&self) -> Result<MultiplexedConnection, OutpostError> {
-        self.conn.read().await.clone().ok_or(OutpostError::NotRunning)
+        self.store.conn.read().await.clone().ok_or(OutpostError::NotRunning)
     }
 
     /// What the merchant calls fails while the instance is stopped. The
@@ -72,12 +72,12 @@ where
     }
 
     pub(super) async fn require_redis(&self) -> Result<(), OutpostError> {
-        if !self.running.load(Ordering::SeqCst) {
+        if !self.lifecycle.running.load(Ordering::SeqCst) {
             return Err(OutpostError::NotRunning);
         }
         // Fail fast during an outage: the reconnect says when Redis answers
         // again.
-        if !self.redis_available.load(Ordering::SeqCst) {
+        if !self.store.available.load(Ordering::SeqCst) {
             return Err(OutpostError::RedisLost);
         }
         Ok(())
@@ -99,10 +99,12 @@ where
     /// Reads and writes fail fast until Redis answers again; a reconnect
     /// brings the connection back.
     fn lose_redis(self: &Arc<Self>) {
-        if !self.redis_available.load(Ordering::SeqCst) || !self.running.load(Ordering::SeqCst) {
+        if !self.store.available.load(Ordering::SeqCst)
+            || !self.lifecycle.running.load(Ordering::SeqCst)
+        {
             return;
         }
-        self.redis_available.store(false, Ordering::SeqCst);
+        self.store.available.store(false, Ordering::SeqCst);
         let shared = self.clone();
         self.spawn_task(async move {
             super::pull::reconnect(shared).await;
@@ -322,7 +324,7 @@ where
         maximum: u64,
     ) -> i64 {
         let local = now_ms() + (first * 1000) as i64;
-        if !self.running.load(Ordering::SeqCst) {
+        if !self.lifecycle.running.load(Ordering::SeqCst) {
             return local;
         }
         let mut args =
@@ -344,6 +346,6 @@ where
         body: Option<Vec<u8>>,
         timeout: Option<Duration>,
     ) -> Result<T, OutpostError> {
-        self.endpoint.request(method, path, body, timeout).await
+        self.polar.endpoint.request(method, path, body, timeout).await
     }
 }

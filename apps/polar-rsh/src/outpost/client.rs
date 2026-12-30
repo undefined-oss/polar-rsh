@@ -175,10 +175,10 @@ where
 
     async fn start_inner(&mut self) -> Result<(), OutpostError> {
         let shared = self.shared.clone();
-        if shared.running.load(Ordering::SeqCst) {
+        if shared.lifecycle.running.load(Ordering::SeqCst) {
             return Err(OutpostError::AlreadyConnected);
         }
-        shared.configured.store(false, Ordering::SeqCst);
+        shared.polar.configured.store(false, Ordering::SeqCst);
         shared.fleet.rcu(|fleet| {
             let mut next = (**fleet).clone();
             next.pull_retry_at = 0;
@@ -188,9 +188,9 @@ where
             Arc::new(next)
         });
         let connection = shared.connect_redis().await?;
-        *shared.conn.write().await = Some(connection);
-        shared.redis_available.store(true, Ordering::SeqCst);
-        shared.running.store(true, Ordering::SeqCst);
+        *shared.store.conn.write().await = Some(connection);
+        shared.store.available.store(true, Ordering::SeqCst);
+        shared.lifecycle.running.store(true, Ordering::SeqCst);
         let result = async {
             shared.configure(ConfigureSource::Either).await?;
             // The scripts wait cached on the server: every later call is one
@@ -198,7 +198,7 @@ where
             shared.prewarm_scripts().await?;
             shared.load_pull().await?;
             let (shutdown, receiver) = watch::channel(false);
-            *shared.shutdown.lock().await = Some(shutdown);
+            *shared.lifecycle.shutdown.lock().await = Some(shutdown);
             let puller = shared.clone();
             shared.spawn_task(async move {
                 super::pull::pull_on_time(puller, receiver).await;
@@ -209,9 +209,9 @@ where
         if result.is_err() {
             // The failed start leaves nothing behind: a fresh one rebuilds
             // from the configuration.
-            shared.redis_available.store(false, Ordering::SeqCst);
-            shared.running.store(false, Ordering::SeqCst);
-            *shared.conn.write().await = None;
+            shared.store.available.store(false, Ordering::SeqCst);
+            shared.lifecycle.running.store(false, Ordering::SeqCst);
+            *shared.store.conn.write().await = None;
         }
         result
     }
@@ -230,7 +230,7 @@ where
                 pulling.wait().await;
             }
             let fetching: Vec<Arc<FetchEvent>> =
-                shared.requesting.lock().await.values().cloned().collect();
+                shared.fetches.requesting.lock().await.values().cloned().collect();
             for event in fetching {
                 event.wait().await;
             }
@@ -240,7 +240,7 @@ where
         // Signal first, as upstream cancels its task group: every loop
         // leaves at its next boundary, releasing the locks it holds on the
         // way out. The sender stays: the loops read it while they unwind.
-        if let Some(shutdown) = shared.shutdown.lock().await.as_ref() {
+        if let Some(shutdown) = shared.lifecycle.shutdown.lock().await.as_ref() {
             let _ = shutdown.send(true);
         }
         // Join the unwinding, bounded: the loops exit on their own and the
@@ -248,7 +248,7 @@ where
         // the safety net, as upstream's prompt cancellation makes its
         // aclose return without one.
         let mut tasks: Vec<tokio::task::JoinHandle<()>> =
-            leaf(shared.tasks.lock()).drain(..).collect();
+            leaf(shared.lifecycle.tasks.lock()).drain(..).collect();
         let _ = tokio::time::timeout(Duration::from_secs(30), async {
             for task in tasks.iter_mut() {
                 let _ = task.await;
@@ -258,21 +258,21 @@ where
         for task in tasks {
             task.abort();
         }
-        let _ = shared.shutdown.lock().await.take();
-        *shared.conn.write().await = None;
-        shared.redis_available.store(false, Ordering::SeqCst);
-        shared.running.store(false, Ordering::SeqCst);
-        shared.configured.store(false, Ordering::SeqCst);
+        let _ = shared.lifecycle.shutdown.lock().await.take();
+        *shared.store.conn.write().await = None;
+        shared.store.available.store(false, Ordering::SeqCst);
+        shared.lifecycle.running.store(false, Ordering::SeqCst);
+        shared.polar.configured.store(false, Ordering::SeqCst);
         shared.fleet.rcu(|fleet| {
             let mut next = (**fleet).clone();
             next.failure = None;
             Arc::new(next)
         });
-        shared.configuration.store(Arc::new(ConfigState::new()));
-        shared.requesting.lock().await.clear();
+        shared.polar.configuration.store(Arc::new(ConfigState::new()));
+        shared.fetches.requesting.lock().await.clear();
         *shared.pulling.lock().await = None;
-        *shared.fetched_poll.lock().await = None;
-        leaf(shared.queued.lock()).clear();
+        *shared.fetches.fetched_poll.lock().await = None;
+        leaf(shared.fetches.queued.lock()).clear();
     }
 
     /// Whether the instance serves: configured, with Redis answering and no
@@ -356,7 +356,7 @@ where
         self.require_redis().await?;
         let key = match source {
             ConfigureSource::Redis => format!("{}:configuration", self.prefix()),
-            _ => self.configuration_key.clone(),
+            _ => self.polar.configuration_key.clone(),
         };
         let stored = if source == ConfigureSource::Polar { None } else { self.get(&key).await? };
         if stored.is_none() && source == ConfigureSource::Redis {
@@ -370,7 +370,7 @@ where
                     self.request(Method::GET, "v1/outpost/configuration", None, None).await?;
                 let dumped = serde_json::to_string(&configuration)
                     .map_err(|error| OutpostError::DecodeResponse(error.to_string()))?;
-                self.set(&self.configuration_key, &dumped).await?;
+                self.set(&self.polar.configuration_key, &dumped).await?;
                 // Only the pull writes the organization's copy: a fetch at
                 // start may be older than it.
                 if source == ConfigureSource::Polar {
@@ -396,8 +396,13 @@ where
             .collect();
         // One swap, so every reader sees the reducers, their matchers, the
         // benefits, and the prefix of one configuration together.
-        self.configuration.store(Arc::new(ConfigState { prefix, reducers, matchers, benefits }));
-        self.configured.store(true, Ordering::SeqCst);
+        self.polar.configuration.store(Arc::new(ConfigState {
+            prefix,
+            reducers,
+            matchers,
+            benefits,
+        }));
+        self.polar.configured.store(true, Ordering::SeqCst);
         Ok(true)
     }
 
@@ -448,7 +453,7 @@ where
         Self::validate(&event)?;
         let parsed = event.parse()?;
         let bucket_start = get_bucket_start(&parsed.timestamp);
-        let configuration = self.configuration.load_full();
+        let configuration = self.polar.configuration.load_full();
         let matches = match_event(&configuration.matchers, &parsed)?;
         if matches.is_empty() {
             return Ok(());
@@ -597,7 +602,7 @@ where
         };
         // A benefit created since the configuration was read: its metadata
         // comes with the next one.
-        let configuration = self.configuration.load_full();
+        let configuration = self.polar.configuration.load_full();
         let benefit = configuration.benefits.get(&held).cloned().unwrap_or(ConfigurationBenefit {
             id: held.clone(),
             external_id: query.external_benefit_id.clone(),

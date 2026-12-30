@@ -129,12 +129,12 @@ where
     /// instance.
     async fn next_fetched_count(self: &Arc<Self>) -> Result<Option<String>, OutpostError> {
         let shared = self.clone();
-        if let Some(poll) = self.fetched_poll.lock().await.clone() {
+        if let Some(poll) = self.fetches.fetched_poll.lock().await.clone() {
             return Ok(poll.wait().await.flatten());
         }
         let (done, _) = tokio::sync::watch::channel(None);
         let poll = Arc::new(FetchedPoll { done });
-        *self.fetched_poll.lock().await = Some(poll.clone());
+        *self.fetches.fetched_poll.lock().await = Some(poll.clone());
         let count = async {
             sleep(Duration::from_millis(POLL_INTERVAL)).await;
             shared.require_running().await?;
@@ -142,7 +142,7 @@ where
         }
         .await;
         let reported = count.clone().ok();
-        let mut current = self.fetched_poll.lock().await;
+        let mut current = self.fetches.fetched_poll.lock().await;
         if current.as_ref().is_some_and(|active| Arc::ptr_eq(active, &poll)) {
             *current = None;
         }
@@ -216,14 +216,14 @@ where
     /// Polar for the fleet's cold customers together and applies their
     /// states and grants.
     async fn fetch(self: &Arc<Self>, identity: &str) -> Arc<FetchEvent> {
-        let mut requesting = self.requesting.lock().await;
+        let mut requesting = self.fetches.requesting.lock().await;
         if let Some(fetching) = requesting.get(identity) {
             return fetching.clone();
         }
         let fetching = Arc::new(FetchEvent::new());
         requesting.insert(identity.to_owned(), fetching.clone());
         drop(requesting);
-        let mut queued = leaf(self.queued.lock());
+        let mut queued = leaf(self.fetches.queued.lock());
         let was_empty = queued.is_empty();
         queued.push(identity.to_owned());
         drop(queued);
@@ -240,7 +240,7 @@ where
     /// and asks for the fleet's cold customers.
     async fn fetch_queued(self: Arc<Self>) {
         tokio::task::yield_now().await;
-        let queued: Vec<String> = leaf(self.queued.lock()).drain(..).collect();
+        let queued: Vec<String> = leaf(self.fetches.queued.lock()).drain(..).collect();
         let result: Result<(), OutpostError> = async {
             self.require_running().await?;
             // A customer already queued or asked for stays out of the queue
@@ -282,7 +282,7 @@ where
             self.fail_unless_transient(error);
         }
         for identity in &queued {
-            if let Some(fetching) = self.requesting.lock().await.remove(identity) {
+            if let Some(fetching) = self.fetches.requesting.lock().await.remove(identity) {
                 fetching.trigger();
             }
         }

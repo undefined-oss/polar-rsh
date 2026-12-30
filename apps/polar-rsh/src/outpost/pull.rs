@@ -355,10 +355,10 @@ where
 {
     let mut failures = 0u32;
     loop {
-        if !shared.running.load(Ordering::SeqCst) || shared.shutting_down().await {
+        if !shared.lifecycle.running.load(Ordering::SeqCst) || shared.shutting_down().await {
             return;
         }
-        let answered = match shared.redis.get_multiplexed_async_connection().await {
+        let answered = match shared.store.redis.get_multiplexed_async_connection().await {
             Ok(mut connection) => {
                 match redis::cmd("PING").query_async::<redis::Value>(&mut connection).await {
                     Ok(_) => Some(connection),
@@ -368,8 +368,8 @@ where
             Err(_) => None,
         };
         if let Some(connection) = answered {
-            *shared.conn.write().await = Some(connection);
-            shared.redis_available.store(true, Ordering::SeqCst);
+            *shared.store.conn.write().await = Some(connection);
+            shared.store.available.store(true, Ordering::SeqCst);
             // A restarted server lost its script cache: load it again so a
             // later call is one EVALSHA.
             let _ = shared.prewarm_scripts().await;

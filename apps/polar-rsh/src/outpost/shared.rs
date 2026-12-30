@@ -292,29 +292,59 @@ pub(super) fn is_client_error(status: u16) -> bool {
     (400..500).contains(&status)
 }
 
-/// The client state every background task shares. The two mutable groups
-/// are read-mostly snapshot cells ([`ArcSwap`]): reads never queue behind
-/// anything, writes are whole-snapshot swaps, and nothing can be poisoned.
-/// The single-flight cells keep their async mutexes, as upstream's events
-/// and promise dedups; the leaf mutexes hold infallible segments, so a
-/// poisoned one recovers its data instead of cascading.
-pub(super) struct Shared<S> {
+/// The Polar side: where requests go, the organization's configuration as
+/// this instance serves it, and the identity key the configuration caches
+/// under.
+pub(super) struct Polar<S> {
     pub(super) endpoint: PolarEndpoint<S>,
+    pub(super) configuration: ArcSwap<ConfigState>,
+    pub(super) configuration_key: String,
+    pub(super) configured: AtomicBool,
+}
+
+/// The store: the Redis client, its live connection, and its availability.
+pub(super) struct Store {
     pub(super) redis: redis::Client,
     pub(super) conn: AsyncRwLock<Option<redis::aio::MultiplexedConnection>>,
-    pub(super) running: AtomicBool,
-    pub(super) redis_available: AtomicBool,
-    pub(super) configured: AtomicBool,
-    pub(super) configuration: ArcSwap<ConfigState>,
-    pub(super) fleet: ArcSwap<FleetState>,
-    pub(super) configuration_key: String,
-    pub(super) applying: AsyncMutex<()>,
+    pub(super) available: AtomicBool,
+}
+
+/// The reads' fetch machinery: the local queue of identities to ask Polar
+/// for, the fetches in flight by identity, and the fleet's fetch-count poll
+/// shared by every waiting read.
+pub(super) struct Fetches {
     pub(super) queued: Mutex<Vec<String>>,
     pub(super) requesting: AsyncMutex<HashMap<String, Arc<FetchEvent>>>,
-    pub(super) pulling: AsyncMutex<Option<Arc<FetchEvent>>>,
     pub(super) fetched_poll: AsyncMutex<Option<Arc<FetchedPoll>>>,
+}
+
+/// The instance's life: whether it serves, close's signal, and the running
+/// background tasks.
+pub(super) struct Lifecycle {
+    pub(super) running: AtomicBool,
     pub(super) shutdown: AsyncMutex<Option<watch::Sender<bool>>>,
     pub(super) tasks: Mutex<Vec<JoinHandle<()>>>,
+}
+
+/// The client state every background task shares: four meaning-structs —
+/// the Polar side, the store, the reads' fetch machinery, the lifecycle —
+/// around the fleet's one snapshot cell, the pull's single-flight, the
+/// apply ordering, and the deadlines. The mutable groups are read-mostly
+/// snapshot cells ([`ArcSwap`]): reads never queue behind anything, writes
+/// are whole-snapshot swaps, and nothing can be poisoned. The single-flight
+/// cells keep their async mutexes, as upstream's events and promise dedups;
+/// the leaf mutexes hold infallible segments, so a poisoned one recovers
+/// its data instead of cascading.
+pub(super) struct Shared<S> {
+    pub(super) polar: Polar<S>,
+    pub(super) store: Store,
+    pub(super) fleet: ArcSwap<FleetState>,
+    pub(super) fetches: Fetches,
+    pub(super) lifecycle: Lifecycle,
+    /// One pull at a time, per instance; the event fires when it ends.
+    pub(super) pulling: AsyncMutex<Option<Arc<FetchEvent>>>,
+    /// Snapshots and what they trigger apply one at a time, in order.
+    pub(super) applying: AsyncMutex<()>,
     pub(super) snapshot_timeout: Duration,
     pub(super) confirm_timeout: Duration,
 }
@@ -336,29 +366,33 @@ impl<S> Shared<S> {
         .map_err(|error| OutpostError::BuildRequest(error.to_string()))?;
         let identity = super::reducer::hex(&sha2::Sha256::digest(&identity));
         Ok(Self {
-            endpoint,
-            redis,
-            conn: AsyncRwLock::new(None),
-            running: AtomicBool::new(false),
-            redis_available: AtomicBool::new(false),
-            configured: AtomicBool::new(false),
-            configuration: ArcSwap::from_pointee(ConfigState::new()),
+            polar: Polar {
+                endpoint,
+                configuration: ArcSwap::from_pointee(ConfigState::new()),
+                configuration_key: format!("{KEY_VERSION}:configuration:{identity}"),
+                configured: AtomicBool::new(false),
+            },
+            store: Store { redis, conn: AsyncRwLock::new(None), available: AtomicBool::new(false) },
             fleet: ArcSwap::from_pointee(FleetState::new()),
-            configuration_key: format!("{KEY_VERSION}:configuration:{identity}"),
-            applying: AsyncMutex::new(()),
-            queued: Mutex::new(Vec::new()),
-            requesting: AsyncMutex::new(HashMap::new()),
+            fetches: Fetches {
+                queued: Mutex::new(Vec::new()),
+                requesting: AsyncMutex::new(HashMap::new()),
+                fetched_poll: AsyncMutex::new(None),
+            },
+            lifecycle: Lifecycle {
+                running: AtomicBool::new(false),
+                shutdown: AsyncMutex::new(None),
+                tasks: Mutex::new(Vec::new()),
+            },
             pulling: AsyncMutex::new(None),
-            fetched_poll: AsyncMutex::new(None),
-            shutdown: AsyncMutex::new(None),
-            tasks: Mutex::new(Vec::new()),
+            applying: AsyncMutex::new(()),
             snapshot_timeout: Duration::from_secs(SNAPSHOT_TIMEOUT),
             confirm_timeout: Duration::from_secs(CONFIRM_TIMEOUT),
         })
     }
 
     pub(super) fn prefix(&self) -> String {
-        self.configuration.load().prefix.clone()
+        self.polar.configuration.load().prefix.clone()
     }
 
     pub(super) fn pull_key(&self) -> String {
@@ -386,7 +420,7 @@ impl<S> Shared<S> {
     }
 
     pub(super) fn reducers(&self) -> Vec<Reducer> {
-        self.configuration.load().reducers.clone()
+        self.polar.configuration.load().reducers.clone()
     }
 
     pub(super) fn resets(&self) -> Option<i64> {
@@ -407,15 +441,15 @@ impl<S> Shared<S> {
 
     pub(super) fn connected(&self) -> bool {
         self.fleet.load().failure.is_none()
-            && self.redis_available.load(Ordering::SeqCst)
-            && self.configured.load(Ordering::SeqCst)
+            && self.store.available.load(Ordering::SeqCst)
+            && self.polar.configured.load(Ordering::SeqCst)
     }
 
     /// Whether close signalled: a loop that reads this leaves at its next
     /// boundary, releasing the lock it holds, as upstream's cancelled tasks
     /// unwind through their finally blocks.
     pub(super) async fn shutting_down(&self) -> bool {
-        self.shutdown.lock().await.as_ref().is_some_and(|sender| *sender.borrow())
+        self.lifecycle.shutdown.lock().await.as_ref().is_some_and(|sender| *sender.borrow())
     }
 
     pub(super) fn fail(&self, error: OutpostError) {
@@ -452,7 +486,7 @@ impl<S> Shared<S> {
         F: std::future::Future<Output = ()> + Send + 'static,
     {
         let handle = tokio::spawn(future);
-        let mut tasks = leaf(self.tasks.lock());
+        let mut tasks = leaf(self.lifecycle.tasks.lock());
         tasks.retain(|handle| !handle.is_finished());
         tasks.push(handle);
     }
