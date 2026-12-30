@@ -57,6 +57,7 @@ mod reducer;
 mod scripts;
 mod shared;
 mod state;
+mod telemetry;
 mod token;
 #[cfg(feature = "outpost-reqwest")]
 mod transport;
@@ -119,3 +120,16 @@ pub(crate) const FETCH_CONCURRENCY: usize = 3;
 pub(crate) const FETCH_RETRY_DELAY: u64 = 100;
 /// Seconds between the background pull checks.
 pub(crate) const PULL_CHECK_INTERVAL: u64 = 1;
+/// The environment variable that turns OpenTelemetry reporting off: any
+/// value but `0` leaves it on, as upstream defaults it on.
+pub(crate) const TELEMETRY_ENV: &str = "POLAR_OUTPOST_TELEMETRY";
+/// Exports each Redis telemetry list keeps, the newest.
+pub(crate) const TELEMETRY_CAP: usize = 1000;
+/// Seconds between the telemetry flushes the background task hands to the
+/// shared Redis.
+pub(crate) const REPORT_INTERVAL: u64 = 30;
+/// Seconds the fleet-wide telemetry relay lock holds.
+pub(crate) const RELAY_LOCK_TTL: u64 = 30;
+/// A span the trace-id sampling keeps stands for this many without an
+/// error or a drift.
+pub(crate) const SPAN_SAMPLE_RATE: u128 = 10;

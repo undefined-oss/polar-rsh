@@ -14,6 +14,7 @@ use super::{
     reducer::{format_num, last_entry, unique_values},
     scripts::{APPLY_GRANTS, APPLY_SNAPSHOT, CONFIRM, PREPARE_SNAPSHOT},
     shared::{LockRenewer, Shared, array, customer_arguments, opt_i64},
+    telemetry::{KeyValue as TelemetryKeyValue, SpanGuard},
     wire::{Confirmed, GrantsSnapshot, Snapshot, number_value},
 };
 
@@ -114,6 +115,16 @@ where
         resets: Option<i64>,
         renew: Option<&LockRenewer<S>>,
     ) -> Result<bool, OutpostError> {
+        self.receive_snapshot_inner(snapshot, pulled, resets, renew).await
+    }
+
+    async fn receive_snapshot_inner(
+        self: &Arc<Self>,
+        snapshot: &Snapshot,
+        pulled: bool,
+        resets: Option<i64>,
+        renew: Option<&LockRenewer<S>>,
+    ) -> Result<bool, OutpostError> {
         let reducers = self.reducers();
         if !reducers.iter().any(|reducer| reducer.id == snapshot.reducer_id) {
             return Ok(false);
@@ -143,6 +154,40 @@ where
                 .await;
             return Ok(false);
         }
+        // The span a snapshot's application carries: the snapshot's version
+        // and reducer, the local values it replaced, and whether it saw a
+        // drift — the one thing the filter always keeps.
+        let mut span = self.telemetry.span(
+            "outpost.snapshot.received",
+            &[
+                TelemetryKeyValue::new("outpost.customer", customer.clone()),
+                TelemetryKeyValue::new("outpost.reducer_id", snapshot.reducer_id.clone()),
+                TelemetryKeyValue::new("outpost.snapshot_version", snapshot.version),
+            ],
+        );
+        let result = self
+            .receive_snapshot_body(
+                snapshot, pulled, resets, renew, &customer, &identity, &key, &mut span,
+            )
+            .await;
+        if let Err(error) = &result {
+            span.error(error);
+        }
+        drop(span);
+        result
+    }
+
+    async fn receive_snapshot_body(
+        self: &Arc<Self>,
+        snapshot: &Snapshot,
+        pulled: bool,
+        resets: Option<i64>,
+        renew: Option<&LockRenewer<S>>,
+        customer: &str,
+        identity: &str,
+        key: &str,
+        span: &mut SpanGuard,
+    ) -> Result<bool, OutpostError> {
         let statistics = [
             Some(snapshot.count as f64),
             Some(number_value(&snapshot.sum)),
@@ -156,7 +201,7 @@ where
         let sealed = self
             .call_script(
                 &PREPARE_SNAPSHOT,
-                &[key.clone(), self.missing_key(&identity)],
+                &[key.to_owned(), self.missing_key(identity)],
                 &[
                     if pulled { "1".to_owned() } else { String::new() },
                     snapshot.cold_until.to_string(),
@@ -168,7 +213,7 @@ where
         }
         let sealed: Vec<i64> = array(sealed).iter().filter_map(opt_i64).collect();
         let (confirmation, answered) =
-            self.ask_confirmation(&identity, &customer, snapshot, sealed, renew).await?;
+            self.ask_confirmation(identity, customer, snapshot, sealed, renew).await?;
         let applied = confirmation
             .as_ref()
             .map(|confirmation| confirmation.snapshot.clone())
@@ -179,7 +224,16 @@ where
             Some(_) if !answered => Some(UNCONFIRMED),
             _ => resets,
         };
-        self.apply_snapshot_now(&identity, &applied, confirmation.as_ref(), resets).await?;
+        // A confirm that settled pending events reports what it asked and
+        // how old the oldest was.
+        if let Some(confirmation) = &confirmation {
+            span.set_attribute(TelemetryKeyValue::new("outpost.pending.answered", answered));
+            span.set_attribute(TelemetryKeyValue::new(
+                "outpost.pending.confirmed",
+                confirmation.confirmed.values().map(|ids| ids.len() as i64).sum::<i64>(),
+            ));
+        }
+        self.apply_snapshot_now(identity, &applied, confirmation.as_ref(), resets).await?;
         Ok(true)
     }
 

@@ -10,11 +10,11 @@ use redis::{Value as RedisValue, aio::MultiplexedConnection};
 use tokio::time::sleep;
 
 use super::{
-    RequestBody, TIMEOUT,
+    RequestBody, TELEMETRY_CAP, TIMEOUT,
     errors::{OutpostError, is_lost},
     scripts::{
         APPLY_GRANTS, APPLY_SNAPSHOT, BACKOFF, COMMIT_PULL, CONFIRM, EXTEND_LOCK, LuaScript,
-        PREPARE_SNAPSHOT, READ_GRANTS, READ_STATES, RELEASE_LOCK, WRITE_BUCKET,
+        PREPARE_SNAPSHOT, PUSH_TELEMETRY, READ_GRANTS, READ_STATES, RELEASE_LOCK, WRITE_BUCKET,
     },
     shared::{Shared, array, now_ms, opt_i64, opt_string},
 };
@@ -222,11 +222,39 @@ where
         result
     }
 
+    /// Calls a cached Redis script with binary arguments — the telemetry
+    /// exports are protobuf bytes, not strings. Same NOSCRIPT retry.
+    pub(super) async fn call_script_bytes(
+        self: &Arc<Self>,
+        script: &LuaScript,
+        keys: &[String],
+        args: &[Vec<u8>],
+    ) -> Result<RedisValue, OutpostError> {
+        let result = self.eval_script_bytes(script, keys, args, false).await;
+        if let Err(OutpostError::Redis(message)) = &result
+            && message.contains("NOSCRIPT")
+        {
+            return self.eval_script_bytes(script, keys, args, true).await;
+        }
+        result
+    }
+
     async fn eval_script(
         self: &Arc<Self>,
         script: &LuaScript,
         keys: &[String],
         args: &[String],
+        whole: bool,
+    ) -> Result<RedisValue, OutpostError> {
+        let args: Vec<Vec<u8>> = args.iter().map(|arg| arg.as_bytes().to_vec()).collect();
+        self.eval_script_bytes(script, keys, &args, whole).await
+    }
+
+    async fn eval_script_bytes(
+        self: &Arc<Self>,
+        script: &LuaScript,
+        keys: &[String],
+        args: &[Vec<u8>],
         whole: bool,
     ) -> Result<RedisValue, OutpostError> {
         let mut connection = self.connection().await?;
@@ -347,5 +375,37 @@ where
         timeout: Option<Duration>,
     ) -> Result<T, OutpostError> {
         self.polar.endpoint.request(method, path, body, timeout).await
+    }
+
+    /// The shared Redis key the fleet's telemetry of one kind lives under:
+    /// a capped list, the newest exports kept.
+    pub(super) fn telemetry_key(&self, kind: &str) -> String {
+        format!("{}:telemetry:{kind}", self.prefix())
+    }
+
+    /// Hands this instance's serialized exports to the shared Redis, both
+    /// kinds in one command. A Redis that does not answer keeps them
+    /// waiting, the newest at most, for the next flush.
+    pub(super) async fn push_telemetry(self: &Arc<Self>) {
+        if !self.telemetry.is_enabled() {
+            return;
+        }
+        let Some(buffer) = self.telemetry.take_buffer() else { return };
+        let (spans, metrics) = buffer.take();
+        if spans.is_empty() && metrics.is_empty() {
+            return;
+        }
+        // The script counts the spans, then the values follow: spans
+        // first, metrics after.
+        let mut args: Vec<Vec<u8>> = Vec::with_capacity(2 + spans.len() + metrics.len());
+        args.push(TELEMETRY_CAP.to_string().into_bytes());
+        args.push(spans.len().to_string().into_bytes());
+        args.extend(spans.iter().cloned());
+        args.extend(metrics.iter().cloned());
+        let keys = vec![self.telemetry_key("spans"), self.telemetry_key("metrics")];
+        if self.call_script_bytes(&PUSH_TELEMETRY, &keys, &args).await.is_err() {
+            // A fleet that stops pulling keeps its newest exports only.
+            buffer.put_back(spans, metrics, TELEMETRY_CAP);
+        }
     }
 }
