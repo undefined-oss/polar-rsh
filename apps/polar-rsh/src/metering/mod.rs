@@ -27,8 +27,7 @@ pub use queue_redis::RedisEventQueue;
 use serde::Deserialize;
 
 use crate::outpost::{
-    self, AccessToken, CustomerMeter, EventInput, GrantedBenefit, MeterQuery, Outpost,
-    OutpostError, RequestBody,
+    self, CustomerMeter, EventInput, GrantedBenefit, MeterQuery, Outpost, OutpostError, RequestBody,
 };
 
 /// The Polar API's answer to a customer-meters listing, as the fallback

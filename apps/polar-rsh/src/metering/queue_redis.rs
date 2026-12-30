@@ -7,15 +7,15 @@
 //! flusher's batch goes back to the first slot once it idles long enough.
 
 use std::{
+    collections::HashSet,
     sync::{
-        Arc, Mutex,
+        Arc,
         atomic::{AtomicBool, AtomicU64, Ordering},
     },
     time::Duration,
 };
 
 use redis::Value as RedisValue;
-use serde_json::json;
 
 use super::errors::{DropReason, MeteringError};
 use crate::outpost::EventInput;
@@ -70,6 +70,24 @@ if redis.call('GET', KEYS[2]) == ARGV[2] then
 end
 "#;
 
+/// The backoff script: counts one more failure in a row on the key the
+/// whole fleet shares and says when to try again. Each failure in a row
+/// doubles the wait, up to a maximum; failures met during one wait count
+/// as one, so they only move the retry later, never sooner.
+pub(crate) const BACKOFF_SCRIPT: &str = r#"
+local key = KEYS[1]
+local now = tonumber(ARGV[1])
+local first_delay = tonumber(ARGV[2])
+local max_delay = tonumber(ARGV[3])
+local waiting_until = tonumber(redis.call('HGET', key, 'retry_at')) or 0
+local failures = waiting_until > now and tonumber(redis.call('HGET', key, 'failures'))
+    or redis.call('HINCRBY', key, 'failures', 1)
+local delay = math.min(max_delay, first_delay * 2 ^ math.min(failures - 1, 16))
+local retry_at = math.max(waiting_until, now + delay)
+redis.call('HSET', key, 'retry_at', retry_at)
+return retry_at
+"#;
+
 /// How the queue sends a batch to Polar's ingestion endpoint.
 pub type Ingest = Arc<
     dyn Fn(Vec<EventInput>) -> futures_immediate::Immediate<Result<(), MeteringError>>
@@ -114,10 +132,6 @@ impl RedisEventQueue {
             dropped: Arc::new(AtomicU64::new(0)),
             shutdown,
         })
-    }
-
-    fn backoff_key(&self) -> String {
-        format!("{}:backoff", self.stream)
     }
 
     /// Creates the consumer group, or accepts one that exists.
@@ -238,9 +252,16 @@ impl QueueHandle {
     /// stop when the stream is empty or the fleet's backoff holds.
     async fn drain(&self, ingest: Ingest, hooks: QueueHooks) -> Result<(), MeteringError> {
         let mut connection = self.connection().await?;
+        // A drain runs at most its tenure: a stream the whole fleet fills
+        // would otherwise hold one round indefinitely, and the next tick
+        // takes what remains.
+        let drain_until = now_ms() + FLUSH_TENURE as i64;
         let mut ended: Option<String> = None;
         loop {
             if !self.running.load(Ordering::SeqCst) {
+                return Ok(());
+            }
+            if now_ms() >= drain_until {
                 return Ok(());
             }
             let (length, delivering, retry_at) =
@@ -355,6 +376,11 @@ impl QueueHandle {
         result
     }
 
+    /// Delivers one slot's batches: the first slot reclaims frozen
+    /// flushers' entries, and the loop reads and delivers until the slot
+    /// drains. The parameters name the slot, the flusher's lock, and the
+    /// delivery context, as upstream's `deliver` passes them.
+    #[allow(clippy::too_many_arguments)]
     async fn flush_slot_body(
         &self,
         connection: &mut redis::aio::MultiplexedConnection,
@@ -406,32 +432,58 @@ impl QueueHandle {
             }
             let ids: Vec<String> = entries.iter().map(|(id, _)| id.clone()).collect();
             // Parse the events from the stream entries.
-            let events: Vec<EventInput> = entries
+            let mut events: Vec<EventInput> = entries
                 .iter()
                 .filter_map(|(_, fields)| {
                     fields.first().and_then(|json| serde_json::from_slice(json).ok())
                 })
                 .collect();
-            // Deliver the batch to Polar's ingestion endpoint.
-            match (ingest)(events.clone()).await {
-                Ok(()) => {
-                    self.delivered.fetch_add(events.len() as u64, Ordering::SeqCst);
-                    (hooks.on_ack)(events);
+            // Deliver the batch to Polar's ingestion endpoint. A rejection
+            // may name part of it: the named events leave through the
+            // rejection hook, the unnamed go again, up to REFUSED_RESENDS
+            // times before the batch drops whole.
+            let mut refused: Vec<EventInput> = Vec::new();
+            let mut resends = 0usize;
+            loop {
+                match (ingest)(events.clone()).await {
+                    Ok(()) => {
+                        self.delivered.fetch_add(events.len() as u64, Ordering::SeqCst);
+                        (hooks.on_ack)(events);
+                        break;
+                    }
+                    Err(MeteringError::IngestRejected(ids)) => {
+                        // Polar named part of the batch: the unnamed
+                        // events go again.
+                        if !ids.is_empty() && ids.len() < events.len() && resends < REFUSED_RESENDS
+                        {
+                            resends += 1;
+                            let (named, remaining) = partition_refused(events, &ids);
+                            refused.extend(named);
+                            if remaining.is_empty() {
+                                break;
+                            }
+                            events = remaining;
+                            continue;
+                        }
+                        refused.extend(events);
+                        break;
+                    }
+                    Err(MeteringError::IngestRetryable(_)) => {
+                        // Transient: set the fleet's backoff, the next round
+                        // waits.
+                        let _ = self.set_backoff(connection).await;
+                        return Ok(FlushResult::Failed);
+                    }
+                    Err(_) => {
+                        self.dropped.fetch_add(events.len() as u64, Ordering::SeqCst);
+                        (hooks.on_rejected)(events, DropReason::PermanentError);
+                        break;
+                    }
                 }
-                Err(MeteringError::IngestRejected(_)) => {
-                    self.dropped.fetch_add(events.len() as u64, Ordering::SeqCst);
-                    (hooks.on_rejected)(events, DropReason::PermanentError);
-                }
-                Err(MeteringError::IngestRetryable(_)) => {
-                    // Transient: set the fleet's backoff, the next round
-                    // waits.
-                    let _ = self.set_backoff(connection).await;
-                    return Ok(FlushResult::Failed);
-                }
-                Err(_) => {
-                    self.dropped.fetch_add(events.len() as u64, Ordering::SeqCst);
-                    (hooks.on_rejected)(events, DropReason::PermanentError);
-                }
+            }
+            if !refused.is_empty() {
+                self.dropped.fetch_add(refused.len() as u64, Ordering::SeqCst);
+                (hooks.on_rejected)(refused, DropReason::PermanentError);
             }
             // Acknowledge: XACK + XDEL the entries, and extend the lock.
             let mut command = redis::cmd("EVALSHA");
@@ -449,14 +501,20 @@ impl QueueHandle {
         }
     }
 
+    /// Records one more failed delivery and says when the fleet tries
+    /// again: each failure in a row doubles the wait, up to
+    /// [`MAX_QUEUE_RETRY_DELAY`].
     async fn set_backoff(
         &self,
         connection: &mut redis::aio::MultiplexedConnection,
     ) -> Result<(), MeteringError> {
-        let _ = redis::cmd("HSET")
+        let _ = redis::cmd("EVALSHA")
+            .arg(sha1_of(BACKOFF_SCRIPT))
+            .arg(1)
             .arg(self.backoff_key())
-            .arg("retry_at")
-            .arg(now_ms() + QUEUE_RETRY_DELAY as i64)
+            .arg(now_ms())
+            .arg(QUEUE_RETRY_DELAY)
+            .arg(MAX_QUEUE_RETRY_DELAY)
             .query_async::<RedisValue>(connection)
             .await;
         Ok(())
@@ -474,6 +532,21 @@ fn now_ms() -> i64 {
         .duration_since(std::time::UNIX_EPOCH)
         .expect("the clock is past the epoch")
         .as_millis() as i64
+}
+
+/// Splits a batch around the events Polar refused: the ids a rejection
+/// carries name the events' external ids, so the queue can drop the named
+/// and send the unnamed again. An event the ids do not match rides the
+/// retry.
+fn partition_refused(
+    events: Vec<EventInput>,
+    refused_ids: &[String],
+) -> (Vec<EventInput>, Vec<EventInput>) {
+    let refused_ids: HashSet<&str> = refused_ids.iter().map(String::as_str).collect();
+    let (refused, remaining): (Vec<EventInput>, Vec<EventInput>) = events
+        .into_iter()
+        .partition(|event| event.external_id.as_deref().is_some_and(|id| refused_ids.contains(id)));
+    (refused, remaining)
 }
 
 fn opt_i64(value: &RedisValue) -> Option<i64> {
@@ -589,6 +662,33 @@ mod tests {
         assert_eq!(acknowledge.len(), 40);
         let release = sha1_of(RELEASE_SCRIPT);
         assert_eq!(release.len(), 40);
+        let backoff = sha1_of(BACKOFF_SCRIPT);
+        assert_eq!(backoff.len(), 40);
+    }
+
+    #[test]
+    fn the_refused_partition_names_the_external_ids() {
+        let event = |external_id: Option<&str>| EventInput {
+            name: "ai_usage".into(),
+            external_id: external_id.map(str::to_owned),
+            ..Default::default()
+        };
+        let events = vec![
+            event(Some("event-a")),
+            event(Some("event-b")),
+            event(Some("event-c")),
+            event(None),
+        ];
+        let (refused, remaining) = partition_refused(events.clone(), &["event-b".into()]);
+        let ids = |events: &[EventInput]| {
+            events.iter().map(|event| event.external_id.clone()).collect::<Vec<_>>()
+        };
+        assert_eq!(ids(&refused), vec![Some("event-b".into())]);
+        assert_eq!(ids(&remaining), vec![Some("event-a".into()), Some("event-c".into()), None]);
+        // An id no event matches refuses nothing: the batch rides the retry.
+        let (refused, remaining) = partition_refused(events, &["event-x".into()]);
+        assert!(refused.is_empty());
+        assert_eq!(remaining.len(), 4);
     }
 
     #[test]

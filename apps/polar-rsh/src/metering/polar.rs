@@ -6,15 +6,15 @@
 use std::time::Duration;
 
 use super::{
-    CustomerMeter, EventInput, EventSchemas, GrantedBenefit, MemoryEventQueue, MeteringClient,
-    MeteringError, QueueHooks,
+    CustomerMeter, EventInput, EventSchemas, GrantedBenefit, MeteringClient, MeteringError,
 };
 use crate::outpost::{AccessToken, Outpost, POLAR_VERSION};
 
 /// The environment the client runs against.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Environment {
     /// `https://api.polar.sh` — the live API.
+    #[default]
     Production,
     /// `https://api.sandbox.polar.sh` — the sandbox.
     Sandbox,
@@ -27,12 +27,6 @@ impl Environment {
             Self::Production => "https://api.polar.sh",
             Self::Sandbox => "https://api.sandbox.polar.sh",
         }
-    }
-}
-
-impl Default for Environment {
-    fn default() -> Self {
-        Self::Production
     }
 }
 
@@ -185,7 +179,7 @@ impl PolarBuilder {
 
         // The Outpost client: offline reads from Redis, when a Redis URL
         // was provided. Without it, reads go to the Polar API.
-        let mut outpost = match self.redis_url {
+        let outpost = match self.redis_url {
             Some(redis_url) => {
                 let mut outpost = Outpost::builder(self.access_token.clone())
                     .base_url(base_url.clone())
@@ -213,16 +207,24 @@ impl PolarBuilder {
 /// Without the `usage-tracking` feature this type does not exist.
 ///
 /// ```no_run
+/// use bytes::Bytes;
+/// use http_body_util::Full;
 /// use polar_rsh::{
 ///     metering::{Environment, Polar},
-///     outpost::AccessToken,
+///     outpost::{AccessToken, RequestBody},
 /// };
+/// use tower::util::service_fn;
 ///
 /// # async fn example() -> Result<(), Box<dyn std::error::Error>> {
+/// // Bring your own transport; the `usage-tracking-reqwest` feature
+/// // ships a ready-made one over reqwest.
+/// let transport = service_fn(|_: http::Request<RequestBody>| async {
+///     Ok::<_, std::convert::Infallible>(http::Response::new(Full::<Bytes>::default()))
+/// });
 /// let mut polar = Polar::builder(AccessToken::try_new("polar_oat_000")?)
 ///     .environment(Environment::Sandbox)
 ///     .outpost("redis://127.0.0.1:6379/0")
-///     .build(polar_rsh::outpost::ReqwestTransport::new()?)
+///     .build_with_body(transport)
 ///     .await?;
 ///
 /// let customer = polar.actor().external_customer_id("user_123");
@@ -259,10 +261,18 @@ where
     /// pre-fills it.
     ///
     /// ```no_run
+    /// # use bytes::Bytes;
+    /// # use http_body_util::Full;
     /// # use polar_rsh::metering::Polar;
-    /// # use polar_rsh::outpost::AccessToken;
+    /// # use polar_rsh::outpost::{AccessToken, RequestBody};
+    /// # use tower::util::service_fn;
     /// # async fn example() -> Result<(), Box<dyn std::error::Error>> {
-    /// # let polar = Polar::builder(AccessToken::try_new("token")?).build(polar_rsh::outpost::ReqwestTransport::new()?).await?;
+    /// # let transport = service_fn(|_: http::Request<RequestBody>| async {
+    /// #     Ok::<_, std::convert::Infallible>(http::Response::new(Full::<Bytes>::default()))
+    /// # });
+    /// # let polar = Polar::builder(AccessToken::try_new("token")?)
+    /// #     .build_with_body(transport)
+    /// #     .await?;
     /// let customer = polar.actor().external_customer_id("user_123");
     /// # Ok(())
     /// # }

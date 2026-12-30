@@ -33,15 +33,22 @@ impl ActorInput {
 /// many times.
 ///
 /// ```no_run
+/// # use bytes::Bytes;
+/// # use http_body_util::Full;
 /// # use polar_rsh::metering::Polar;
-/// # use polar_rsh::outpost::AccessToken;
+/// # use polar_rsh::outpost::{AccessToken, RequestBody};
+/// # use tower::util::service_fn;
 /// # async fn example() -> Result<(), Box<dyn std::error::Error>> {
-/// # let polar = Polar::builder(AccessToken::try_new("token")?).build(polar_rsh::outpost::ReqwestTransport::new()?).await?;
+/// # let transport = service_fn(|_: http::Request<RequestBody>| async {
+/// #     Ok::<_, std::convert::Infallible>(http::Response::new(Full::<Bytes>::default()))
+/// # });
+/// # let polar = Polar::builder(AccessToken::try_new("token")?)
+/// #     .build_with_body(transport)
+/// #     .await?;
 /// let customer = polar.actor().external_customer_id("user_123");
-/// customer.track(polar_rsh::outpost::EventInput {
-///     name: "ai_usage".into(),
-///     ..Default::default()
-/// }).await?;
+/// customer
+///     .track(polar_rsh::outpost::EventInput { name: "ai_usage".into(), ..Default::default() })
+///     .await?;
 /// # Ok(())
 /// # }
 /// ```

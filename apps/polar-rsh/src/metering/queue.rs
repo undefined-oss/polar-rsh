@@ -14,8 +14,6 @@ use std::{
     time::Duration,
 };
 
-use serde_json::json;
-
 use super::errors::{DropReason, MeteringError};
 use crate::outpost::EventInput;
 
