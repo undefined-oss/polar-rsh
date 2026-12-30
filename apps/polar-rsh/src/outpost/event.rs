@@ -8,7 +8,7 @@ use super::errors::OutpostError;
 
 /// An event as a merchant tracks it: the shape of Polar's ingestion API,
 /// before validation.
-#[derive(Clone, Debug, Default, serde::Deserialize)]
+#[derive(Clone, Debug, Default, serde::Deserialize, serde::Serialize)]
 pub struct EventInput {
     /// The event's name.
     pub name: String,

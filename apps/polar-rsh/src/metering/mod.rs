@@ -7,11 +7,13 @@
 
 mod errors;
 mod queue;
+mod queue_redis;
 
 use std::sync::Arc;
 
 pub use errors::{DropReason, MeteringError};
 pub use queue::{MemoryEventQueue, QueueHooks};
+pub use queue_redis::RedisEventQueue;
 
 use crate::outpost::{
     self, AccessToken, CustomerMeter, EventInput, GrantedBenefit, MeterQuery, Outpost,
