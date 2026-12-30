@@ -45,25 +45,32 @@
 //! (workspace-local, not published), and the Lua scripts' meaning
 //! upstream in `sdk/generator/redis`.
 
+mod apply;
 mod client;
+mod endpoint;
 mod errors;
 mod event;
+mod pull;
+mod read;
+mod redis;
 mod reducer;
 mod scripts;
+mod shared;
 mod state;
+mod token;
 #[cfg(feature = "outpost-reqwest")]
 mod transport;
+mod wire;
 
-pub use client::{
-    AccessToken, AccessTokenValidationError, BenefitQuery, CustomerMeter, GrantedBenefit,
-    MeterQuery, Outpost, POLAR_VERSION,
-};
+pub use client::Outpost;
 pub use errors::OutpostError;
 pub use event::EventInput;
 pub use reducer::{Filter, FilterClause, Reducer, ReducerKind, ReducerMeter, hash_unique_value};
 pub use state::ReducerState;
+pub use token::{AccessToken, AccessTokenValidationError, POLAR_VERSION};
 #[cfg(feature = "outpost-reqwest")]
 pub use transport::ReqwestTransport;
+pub use wire::{BenefitQuery, CustomerMeter, GrantedBenefit, MeterQuery};
 
 /// The body type every Outpost transport carries: the same shape the
 /// generated polar-rsh client sends.
