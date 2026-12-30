@@ -6,12 +6,17 @@
 //! A port of upstream's `src/metering/`.
 
 mod errors;
+mod event;
 mod queue;
 mod queue_redis;
 
 use std::sync::Arc;
 
 pub use errors::{DropReason, MeteringError};
+pub use event::{
+    CostMetadata, EventSchema, EventSchemas, LlmMetadata, SchemaIssue, parse_event_metadata,
+    refused_indexes,
+};
 use http::Method;
 pub use queue::{MemoryEventQueue, QueueHooks};
 pub use queue_redis::RedisEventQueue;
@@ -64,11 +69,12 @@ const GRANTS_PAGE_SIZE: i64 = 100;
 /// caller-supplied Tower transport.
 pub struct MeteringClient<S> {
     outpost: Option<Outpost<S>>,
-    /// The Polar API endpoint the fallback reads go through: a clone of
-    /// the transport Outpost rides, pointed at the API routes.
     fallback: FallbackTransport<S>,
     queue: MemoryEventQueue,
     hooks: QueueHooks,
+    /// The schemas a config declares, by event name. An event the config
+    /// declares validates against its schema before it goes anywhere.
+    schemas: EventSchemas,
 }
 
 impl<S, B> MeteringClient<S>
@@ -103,16 +109,26 @@ where
             },
             queue: MemoryEventQueue::new(10_000, 100, std::time::Duration::from_secs(10)),
             hooks: QueueHooks { on_ack: Arc::new(|_| {}), on_rejected: Arc::new(|_, _| {}) },
+            schemas: EventSchemas::new(),
         }
     }
 
+    /// Declares the schemas the config validates event metadata against,
+    /// by event name.
+    pub fn with_schemas(mut self, schemas: EventSchemas) -> Self {
+        self.schemas = schemas;
+        self
+    }
+
     /// Queues an event for delivery to Polar's ingestion endpoint and
-    /// applies it to Outpost for local reduction.
+    /// applies it to Outpost for local reduction. An event the config
+    /// declares validates against its schema before it goes anywhere.
     ///
     /// # Errors
-    /// Returns the first of the two failures: the Outpost application
-    /// (when it's running) or the queue's rejection.
+    /// Returns [`MeteringError::InvalidEvent`] when the metadata doesn't
+    /// match the event's schema.
     pub async fn track(&self, event: EventInput) -> Result<(), MeteringError> {
+        let event = parse_event_metadata(&self.schemas, &event)?;
         let event = EventInput {
             timestamp: Some(event.timestamp.unwrap_or_else(|| jiff::Timestamp::now().to_string())),
             external_id: Some(
