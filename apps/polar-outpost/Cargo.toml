@@ -2,27 +2,13 @@
 name = "polar-outpost"
 edition = "2024"
 version = "0.1.0"
-description = "Offline benefit-grants and meter tracking client for Polar, riding polar-rsh transports"
+description = "Outpost conformance adapter: drives polar-rsh's outpost feature through Polar's vendored scenario harness"
 repository.workspace = true
 license.workspace = true
 publish = false
 
 [dependencies]
-polar-rsh = { path = "../polar-rsh", features = ["2026-10"] }
-base64 = "0.23.1"
-bytes = "1.12.2"
-http = "1.6.0"
-http-body = "1.1.0"
-http-body-util = "0.1.5"
-jiff = { version = "1.1.1", features = ["serde"] }
-percent-encoding = "2.3.2"
-redis = { version = "1.8", default-features = false, features = ["tokio-comp"] }
-reqwest = { version = "0.13", default-features = false }
-serde = { version = "1", features = ["derive"] }
+polar-rsh = { path = "../polar-rsh", features = ["outpost", "outpost-reqwest"] }
 serde_json = "1"
-sha1 = "0.10"
-sha2 = "0.11.0"
-tokio = { version = "1", features = ["rt", "sync", "time", "macros", "io-util", "io-std"] }
-tower = { version = "0.5.3", features = ["util"] }
+tokio = { version = "1", features = ["rt", "macros", "io-util", "io-std"] }
 url = { version = "2.5.9", features = ["serde"] }
-uuid = { version = "1.26.1", features = ["v4"] }

@@ -10,10 +10,9 @@
 
 use std::io::Write as _;
 
-use polar_outpost::{
-    BenefitQuery, EventInput, MeterQuery, Outpost, OutpostError, ReqwestTransport,
+use polar_rsh::outpost::{
+    AccessToken, BenefitQuery, EventInput, MeterQuery, Outpost, OutpostError, ReqwestTransport,
 };
-use polar_rsh::v2026_10::client::AccessToken;
 use serde_json::{Value, json};
 use tokio::io::AsyncBufReadExt as _;
 use url::Url;

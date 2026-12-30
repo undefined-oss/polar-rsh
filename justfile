@@ -41,8 +41,11 @@ test *args:
     cargo nextest run --workspace --locked "$@"
 
 # Run documentation tests; accepts Cargo arguments and test filters.
+# The outpost leg re-runs the feature's doctests, which the workspace-wide
+# pass (default features) does not compile.
 test-docs *args:
     cargo test --doc --workspace --locked "$@"
+    cargo test --doc --locked -p polar-rsh --no-default-features --features outpost,outpost-reqwest "$@"
 
 # Build the SDK documentation the way docs.rs does (all features, docsrs cfg)
 # and open it in a browser; e.g. just docs --quiet.

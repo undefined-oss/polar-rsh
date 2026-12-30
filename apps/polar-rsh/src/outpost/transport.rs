@@ -2,10 +2,11 @@
 //! bring their own HTTP client.
 //!
 //! `ReqwestTransport` adapts a `reqwest` client to the `tower::Service`
-//! shape the generated Polar client sends through. Build one with
-//! [`ReqwestTransport::new`] for plain HTTP — the conformance harness and
-//! local Polar servers — or supply a TLS-configured client through
-//! [`ReqwestTransport::with_client`] for `https://api.polar.sh`.
+//! shape the Outpost client and the generated Polar clients send through.
+//! Build one with [`ReqwestTransport::new`] for plain HTTP — the
+//! conformance harness and local Polar servers — or supply a TLS-configured
+//! client through [`ReqwestTransport::with_client`] for
+//! `https://api.polar.sh`.
 
 use std::{
     future::Future,
@@ -13,12 +14,9 @@ use std::{
     task::{Context, Poll},
 };
 
-use bytes::Bytes;
-use http_body_util::BodyExt;
+use http_body_util::BodyExt as _;
 
-/// Body type the transports this client rides accept: the same shape the
-/// generated polar-rsh client sends.
-pub type RequestBody = http_body_util::Full<Bytes>;
+use super::RequestBody;
 
 /// A Tower service forwarding requests through a `reqwest` client.
 ///
@@ -65,7 +63,8 @@ impl tower::Service<http::Request<RequestBody>> for ReqwestTransport {
         Box::pin(async move {
             let (parts, body) = request.into_parts();
             // A `Full` body never errors; it only buffers the request's bytes.
-            let bytes: Bytes = body.collect().await.expect("a Full body is infallible").to_bytes();
+            let bytes: bytes::Bytes =
+                body.collect().await.expect("a Full body is infallible").to_bytes();
             let request = reqwest::Request::try_from(http::Request::from_parts(parts, bytes))?;
             let response = client.execute(request).await?;
             Ok(response.into())

@@ -2,7 +2,7 @@
 
 use std::collections::BTreeMap;
 
-use crate::{
+use super::{
     errors::OutpostError,
     reducer::{BucketStatistics, Reducer},
 };

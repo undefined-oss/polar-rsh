@@ -4,7 +4,7 @@
 use jiff::Timestamp;
 use serde_json::{Map, Value};
 
-use crate::errors::OutpostError;
+use super::errors::OutpostError;
 
 /// An event as a merchant tracks it: the shape of Polar's ingestion API,
 /// before validation.
