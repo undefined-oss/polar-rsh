@@ -62,7 +62,7 @@ mod token;
 mod transport;
 mod wire;
 
-pub use client::Outpost;
+pub use client::{Outpost, OutpostBuilder};
 pub use errors::OutpostError;
 pub use event::EventInput;
 pub use reducer::{Filter, FilterClause, Reducer, ReducerKind, ReducerMeter, hash_unique_value};

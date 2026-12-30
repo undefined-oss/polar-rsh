@@ -13,8 +13,8 @@ pub const POLAR_VERSION: &str = "2026-10";
 /// A bearer credential for Outpost, built from the same raw token the
 /// generated clients' `AccessToken` types wrap.
 ///
-/// [`Debug`] and [`Display`] redact the credential; [`Self::to_header`] uses
-/// its actual value.
+/// [`Debug`](std::fmt::Debug) and [`Display`](std::fmt::Display) redact the
+/// credential; [`Self::to_header`] uses its actual value.
 #[derive(Clone, PartialEq, Eq)]
 pub struct AccessToken(String);
 /// The error [`AccessToken::try_new`] raises for an empty token.
