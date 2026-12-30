@@ -108,7 +108,7 @@ pub(crate) struct Changes {
 }
 
 /// A customer's metered balance, as Outpost reads it.
-#[derive(Clone, Debug, Serialize, PartialEq)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct CustomerMeter {
     pub meter_id: String,
     pub customer_id: Option<String>,
@@ -119,7 +119,7 @@ pub struct CustomerMeter {
 }
 
 /// The benefit the customer holds, with its metadata.
-#[derive(Clone, Debug, Serialize, PartialEq)]
+#[derive(Clone, Debug, Serialize, Deserialize, PartialEq)]
 pub struct GrantedBenefit {
     pub id: String,
     pub external_id: Option<String>,
