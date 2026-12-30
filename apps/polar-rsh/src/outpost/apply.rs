@@ -10,12 +10,12 @@ use serde_json::json;
 use super::{
     CONFIRM_BATCH, MAX_PULL_RETRY_DELAY, PULL_RETRY_DELAY, RequestBody, UNCONFIRMED,
     errors::OutpostError,
-    event::{EventInput, customer_key},
-    reducer::{format_num, get_bucket_start, last_entry, match_event, unique_values},
+    event::{CustomerStateChanged, EventInput, customer_key},
+    reducer::{ReducerKind, format_num, get_bucket_start, last_entry, match_event, unique_values},
     scripts::{APPLY_GRANTS, APPLY_SNAPSHOT, CONFIRM, PREPARE_SNAPSHOT},
     shared::{LockRenewer, Shared, array, customer_arguments, opt_i64},
     telemetry::{KeyValue as TelemetryKeyValue, SpanGuard},
-    wire::{Confirmed, GrantsSnapshot, Snapshot, number_value},
+    wire::{Confirmed, GrantsSnapshot, JsonNumber, Snapshot, number_value},
 };
 
 /// What a snapshot asked Polar about its sealed pending events.
@@ -148,6 +148,55 @@ where
         }
         let (keys, args) = confirm_arguments(&self.prefix(), "reject", &groups);
         self.call_script(&CONFIRM, &keys, &args).await?;
+        Ok(())
+    }
+
+    /// Applies a `customer.state_changed` webhook Polar sent: replaces the
+    /// grants and the credit meters of a customer Outpost holds, so reads
+    /// answer them before the next pull. Any other event is ignored.
+    ///
+    /// # Errors
+    /// Returns an error if Redis is unavailable.
+    pub(super) async fn apply(
+        self: &Arc<Self>,
+        event: &crate::outpost::event::CustomerStateChanged,
+    ) -> Result<(), OutpostError> {
+        let snapshots = event.grants_snapshots();
+        self.require_running().await?;
+        // The webhook's credited meters replace the credit reducers'
+        // state: Polar counts every credit, so their sum alone stands.
+        let credits: Vec<(String, JsonNumber)> = event
+            .active_meters
+            .iter()
+            .filter_map(|meter| {
+                let reducer = self.find_reducer(ReducerKind::Credit, &meter.meter_id)?;
+                Some((reducer.id, meter.credited_units.clone()))
+            })
+            .collect();
+        for snapshot in &snapshots {
+            self.receive_grants(snapshot, true, None).await?;
+            // The synthetic snapshot carries the webhook's timestamp as its
+            // cutoff, and the credited units as its sum.
+            for (reducer_id, credited_units) in &credits {
+                let synthetic = Snapshot {
+                    reducer_id: reducer_id.clone(),
+                    customer_id: snapshot.customer_id.clone(),
+                    external_customer_id: snapshot.external_customer_id.clone(),
+                    customer_exists: snapshot.customer_exists,
+                    is_billed: None,
+                    version: snapshot.version,
+                    cold_until: snapshot.version,
+                    count: 0,
+                    sum: credited_units.clone(),
+                    min: None,
+                    max: None,
+                    unique_hashes: None,
+                    last: None,
+                    last_at: None,
+                };
+                self.receive_snapshot(&synthetic, true, None, None).await?;
+            }
+        }
         Ok(())
     }
 

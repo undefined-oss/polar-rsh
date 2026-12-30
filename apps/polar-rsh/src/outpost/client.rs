@@ -381,6 +381,19 @@ where
     ) -> Result<(), OutpostError> {
         guard(self.shared.on_rejected(events, reason).await)
     }
+
+    /// Applies a `customer.state_changed` webhook Polar sent: replaces the
+    /// grants and the credit meters of a customer Outpost holds, so reads
+    /// answer them before the next pull.
+    ///
+    /// # Errors
+    /// Returns an error if Redis is unavailable.
+    pub async fn apply(
+        &self,
+        event: &crate::outpost::event::CustomerStateChanged,
+    ) -> Result<(), OutpostError> {
+        guard(self.shared.apply(event).await)
+    }
 }
 
 /// The lost link plays upstream's `UnavailableRedisError` once it reaches a
@@ -461,7 +474,7 @@ where
         Ok(true)
     }
 
-    fn find_reducer(&self, kind: ReducerKind, meter_id: &str) -> Option<Reducer> {
+    pub(super) fn find_reducer(&self, kind: ReducerKind, meter_id: &str) -> Option<Reducer> {
         self.reducers().into_iter().find(|reducer| {
             reducer.kind == kind && reducer.meters.iter().any(|meter| meter.id == meter_id)
         })
