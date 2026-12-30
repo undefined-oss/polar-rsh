@@ -8,6 +8,7 @@ use std::{
 };
 
 use http::Method;
+use redis::Value as RedisValue;
 use tokio::{
     sync::{Semaphore, watch},
     task::JoinSet,
@@ -16,12 +17,13 @@ use tokio::{
 
 use super::{
     MAX_PULL_RETRY_DELAY, POLL_INTERVAL, PULL_CHECK_INTERVAL, PULL_CONCURRENCY, PULL_INTERVAL,
-    PULL_LIMIT, PULL_LOCK_TTL, PULL_RETRY_DELAY, RequestBody, TIMEOUT,
+    PULL_LIMIT, PULL_LOCK_TTL, PULL_RETRY_DELAY, RELAY_LOCK_TTL, REPORT_INTERVAL, RequestBody,
+    TIMEOUT,
     errors::OutpostError,
     scripts::COMMIT_PULL,
     shared::{
-        FetchEvent, LockRenewer, Shared, ThrottledRenewer, is_client_error, millis, now_ms,
-        opt_i64, percent_encode_query,
+        FetchEvent, LockRenewer, Shared, ThrottledRenewer, array, is_client_error, millis, now_ms,
+        opt_i64, opt_string, percent_encode_query,
     },
     telemetry::SpanGuard,
     wire::{Changes, Snapshot},
@@ -131,6 +133,16 @@ where
             Ok(()) => None,
         };
         drop(span);
+        // A pull that succeeded relays the fleet's telemetry in the
+        // background: no failure of it stops Outpost.
+        if error.is_none() && self.telemetry.is_enabled() {
+            let shared = self.clone();
+            self.spawn_task(async move {
+                // Telemetry is best effort: no failure of it stops Outpost.
+                let _ = shared.report_redis_size().await;
+                let _ = shared.relay_telemetry().await;
+            });
+        }
         if let Some(error) = error {
             // Polar or Redis failed: the next pull starts again from the
             // same cursor, later.
@@ -358,6 +370,102 @@ where
         }
         self.load_pull().await
     }
+
+    /// The pulling instance relays the fleet's telemetry, one request per
+    /// kind: protobuf messages concatenate into one whose repeated fields
+    /// add up. A batch Polar refused goes first; otherwise the list moves
+    /// aside, and exports written meanwhile start a new one. One Polar
+    /// refused would be refused again.
+    pub(super) async fn relay_telemetry(self: &Arc<Self>) -> Result<(), OutpostError> {
+        if !self.telemetry.is_enabled() {
+            return Ok(());
+        }
+        let lock_key = format!("{}:telemetry:lock", self.prefix());
+        let Some(_token) = self.take_lock(&lock_key, RELAY_LOCK_TTL).await? else {
+            // Another instance relays: this one's exports wait for its own
+            // pull's turn.
+            return Ok(());
+        };
+        for (kind, path) in
+            [("spans", "/v1/outpost/telemetry"), ("metrics", "/v1/outpost/telemetry/metrics")]
+        {
+            let key = self.telemetry_key(kind);
+            let batch = format!("{key}:relaying");
+            // A batch Polar failed goes first; otherwise the list moves
+            // aside, and exports written meanwhile start a new one.
+            if self.exists(&batch).await? == 0 {
+                let _ = self.rename(&key, &batch).await?;
+            }
+            let exports = self.lrange(&batch).await?;
+            if exports.is_empty() {
+                continue;
+            }
+            // Protobuf messages concatenate into one body.
+            let body = exports.concat();
+            let status = self.polar.endpoint.send_protobuf(path, bytes::Bytes::from(body)).await?;
+            // One Polar refused would be refused again.
+            if status < 500 && status != 429 {
+                let _ = self.delete(&batch).await?;
+            }
+        }
+        let _ = self.release_lock(&lock_key, &_token).await;
+        Ok(())
+    }
+
+    /// Reports the shared store's size, whatever else the merchant keeps
+    /// in it.
+    async fn report_redis_size(self: &Arc<Self>) {
+        let memory = self.redis_info_memory().await;
+        let keys = self.dbsize().await;
+        if let (Some(memory), Some(keys)) = (memory, keys) {
+            self.telemetry.record_gauges(memory, keys);
+        }
+    }
+
+    async fn rename(self: &Arc<Self>, from: &str, to: &str) -> Result<(), OutpostError> {
+        let mut connection = self.connection().await?;
+        let result =
+            redis::cmd("RENAME").arg(from).arg(to).query_async::<RedisValue>(&mut connection).await;
+        self.check_redis(result).await.map(|_| ())
+    }
+
+    async fn lrange(self: &Arc<Self>, key: &str) -> Result<Vec<Vec<u8>>, OutpostError> {
+        let mut connection = self.connection().await?;
+        let result = redis::cmd("LRANGE")
+            .arg(key)
+            .arg(0)
+            .arg(-1)
+            .query_async::<RedisValue>(&mut connection)
+            .await;
+        let value = self.check_redis(result).await?;
+        Ok(array(value)
+            .into_iter()
+            .map(|v| match v {
+                RedisValue::BulkString(bytes) => bytes.to_vec(),
+                _ => Vec::new(),
+            })
+            .collect())
+    }
+
+    async fn redis_info_memory(self: &Arc<Self>) -> Option<u64> {
+        let mut connection = self.connection().await.ok()?;
+        let result =
+            redis::cmd("INFO").arg("memory").query_async::<RedisValue>(&mut connection).await;
+        let info = opt_string(&self.check_redis(result).await.ok()?)?;
+        // `used_memory:NNN` in the INFO reply, one per line.
+        for line in info.lines() {
+            if let Some(value) = line.strip_prefix("used_memory:") {
+                return value.trim().parse().ok();
+            }
+        }
+        None
+    }
+
+    async fn dbsize(self: &Arc<Self>) -> Option<u64> {
+        let mut connection = self.connection().await.ok()?;
+        let result = redis::cmd("DBSIZE").query_async::<u64>(&mut connection).await;
+        self.check_redis(result).await.ok()
+    }
 }
 
 /// Brings the connection back, one bounded wait apart, until Redis answers.
@@ -429,5 +537,31 @@ where
                 return;
             }
         }
+    }
+}
+
+/// A long-running process flushes its telemetry on time, reads or not.
+#[cfg(feature = "outpost-telemetry")]
+pub(super) async fn report_on_time<S, B>(
+    shared: Arc<Shared<S>>,
+    mut shutdown: watch::Receiver<bool>,
+) where
+    S: tower::Service<http::Request<RequestBody>, Response = http::Response<B>>
+        + Clone
+        + Send
+        + Sync
+        + 'static,
+    S::Future: Send,
+    S::Error: std::error::Error + Send + Sync + 'static,
+    B: http_body::Body<Data = bytes::Bytes> + Send + 'static,
+    B::Error: std::error::Error + Send + Sync + 'static,
+{
+    loop {
+        tokio::select! {
+            biased;
+            _ = shutdown.changed() => return,
+            _ = sleep(Duration::from_secs(REPORT_INTERVAL)) => {}
+        }
+        shared.push_telemetry().await;
     }
 }

@@ -114,4 +114,33 @@ where
         };
         tokio::time::timeout(deadline, future).await.map_err(|_| OutpostError::Timeout)?
     }
+
+    /// One raw request through the transport: the relay concatenates
+    /// serialized OTLP protobuf messages, sends them as one body, and only
+    /// the status code decides whether the batch lands or waits. Only the
+    /// forwarding headers ride — the merchant's credential, and the
+    /// organization this instance runs.
+    pub(super) async fn send_protobuf(
+        &self,
+        path: &str,
+        body: bytes::Bytes,
+    ) -> Result<u16, OutpostError> {
+        let request = self.build(http::Method::POST, path, Some(body.to_vec()))?;
+        let mut request = request;
+        // The relay's bodies are protobuf, not JSON.
+        request.headers_mut().insert(
+            http::header::CONTENT_TYPE,
+            http::HeaderValue::from_static("application/x-protobuf"),
+        );
+        let future = async {
+            let response = self
+                .service
+                .clone()
+                .oneshot(request)
+                .await
+                .map_err(|error| OutpostError::Http(error.to_string()))?;
+            Ok(response.status().as_u16())
+        };
+        tokio::time::timeout(self.timeout, future).await.map_err(|_| OutpostError::Timeout)?
+    }
 }

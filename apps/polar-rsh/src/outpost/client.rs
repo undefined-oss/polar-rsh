@@ -207,11 +207,21 @@ where
             shared.prewarm_scripts().await?;
             shared.load_pull().await?;
             let (shutdown, receiver) = watch::channel(false);
+            let shutdown_receiver = receiver.clone();
             *shared.lifecycle.shutdown.lock().await = Some(shutdown);
             let puller = shared.clone();
             shared.spawn_task(async move {
                 super::pull::pull_on_time(puller, receiver).await;
             });
+            // The telemetry flush rides alongside the pull: whatever the
+            // reads do, the buffer reaches the shared Redis on time.
+            #[cfg(feature = "outpost-telemetry")]
+            if shared.telemetry.is_enabled() {
+                let reporter = shared.clone();
+                shared.spawn_task(async move {
+                    super::pull::report_on_time(reporter, shutdown_receiver).await;
+                });
+            }
             Ok(())
         }
         .await;
@@ -234,6 +244,9 @@ where
 
     async fn teardown(&self) {
         let shared = self.shared.clone();
+        // The last exports reach the shared Redis before the connection
+        // goes, as upstream's exit pushes before it closes.
+        shared.push_telemetry().await;
         let _ = tokio::time::timeout(Duration::from_secs(30), async {
             if let Some(pulling) = shared.pipeline.pulling.lock().await.clone() {
                 pulling.wait().await;
@@ -281,6 +294,7 @@ where
         shared.fetches.requesting.lock().await.clear();
         *shared.pipeline.pulling.lock().await = None;
         *shared.fetches.fetched_poll.lock().await = None;
+        shared.telemetry.shutdown();
         leaf(shared.fetches.queued.lock()).clear();
     }
 
@@ -288,6 +302,13 @@ where
     /// failure standing.
     pub fn connected(&self) -> bool {
         self.shared.connected()
+    }
+
+    /// Hands this instance's OpenTelemetry exports to the shared Redis,
+    /// where the next pull relays them to Polar. Does nothing when the
+    /// feature or the environment turned the reporting off.
+    pub async fn flush_telemetry(&self) {
+        self.shared.push_telemetry().await;
     }
 
     /// Record one event, reduced locally. Reject an event Outpost cannot

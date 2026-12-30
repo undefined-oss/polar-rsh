@@ -644,6 +644,25 @@ return retry_at
 "#
 );
 
+script!(
+    PUSH_TELEMETRY_SCRIPT,
+    r#"
+-- An instance's exports in one command. KEYS are the spans and the metrics lists; ARGV[1] is how
+-- many exports each list keeps, the newest; ARGV[2] how many of the values after it are spans,
+-- the rest being metrics.
+local spans = tonumber(ARGV[2])
+local ranges = {{3, 2 + spans}, {3 + spans, #ARGV}}
+for i, key in ipairs(KEYS) do
+    local first, last = ranges[i][1], ranges[i][2]
+    if last >= first then
+        redis.call('RPUSH', key, unpack(ARGV, first, last))
+        redis.call('LTRIM', key, -tonumber(ARGV[1]), -1)
+    end
+end
+return 1
+"#
+);
+
 /// A Redis script and the SHA-1 Redis caches it under.
 #[derive(Debug)]
 pub(crate) struct LuaScript {
@@ -676,6 +695,7 @@ pub(crate) static READ_GRANTS: LuaScript = LuaScript::new(READ_GRANTS_SCRIPT);
 pub(crate) static EXTEND_LOCK: LuaScript = LuaScript::new(EXTEND_LOCK_SCRIPT);
 pub(crate) static RELEASE_LOCK: LuaScript = LuaScript::new(RELEASE_LOCK_SCRIPT);
 pub(crate) static BACKOFF: LuaScript = LuaScript::new(BACKOFF_SCRIPT);
+pub(crate) static PUSH_TELEMETRY: LuaScript = LuaScript::new(PUSH_TELEMETRY_SCRIPT);
 
 #[cfg(test)]
 mod tests {
@@ -695,6 +715,7 @@ mod tests {
             (EXTEND_LOCK_SCRIPT, &EXTEND_LOCK),
             (RELEASE_LOCK_SCRIPT, &RELEASE_LOCK),
             (BACKOFF_SCRIPT, &BACKOFF),
+            (PUSH_TELEMETRY_SCRIPT, &PUSH_TELEMETRY),
         ] {
             let digest = Sha1::digest(code.as_bytes());
             assert_eq!(script.sha(), super::super::reducer::hex(&digest));

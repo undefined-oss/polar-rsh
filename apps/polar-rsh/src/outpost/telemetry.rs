@@ -275,6 +275,12 @@ mod reporting {
             self.state.read().expect("unpoisoned").enabled
         }
 
+        /// Takes the buffer the shared Redis later receives this instance's
+        /// exports from, so the push owns it exclusively.
+        pub(crate) fn take_buffer(&self) -> Option<Arc<TelemetryBuffer>> {
+            self.state.read().expect("unpoisoned").buffer.clone()
+        }
+
         /// Lights the reporting up, as upstream's `__aenter__` does: fresh
         /// providers over one buffer, the instruments, and a connection id the
         /// spans carry.
@@ -591,12 +597,29 @@ mod reporting {
         }
     }
 
+    /// The inert buffer: `take` answers empty and `put_back` keeps nothing,
+    /// so the push returns before it reaches the script.
+    #[derive(Debug, Default)]
+    pub(crate) struct TelemetryBuffer;
+
+    impl TelemetryBuffer {
+        pub(crate) fn take(&self) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
+            (Vec::new(), Vec::new())
+        }
+
+        pub(crate) fn put_back(&self, _spans: Vec<Vec<u8>>, _metrics: Vec<Vec<u8>>, _cap: usize) {}
+    }
+
     #[derive(Default)]
     pub(crate) struct Telemetry;
 
     impl Telemetry {
         pub(crate) fn is_enabled(&self) -> bool {
             false
+        }
+
+        pub(crate) fn take_buffer(&self) -> Option<std::sync::Arc<TelemetryBuffer>> {
+            Some(std::sync::Arc::new(TelemetryBuffer))
         }
 
         pub(crate) fn start(&self) {}
