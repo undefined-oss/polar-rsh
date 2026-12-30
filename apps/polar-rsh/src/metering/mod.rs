@@ -1,23 +1,27 @@
-//! The metering client: the consumer-level layer merchants call. Events
-//! both queue for delivery to Polar's ingestion endpoint and apply to
-//! Outpost for local reduction; reads answer from Outpost when it runs and
-//! fall back to the Polar API when it doesn't.
+//! The unified Polar client and its parts: the consumer-level layer
+//! merchants call. One builder composes the offline Outpost client, the
+//! event queue, and the Polar API fallback; the `Actor` helper binds a
+//! customer identity to every call.
 //!
-//! A port of upstream's `src/metering/`.
+//! A port of upstream's `src/metering/` and its `createPolar()` surface.
 
+mod actor;
 mod errors;
 mod event;
+mod polar;
 mod queue;
 mod queue_redis;
 
 use std::sync::Arc;
 
+pub use actor::{Actor, ActorBuilder, ActorInput, BenefitSelector, MeterSelector};
 pub use errors::{DropReason, MeteringError};
 pub use event::{
     CostMetadata, EventSchema, EventSchemas, LlmMetadata, SchemaIssue, parse_event_metadata,
     refused_indexes,
 };
 use http::Method;
+pub use polar::{Environment, Polar, PolarBuilder, QueueChoice};
 pub use queue::{MemoryEventQueue, QueueHooks};
 pub use queue_redis::RedisEventQueue;
 use serde::Deserialize;
@@ -208,6 +212,18 @@ where
             tokio::time::sleep(std::time::Duration::from_millis(10)).await;
         }
         if self.queue.is_empty() { Ok(()) } else { Err(MeteringError::DeliveryTimeout(Vec::new())) }
+    }
+
+    /// Fetches a customer's snapshot ahead of the first read, so it
+    /// doesn't wait the 5-second timeout.
+    pub async fn warmup(&self, customer_id: Option<&str>, external_customer_id: Option<&str>) {
+        if let Some(outpost) = &self.outpost {
+            if outpost.connected() {
+                let _ = outpost
+                    .actor(customer_id.map(str::to_owned), external_customer_id.map(str::to_owned))
+                    .await;
+            }
+        }
     }
 
     /// Closes the Outpost instance and the queue after delivery.
