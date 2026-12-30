@@ -31,7 +31,7 @@ presence = ["dep:presence-rs"]
 # layer requires the Outpost layer. The reqwest transport is a sub-feature
 # so merchants bringing their own Tower transport do not compile reqwest;
 # the OpenTelemetry reporting rides another, so the base stays lean.
-usage-tracking = ["dep:arc-swap", "dep:redis", "dep:sha1", "dep:base64", "dep:sha2", "dep:bytes", "dep:http", "dep:http-body", "dep:http-body-util", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:url", "dep:tokio"]
+usage-tracking = ["dep:arc-swap", "dep:redis", "dep:sha1", "dep:base64", "dep:sha2", "dep:bytes", "dep:http", "dep:http-body", "dep:http-body-util", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:url", "dep:tokio", "dep:thiserror"]
 usage-tracking-reqwest = ["usage-tracking", "dep:reqwest"]
 usage-tracking-telemetry = ["usage-tracking", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-proto", "dep:prost"]
 2026-04 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
