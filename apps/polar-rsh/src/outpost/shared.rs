@@ -167,8 +167,10 @@ pub(super) struct ConfigState {
     pub(super) benefits: HashMap<String, ConfigurationBenefit>,
 }
 
-impl ConfigState {
-    pub(super) fn new() -> Self {
+impl Default for ConfigState {
+    /// Before the first configuration: no reducers, no benefits, and the
+    /// bare key prefix, so keys read and write before Polar answers.
+    fn default() -> Self {
         Self {
             prefix: KEY_VERSION.to_owned(),
             reducers: Vec::new(),
@@ -198,8 +200,10 @@ pub(super) struct FleetState {
     pub(super) configuration_revision: Option<i64>,
 }
 
-impl FleetState {
-    fn new() -> Self {
+impl Default for FleetState {
+    /// No failure, no pull yet, and the default interval until Polar
+    /// prescribes one.
+    fn default() -> Self {
         Self {
             failure: None,
             failed_at: 0,
@@ -210,7 +214,9 @@ impl FleetState {
             configuration_revision: None,
         }
     }
+}
 
+impl FleetState {
     /// Records a pull at `at` (milliseconds since the epoch): a pull that
     /// succeeded since the failure, on this instance or another, ends it.
     pub(super) fn pulled(&mut self, at: i64) {
@@ -312,6 +318,7 @@ pub(super) struct Store {
 /// The reads' fetch machinery: the local queue of identities to ask Polar
 /// for, the fetches in flight by identity, and the fleet's fetch-count poll
 /// shared by every waiting read.
+#[derive(Default)]
 pub(super) struct Fetches {
     pub(super) queued: Mutex<Vec<String>>,
     pub(super) requesting: AsyncMutex<HashMap<String, Arc<FetchEvent>>>,
@@ -320,6 +327,7 @@ pub(super) struct Fetches {
 
 /// The instance's life: whether it serves, close's signal, and the running
 /// background tasks.
+#[derive(Default)]
 pub(super) struct Lifecycle {
     pub(super) running: AtomicBool,
     pub(super) shutdown: AsyncMutex<Option<watch::Sender<bool>>>,
@@ -368,22 +376,14 @@ impl<S> Shared<S> {
         Ok(Self {
             polar: Polar {
                 endpoint,
-                configuration: ArcSwap::from_pointee(ConfigState::new()),
+                configuration: ArcSwap::from_pointee(ConfigState::default()),
                 configuration_key: format!("{KEY_VERSION}:configuration:{identity}"),
                 configured: AtomicBool::new(false),
             },
             store: Store { redis, conn: AsyncRwLock::new(None), available: AtomicBool::new(false) },
-            fleet: ArcSwap::from_pointee(FleetState::new()),
-            fetches: Fetches {
-                queued: Mutex::new(Vec::new()),
-                requesting: AsyncMutex::new(HashMap::new()),
-                fetched_poll: AsyncMutex::new(None),
-            },
-            lifecycle: Lifecycle {
-                running: AtomicBool::new(false),
-                shutdown: AsyncMutex::new(None),
-                tasks: Mutex::new(Vec::new()),
-            },
+            fleet: ArcSwap::from_pointee(FleetState::default()),
+            fetches: Fetches::default(),
+            lifecycle: Lifecycle::default(),
             pulling: AsyncMutex::new(None),
             applying: AsyncMutex::new(()),
             snapshot_timeout: Duration::from_secs(SNAPSHOT_TIMEOUT),

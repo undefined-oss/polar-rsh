@@ -268,7 +268,7 @@ where
             next.failure = None;
             Arc::new(next)
         });
-        shared.polar.configuration.store(Arc::new(ConfigState::new()));
+        shared.polar.configuration.store(Arc::new(ConfigState::default()));
         shared.fetches.requesting.lock().await.clear();
         *shared.pulling.lock().await = None;
         *shared.fetches.fetched_poll.lock().await = None;
