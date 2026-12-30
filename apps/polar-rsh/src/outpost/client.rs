@@ -356,6 +356,44 @@ where
     ) -> Result<Option<GrantedBenefit>, OutpostError> {
         guard(self.shared.benefit(&query).await)
     }
+
+    /// Settles the events Polar's ingestion API acknowledged: their pending
+    /// usage in Redis counts nothing further, and the identities the reply
+    /// names get a snapshot now rather than at the customer's next change.
+    ///
+    /// # Errors
+    /// Returns an error if Redis is unavailable or the settlement cannot
+    /// run.
+    pub async fn on_ack(&self, events: &[EventInput]) -> Result<(), OutpostError> {
+        guard(self.shared.on_ack(events).await)
+    }
+
+    /// Settles the events Polar's ingestion API permanently rejected: their
+    /// pending usage counts nothing.
+    ///
+    /// # Errors
+    /// Returns an error if Redis is unavailable or the settlement cannot
+    /// run.
+    pub async fn on_rejected(
+        &self,
+        events: &[EventInput],
+        reason: &str,
+    ) -> Result<(), OutpostError> {
+        guard(self.shared.on_rejected(events, reason).await)
+    }
+
+    /// Applies a `customer.state_changed` webhook Polar sent: replaces the
+    /// grants and the credit meters of a customer Outpost holds, so reads
+    /// answer them before the next pull.
+    ///
+    /// # Errors
+    /// Returns an error if Redis is unavailable.
+    pub async fn apply(
+        &self,
+        event: &crate::outpost::event::CustomerStateChanged,
+    ) -> Result<(), OutpostError> {
+        guard(self.shared.apply(event).await)
+    }
 }
 
 /// The lost link plays upstream's `UnavailableRedisError` once it reaches a
@@ -436,7 +474,7 @@ where
         Ok(true)
     }
 
-    fn find_reducer(&self, kind: ReducerKind, meter_id: &str) -> Option<Reducer> {
+    pub(super) fn find_reducer(&self, kind: ReducerKind, meter_id: &str) -> Option<Reducer> {
         self.reducers().into_iter().find(|reducer| {
             reducer.kind == kind && reducer.meters.iter().any(|meter| meter.id == meter_id)
         })
