@@ -397,7 +397,7 @@ where
             let granted = self.ask("v1/outpost/benefit-grants", grants, &renewer, deadline).await?;
             // Side by side, as a pulled page: one instance applies the
             // snapshots of the fleet.
-            let _applying = self.applying.lock().await;
+            let _applying = self.pipeline.applying.lock().await;
             let limiter = Arc::new(Semaphore::new(PULL_CONCURRENCY));
             let mut tasks: JoinSet<Result<(), OutpostError>> = JoinSet::new();
             for snapshot in snapshots {

@@ -334,10 +334,19 @@ pub(super) struct Lifecycle {
     pub(super) tasks: Mutex<Vec<JoinHandle<()>>>,
 }
 
+/// The snapshot pipeline's coordination: one pull at a time — the event
+/// fires when the running pull ends — and applies, from a pull's pages or
+/// a fetch batch alike, one at a time in order.
+#[derive(Default)]
+pub(super) struct Pipeline {
+    pub(super) pulling: AsyncMutex<Option<Arc<FetchEvent>>>,
+    pub(super) applying: AsyncMutex<()>,
+}
+
 /// The client state every background task shares: four meaning-structs —
 /// the Polar side, the store, the reads' fetch machinery, the lifecycle —
-/// around the fleet's one snapshot cell, the pull's single-flight, the
-/// apply ordering, and the deadlines. The mutable groups are read-mostly
+/// around the fleet's one snapshot cell, the pipeline's coordination, and
+/// the deadlines. The mutable groups are read-mostly
 /// snapshot cells ([`ArcSwap`]): reads never queue behind anything, writes
 /// are whole-snapshot swaps, and nothing can be poisoned. The single-flight
 /// cells keep their async mutexes, as upstream's events and promise dedups;
@@ -349,10 +358,7 @@ pub(super) struct Shared<S> {
     pub(super) fleet: ArcSwap<FleetState>,
     pub(super) fetches: Fetches,
     pub(super) lifecycle: Lifecycle,
-    /// One pull at a time, per instance; the event fires when it ends.
-    pub(super) pulling: AsyncMutex<Option<Arc<FetchEvent>>>,
-    /// Snapshots and what they trigger apply one at a time, in order.
-    pub(super) applying: AsyncMutex<()>,
+    pub(super) pipeline: Pipeline,
     pub(super) snapshot_timeout: Duration,
     pub(super) confirm_timeout: Duration,
 }
@@ -384,8 +390,7 @@ impl<S> Shared<S> {
             fleet: ArcSwap::from_pointee(FleetState::default()),
             fetches: Fetches::default(),
             lifecycle: Lifecycle::default(),
-            pulling: AsyncMutex::new(None),
-            applying: AsyncMutex::new(()),
+            pipeline: Pipeline::default(),
             snapshot_timeout: Duration::from_secs(SNAPSHOT_TIMEOUT),
             confirm_timeout: Duration::from_secs(CONFIRM_TIMEOUT),
         })

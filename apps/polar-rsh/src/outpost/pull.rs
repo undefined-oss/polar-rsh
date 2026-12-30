@@ -101,7 +101,7 @@ where
     /// `wait`: a read needs the pull's snapshots, and waits for another
     /// instance's pull to end.
     async fn start_pull(self: &Arc<Self>, wait: bool) -> Arc<FetchEvent> {
-        let mut pulling = self.pulling.lock().await;
+        let mut pulling = self.pipeline.pulling.lock().await;
         if let Some(pulling) = pulling.as_ref() {
             return pulling.clone();
         }
@@ -130,7 +130,7 @@ where
             });
             self.fail_unless_transient(error);
         }
-        self.pulling.lock().await.take();
+        self.pipeline.pulling.lock().await.take();
         done.trigger();
     }
 
@@ -237,7 +237,7 @@ where
                 }
                 let resets = self.resets();
                 {
-                    let _applying = self.applying.lock().await;
+                    let _applying = self.pipeline.applying.lock().await;
                     let limiter = Arc::new(Semaphore::new(PULL_CONCURRENCY));
                     let mut tasks: JoinSet<Result<(), OutpostError>> = JoinSet::new();
                     for (_, snapshots) in &customers {

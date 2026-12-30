@@ -226,7 +226,7 @@ where
     async fn teardown(&self) {
         let shared = self.shared.clone();
         let _ = tokio::time::timeout(Duration::from_secs(30), async {
-            if let Some(pulling) = shared.pulling.lock().await.clone() {
+            if let Some(pulling) = shared.pipeline.pulling.lock().await.clone() {
                 pulling.wait().await;
             }
             let fetching: Vec<Arc<FetchEvent>> =
@@ -234,7 +234,7 @@ where
             for event in fetching {
                 event.wait().await;
             }
-            let _applying = shared.applying.lock().await;
+            let _applying = shared.pipeline.applying.lock().await;
         })
         .await;
         // Signal first, as upstream cancels its task group: every loop
@@ -270,7 +270,7 @@ where
         });
         shared.polar.configuration.store(Arc::new(ConfigState::default()));
         shared.fetches.requesting.lock().await.clear();
-        *shared.pulling.lock().await = None;
+        *shared.pipeline.pulling.lock().await = None;
         *shared.fetches.fetched_poll.lock().await = None;
         leaf(shared.fetches.queued.lock()).clear();
     }
