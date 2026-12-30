@@ -59,7 +59,7 @@ mod shared;
 mod state;
 mod telemetry;
 mod token;
-#[cfg(feature = "outpost-reqwest")]
+#[cfg(feature = "usage-tracking-reqwest")]
 mod transport;
 mod wire;
 
@@ -69,7 +69,7 @@ pub use event::EventInput;
 pub use reducer::{Filter, FilterClause, Reducer, ReducerKind, ReducerMeter, hash_unique_value};
 pub use state::ReducerState;
 pub use token::{AccessToken, AccessTokenValidationError, POLAR_VERSION};
-#[cfg(feature = "outpost-reqwest")]
+#[cfg(feature = "usage-tracking-reqwest")]
 pub use transport::ReqwestTransport;
 pub use wire::{BenefitQuery, CustomerMeter, GrantedBenefit, MeterQuery};
 

@@ -215,7 +215,7 @@ where
             });
             // The telemetry flush rides alongside the pull: whatever the
             // reads do, the buffer reaches the shared Redis on time.
-            #[cfg(feature = "outpost-telemetry")]
+            #[cfg(feature = "usage-tracking-telemetry")]
             if shared.telemetry.is_enabled() {
                 let reporter = shared.clone();
                 shared.spawn_task(async move {

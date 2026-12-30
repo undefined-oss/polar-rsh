@@ -25,16 +25,15 @@ rustdoc-args = ["--cfg", "docsrs"]
 [features]
 default = []
 presence = ["dep:presence-rs"]
-# Offline benefit-grants and meter tracking: needs no API version feature.
-# The Redis store rides along; the reqwest transport is a sub-feature so
-# merchants bringing their own Tower transport do not compile reqwest; the
-# OpenTelemetry reporting rides another, so the base feature stays lean.
-outpost = ["dep:arc-swap", "dep:redis", "dep:sha1", "dep:base64", "dep:sha2", "dep:bytes", "dep:http", "dep:http-body", "dep:http-body-util", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:url", "dep:tokio"]
-outpost-reqwest = ["outpost", "dep:reqwest"]
-outpost-telemetry = ["outpost", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-proto", "dep:prost"]
-# The consumer-level metering client: the event queue and the composition
-# layer above Outpost.
-metering = ["outpost"]
+# Usage tracking — Polar's usage-based-billing surface (docs.polar.sh/features/
+# usage-based-billing): the offline Outpost client, the event queues, and the
+# consumer-level metering client, all in one feature since the metering
+# layer requires the Outpost layer. The reqwest transport is a sub-feature
+# so merchants bringing their own Tower transport do not compile reqwest;
+# the OpenTelemetry reporting rides another, so the base stays lean.
+usage-tracking = ["dep:arc-swap", "dep:redis", "dep:sha1", "dep:base64", "dep:sha2", "dep:bytes", "dep:http", "dep:http-body", "dep:http-body-util", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:url", "dep:tokio"]
+usage-tracking-reqwest = ["usage-tracking", "dep:reqwest"]
+usage-tracking-telemetry = ["usage-tracking", "dep:opentelemetry", "dep:opentelemetry_sdk", "dep:opentelemetry-proto", "dep:prost"]
 2026-04 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
 2026-10 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]
 2027-01 = ["presence", "dep:base64", "dep:hmac", "dep:sha2", "dep:bytes", "dep:http-body-util", "dep:http", "dep:http-body", "dep:futures-util", "dep:thiserror", "dep:form_urlencoded", "dep:percent-encoding", "dep:tower", "dep:uuid", "dep:serde", "dep:serde_json", "dep:serde_urlencoded", "dep:monostate", "dep:derive_more", "dep:url", "dep:eros", "dep:tokio"]

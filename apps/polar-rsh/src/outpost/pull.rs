@@ -541,7 +541,7 @@ where
 }
 
 /// A long-running process flushes its telemetry on time, reads or not.
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 pub(super) async fn report_on_time<S, B>(
     shared: Arc<Shared<S>>,
     mut shutdown: watch::Receiver<bool>,

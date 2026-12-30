@@ -8,9 +8,12 @@
 //! `polar_rsh::Presence` independently of an API version. It is also enabled
 //! automatically by every API version feature.
 //!
-//! The `outpost` feature exposes `polar_rsh::outpost` — Polar's offline
-//! benefit-grants and meter tracking client — independently of an API
-//! version; `outpost-reqwest` adds its ready-made reqwest transport.
+//! The `usage-tracking` feature exposes Polar's usage-based-billing
+//! surface — the offline Outpost client (`polar_rsh::outpost`) and the
+//! consumer-level metering client (`polar_rsh::metering`) — independently
+//! of an API version. `usage-tracking-reqwest` adds a ready-made reqwest
+//! transport, and `usage-tracking-telemetry` adds the OpenTelemetry
+//! reporting.
 
 // docs.rs builds with `--cfg docsrs` and all features enabled; the
 // per-feature badges rely on the unstable `doc_cfg` feature.
@@ -20,12 +23,12 @@
 #[cfg_attr(docsrs, doc(cfg(feature = "presence")))]
 pub use presence_rs::{self, Presence};
 
-#[cfg(feature = "metering")]
-#[cfg_attr(docsrs, doc(cfg(feature = "metering")))]
+#[cfg(feature = "usage-tracking")]
+#[cfg_attr(docsrs, doc(cfg(feature = "usage-tracking")))]
 pub mod metering;
 
-#[cfg(feature = "outpost")]
-#[cfg_attr(docsrs, doc(cfg(feature = "outpost")))]
+#[cfg(feature = "usage-tracking")]
+#[cfg_attr(docsrs, doc(cfg(feature = "usage-tracking")))]
 pub mod outpost;
 
 mod versions;

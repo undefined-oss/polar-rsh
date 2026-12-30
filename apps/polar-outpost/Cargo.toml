@@ -8,7 +8,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
-polar-rsh = { path = "../polar-rsh", features = ["outpost", "outpost-reqwest"] }
+polar-rsh = { path = "../polar-rsh", features = ["usage-tracking", "usage-tracking-reqwest"] }
 serde_json = "1"
 tokio = { version = "1", features = ["rt", "macros", "io-util", "io-std"] }
 url = { version = "2.5.9", features = ["serde"] }

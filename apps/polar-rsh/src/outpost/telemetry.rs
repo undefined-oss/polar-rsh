@@ -12,7 +12,7 @@
 //! surface compiled inert: the client's hooks read identically, and
 //! nothing measures.
 
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 mod reporting {
 
     use std::{
@@ -579,7 +579,7 @@ mod reporting {
     }
 }
 
-#[cfg(not(feature = "outpost-telemetry"))]
+#[cfg(not(feature = "usage-tracking-telemetry"))]
 mod reporting {
     //! The inert surface the client's hooks call when the feature is off:
     //! every guard records nothing and every method is a no-op.
@@ -692,9 +692,9 @@ mod reporting {
     // ones so the hooks share one syntax; nothing times anything.
 }
 
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 pub(crate) use opentelemetry::KeyValue;
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 pub(crate) use reporting::*;
-#[cfg(not(feature = "outpost-telemetry"))]
+#[cfg(not(feature = "usage-tracking-telemetry"))]
 pub(crate) use reporting::*;
