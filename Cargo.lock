@@ -1440,7 +1440,7 @@ dependencies = [
 
 [[package]]
 name = "polar-rsh"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "arc-swap",
  "base64",
@@ -1477,7 +1477,7 @@ dependencies = [
 
 [[package]]
 name = "polar-sdk-playground"
-version = "0.5.0"
+version = "0.5.1"
 dependencies = [
  "bytes",
  "derive_more",

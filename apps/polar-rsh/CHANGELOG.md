@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.1](https://github.com/undefined-oss/polar-rsh/compare/polar-rsh-v0.5.0...polar-rsh-v0.5.1) - 2026-12-31
+
+### Added
+
+- *(sdk)* the unified usage-tracking client — one feature, one facade, clippy-clean everywhere ([#25](https://github.com/undefined-oss/polar-rsh/pull/25))
+- *(sdk)* port upstream's metering module — the consumer-level client above Outpost ([#24](https://github.com/undefined-oss/polar-rsh/pull/24))
+- *(sdk)* port upstream's OpenTelemetry reporting for the outpost client ([#23](https://github.com/undefined-oss/polar-rsh/pull/23))
+- *(sdk)* migrate the Outpost client into polar-rsh as the outpost feature ([#22](https://github.com/undefined-oss/polar-rsh/pull/22))
+- *(sdk)* update generated Polar SDKs ([#20](https://github.com/undefined-oss/polar-rsh/pull/20))
+
 ### Added
 
 - `usage-tracking` feature: Polar's usage-based-billing surface — the
