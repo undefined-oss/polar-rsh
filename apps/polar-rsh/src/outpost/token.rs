@@ -18,14 +18,9 @@ pub const POLAR_VERSION: &str = "2026-10";
 #[derive(Clone, PartialEq, Eq)]
 pub struct AccessToken(String);
 /// The error [`AccessToken::try_new`] raises for an empty token.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq, thiserror::Error)]
+#[error("access token can't be empty")]
 pub struct AccessTokenValidationError;
-impl std::fmt::Display for AccessTokenValidationError {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str("access token can't be empty")
-    }
-}
-impl std::error::Error for AccessTokenValidationError {}
 impl AccessToken {
     /// Prefix a nonempty raw token with `Bearer `.
     ///

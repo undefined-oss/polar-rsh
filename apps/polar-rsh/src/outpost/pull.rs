@@ -17,8 +17,7 @@ use tokio::{
 
 use super::{
     MAX_PULL_RETRY_DELAY, POLL_INTERVAL, PULL_CHECK_INTERVAL, PULL_CONCURRENCY, PULL_INTERVAL,
-    PULL_LIMIT, PULL_LOCK_TTL, PULL_RETRY_DELAY, RELAY_LOCK_TTL, REPORT_INTERVAL, RequestBody,
-    TIMEOUT,
+    PULL_LIMIT, PULL_LOCK_TTL, PULL_RETRY_DELAY, RELAY_LOCK_TTL, RequestBody, TIMEOUT,
     errors::OutpostError,
     scripts::COMMIT_PULL,
     shared::{
@@ -394,7 +393,7 @@ where
             // A batch Polar failed goes first; otherwise the list moves
             // aside, and exports written meanwhile start a new one.
             if self.exists(&batch).await? == 0 {
-                let _ = self.rename(&key, &batch).await?;
+                self.rename(&key, &batch).await?;
             }
             let exports = self.lrange(&batch).await?;
             if exports.is_empty() {
@@ -541,7 +540,7 @@ where
 }
 
 /// A long-running process flushes its telemetry on time, reads or not.
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 pub(super) async fn report_on_time<S, B>(
     shared: Arc<Shared<S>>,
     mut shutdown: watch::Receiver<bool>,
@@ -560,7 +559,7 @@ pub(super) async fn report_on_time<S, B>(
         tokio::select! {
             biased;
             _ = shutdown.changed() => return,
-            _ = sleep(Duration::from_secs(REPORT_INTERVAL)) => {}
+            _ = sleep(Duration::from_secs(super::REPORT_INTERVAL)) => {}
         }
         shared.push_telemetry().await;
     }

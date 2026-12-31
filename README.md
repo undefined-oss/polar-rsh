@@ -275,19 +275,22 @@ bytes and an `http::HeaderMap`, verifies the signature, and returns a typed
 `events::WebhookPayload`. Keep the raw body intact until verification completes.
 Track processed webhook IDs in your application to handle duplicate deliveries.
 
-## Outpost
+## Usage tracking
 
-The `outpost` feature exposes `polar_rsh::outpost` — Polar's offline
-benefit-grants and meter tracking client — independently of any API
-version. It reduces metering events locally in Redis, pulls snapshots and
-benefit grants from Polar, and keeps reads available through Polar outages.
-It is a port of the upstream Python and TypeScript clients — same Redis key
-scheme, same shared Lua scripts, same error messages — riding Polar's own
-`/v1/outpost/...` routes: requests name the API version they were ported
-against (`POLAR_VERSION`), and a fleet running another version overrides it
-with `.polar_version(...)`. Every request rides a caller-supplied
-Tower-compatible transport; `outpost-reqwest` adds the bundled plain-HTTP
-one:
+The `usage-tracking` feature exposes Polar's usage-based-billing surface —
+the offline Outpost client (`polar_rsh::outpost`) and the consumer-level
+metering client (`polar_rsh::metering`) — independently of any API version.
+Outpost reduces metering events locally in Redis, pulls snapshots and
+benefit grants from Polar, and keeps reads available through Polar outages;
+the metering client queues events for delivery to Polar's ingestion endpoint,
+falls back to the Polar API when Outpost is down, and settles acknowledged
+events out of the pending hashes. Both are ports of the upstream Python and
+TypeScript clients — same Redis key scheme, same shared Lua scripts, same
+error messages — riding Polar's own `/v1/outpost/...` routes: requests name
+the API version they were ported against (`POLAR_VERSION`), and a fleet
+running another version overrides it with `.polar_version(...)`. Every
+request rides a caller-supplied Tower-compatible transport;
+`usage-tracking-reqwest` adds the bundled plain-HTTP one:
 
 ```rust
 # use polar_rsh::outpost::{AccessToken, Outpost, ReqwestTransport};

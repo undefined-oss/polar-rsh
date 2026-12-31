@@ -12,7 +12,7 @@
 //! surface compiled inert: the client's hooks read identically, and
 //! nothing measures.
 
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 mod reporting {
 
     use std::{
@@ -69,8 +69,11 @@ mod reporting {
     /// shared Redis. The exporters fill it from their own threads.
     #[derive(Debug, Default)]
     pub(crate) struct TelemetryBuffer {
-        exports: Mutex<(Vec<Vec<u8>>, Vec<Vec<u8>>)>,
+        exports: Mutex<Exports>,
     }
+
+    /// The buffer's spans and metrics, serialized as OTLP protobuf bytes.
+    type Exports = (Vec<Vec<u8>>, Vec<Vec<u8>>);
 
     impl TelemetryBuffer {
         pub(crate) fn new() -> Self {
@@ -86,7 +89,7 @@ mod reporting {
         }
 
         /// Takes every export the instance holds.
-        pub(crate) fn take(&self) -> (Vec<Vec<u8>>, Vec<Vec<u8>>) {
+        pub(crate) fn take(&self) -> Exports {
             std::mem::take(&mut *leaf(self.exports.lock()))
         }
 
@@ -126,7 +129,7 @@ mod reporting {
 
     impl SpanExporter for BufferSpanExporter {
         fn export(&self, batch: Vec<SpanData>) -> impl Future<Output = OTelSdkResult> + Send {
-            let kept: Vec<SpanData> = batch.into_iter().filter(|span| kept(span)).collect();
+            let kept: Vec<SpanData> = batch.into_iter().filter(kept).collect();
             if !kept.is_empty() {
                 let request = ExportTraceServiceRequest {
                     resource_spans: trace_tonic::group_spans_by_resource_and_scope(
@@ -405,11 +408,6 @@ mod reporting {
     }
 
     impl SpanGuard {
-        /// Whether a span rides: false when the reporting is off.
-        pub(crate) fn is_recording(&self) -> bool {
-            self.span.as_ref().is_some_and(|span| span.is_recording())
-        }
-
         pub(crate) fn set_attribute(&mut self, attribute: KeyValue) {
             if let Some(span) = &mut self.span {
                 span.set_attribute(attribute);
@@ -527,7 +525,7 @@ mod reporting {
 
     #[cfg(test)]
     mod tests {
-        use opentelemetry::trace::{Span as _, Tracer, TracerProvider as _};
+        use opentelemetry::trace::Tracer;
 
         use super::*;
 
@@ -579,7 +577,7 @@ mod reporting {
     }
 }
 
-#[cfg(not(feature = "outpost-telemetry"))]
+#[cfg(not(feature = "usage-tracking-telemetry"))]
 mod reporting {
     //! The inert surface the client's hooks call when the feature is off:
     //! every guard records nothing and every method is a no-op.
@@ -610,8 +608,13 @@ mod reporting {
         pub(crate) fn put_back(&self, _spans: Vec<Vec<u8>>, _metrics: Vec<Vec<u8>>, _cap: usize) {}
     }
 
+    /// The inert reporting surface. The marker field keeps the
+    /// feature-off build from treating the type as a unit struct, so the
+    /// one construction site reads identically on both sides of the gate.
     #[derive(Default)]
-    pub(crate) struct Telemetry;
+    pub(crate) struct Telemetry {
+        _inert: (),
+    }
 
     impl Telemetry {
         pub(crate) fn is_enabled(&self) -> bool {
@@ -651,10 +654,6 @@ mod reporting {
     pub(crate) struct SpanGuard;
 
     impl SpanGuard {
-        pub(crate) fn is_recording(&self) -> bool {
-            false
-        }
-
         pub(crate) fn set_attribute(&mut self, attribute: KeyValue) {
             let _ = attribute;
         }
@@ -666,6 +665,13 @@ mod reporting {
         pub(crate) fn error(&mut self, error: &dyn std::error::Error) {
             let _ = error;
         }
+    }
+
+    /// Dropping a guard ends its span on the feature-on side; the inert
+    /// one ends nothing, but implements `Drop` so the flow's `drop` calls
+    /// read identically on both sides of the feature gate.
+    impl Drop for SpanGuard {
+        fn drop(&mut self) {}
     }
 
     pub(crate) struct ReadMeasure {
@@ -692,9 +698,9 @@ mod reporting {
     // ones so the hooks share one syntax; nothing times anything.
 }
 
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 pub(crate) use opentelemetry::KeyValue;
-#[cfg(feature = "outpost-telemetry")]
+#[cfg(feature = "usage-tracking-telemetry")]
 pub(crate) use reporting::*;
-#[cfg(not(feature = "outpost-telemetry"))]
+#[cfg(not(feature = "usage-tracking-telemetry"))]
 pub(crate) use reporting::*;

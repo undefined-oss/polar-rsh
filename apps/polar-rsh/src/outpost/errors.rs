@@ -1,106 +1,85 @@
 //! Outpost errors, with messages matching Polar's upstream SDKs: the
 //! vendored scenario harness string-matches them.
 
-use std::fmt;
-
 /// Error raised by the Outpost client. Display strings follow the upstream
 /// SDKs; [`Self::kind`] names the upstream error class the adapter reports.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, thiserror::Error)]
 pub enum OutpostError {
     /// `PolarOutpostError: Polar refused Outpost`
+    #[error("Polar refused Outpost")]
     Refused,
     /// `PolarOutpostError: Outpost stopped`
+    #[error("Outpost stopped")]
     Stopped,
     /// `NotReadyError: Customer snapshot is not ready`
+    #[error("Customer snapshot is not ready")]
     NotReady,
     /// `NotReadyError: Outpost cannot read an unconfirmed bucket extremum`
+    #[error("Outpost cannot read an unconfirmed bucket extremum")]
     NotReadyExtremum,
     /// `UnavailableRedisError: Redis is unavailable`
+    #[error("Redis is unavailable")]
     RedisUnavailable,
     /// `UnknownMeterError: Outpost reduces no meter {0}`
+    #[error("Outpost reduces no meter {0}")]
     UnknownMeter(String),
     /// `ValueError: Outpost needs an external_id on every event`
+    #[error("Outpost needs an external_id on every event")]
     MissingExternalId,
     /// `ValueError: Provide exactly one customer_id or external_customer_id`
+    #[error("Provide exactly one customer_id or external_customer_id")]
     AmbiguousCustomer,
     /// `ValueError: Provide exactly one meter_id or external_meter_id`
+    #[error("Provide exactly one meter_id or external_meter_id")]
     AmbiguousMeter,
     /// `ValueError: Provide exactly one benefit_id or external_benefit_id`
+    #[error("Provide exactly one benefit_id or external_benefit_id")]
     AmbiguousBenefit,
     /// `ValueError: Provide at most one member_id or external_member_id`
+    #[error("Provide at most one member_id or external_member_id")]
     AmbiguousMember,
     /// `ValueError: Event timestamps must include a timezone`
+    #[error("Event timestamps must include a timezone")]
     MissingTimezone,
     /// `ValueError: Aggregation values must be finite`
+    #[error("Aggregation values must be finite")]
     NonFinite,
     /// `ValueError: Snapshot values must be finite`
+    #[error("Aggregation values must be finite")]
     NonFiniteSnapshot,
     /// `RuntimeError: Use Outpost inside an async with block`
+    #[error("Use Outpost inside an async with block")]
     NotRunning,
     /// `RuntimeError: Outpost is already connected`
+    #[error("Outpost is already connected")]
     AlreadyConnected,
     /// A lost link to Redis; reads and writes fail fast until it answers
     /// again. Plays upstream's connection-kind `RedisError`.
+    #[error("Redis is unavailable")]
     RedisLost,
     /// A Redis error other than a lost link.
+    #[error("RedisError: {0}")]
     Redis(String),
     /// An HTTP transport failure. Plays upstream's `httpx` transport errors.
+    #[error("{0}")]
     Http(String),
     /// The request did not complete before its deadline.
+    #[error("request timed out")]
     Timeout,
     /// A non-success HTTP status, with the `Retry-After` delay when Polar
     /// sent one. Plays upstream's `HTTPStatusError`.
+    #[error("HTTP error status: {status}")]
     Status { status: u16, retry_after: Option<f64> },
     /// `PolarOutpostError: Polar rejected the pull`
+    #[error("Polar rejected the pull")]
     RejectedPull,
     /// Building the request failed.
+    #[error("failed to build request: {0}")]
     BuildRequest(String),
     /// Decoding a response failed.
+    #[error("failed to decode response: {0}")]
     DecodeResponse(String),
 }
-
-impl fmt::Display for OutpostError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Refused => f.write_str("Polar refused Outpost"),
-            Self::Stopped => f.write_str("Outpost stopped"),
-            Self::NotReady => f.write_str("Customer snapshot is not ready"),
-            Self::NotReadyExtremum => {
-                f.write_str("Outpost cannot read an unconfirmed bucket extremum")
-            }
-            Self::RedisUnavailable | Self::RedisLost => f.write_str("Redis is unavailable"),
-            Self::UnknownMeter(meter) => write!(f, "Outpost reduces no meter {meter}"),
-            Self::MissingExternalId => f.write_str("Outpost needs an external_id on every event"),
-            Self::AmbiguousCustomer => {
-                f.write_str("Provide exactly one customer_id or external_customer_id")
-            }
-            Self::AmbiguousMeter => {
-                f.write_str("Provide exactly one meter_id or external_meter_id")
-            }
-            Self::AmbiguousBenefit => {
-                f.write_str("Provide exactly one benefit_id or external_benefit_id")
-            }
-            Self::AmbiguousMember => {
-                f.write_str("Provide at most one member_id or external_member_id")
-            }
-            Self::MissingTimezone => f.write_str("Event timestamps must include a timezone"),
-            Self::NonFinite | Self::NonFiniteSnapshot => {
-                f.write_str("Aggregation values must be finite")
-            }
-            Self::NotRunning => f.write_str("Use Outpost inside an async with block"),
-            Self::AlreadyConnected => f.write_str("Outpost is already connected"),
-            Self::Redis(message) => write!(f, "RedisError: {message}"),
-            Self::Http(message) => write!(f, "{message}"),
-            Self::Timeout => f.write_str("request timed out"),
-            Self::Status { status, .. } => write!(f, "HTTP error status: {status}"),
-            Self::RejectedPull => f.write_str("Polar rejected the pull"),
-            Self::BuildRequest(message) => write!(f, "failed to build request: {message}"),
-            Self::DecodeResponse(message) => write!(f, "failed to decode response: {message}"),
-        }
-    }
-}
-
-impl std::error::Error for OutpostError {}
 
 impl OutpostError {
     /// The upstream error class this error plays. The stdio adapter reports

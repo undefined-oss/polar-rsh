@@ -207,6 +207,9 @@ where
             shared.prewarm_scripts().await?;
             shared.load_pull().await?;
             let (shutdown, receiver) = watch::channel(false);
+            // The telemetry flusher's shutdown signal: only the feature's
+            // task watches it.
+            #[cfg(feature = "usage-tracking-telemetry")]
             let shutdown_receiver = receiver.clone();
             *shared.lifecycle.shutdown.lock().await = Some(shutdown);
             let puller = shared.clone();
@@ -215,7 +218,7 @@ where
             });
             // The telemetry flush rides alongside the pull: whatever the
             // reads do, the buffer reaches the shared Redis on time.
-            #[cfg(feature = "outpost-telemetry")]
+            #[cfg(feature = "usage-tracking-telemetry")]
             if shared.telemetry.is_enabled() {
                 let reporter = shared.clone();
                 shared.spawn_task(async move {

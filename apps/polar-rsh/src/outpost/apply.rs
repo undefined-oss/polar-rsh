@@ -159,7 +159,7 @@ where
     /// Returns an error if Redis is unavailable.
     pub(super) async fn apply(
         self: &Arc<Self>,
-        event: &crate::outpost::event::CustomerStateChanged,
+        event: &CustomerStateChanged,
     ) -> Result<(), OutpostError> {
         let snapshots = event.grants_snapshots();
         self.require_running().await?;
@@ -297,10 +297,14 @@ where
         if let Err(error) = &result {
             span.error(error);
         }
-        drop(span);
         result
     }
 
+    /// One snapshot application: prepare, ask Polar about its sealed
+    /// pending events, and apply through the confirm-before-snapshot
+    /// transaction. The parameters name the customer's Redis keys and the
+    /// pull context, as upstream's `_receive_snapshot` passes them.
+    #[allow(clippy::too_many_arguments)]
     async fn receive_snapshot_body(
         self: &Arc<Self>,
         snapshot: &Snapshot,

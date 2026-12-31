@@ -32,9 +32,11 @@ fmt:
 fmt-check:
     cargo fmt --all --check
 
-# Run Clippy with warnings treated as errors.
+# Run Clippy with warnings treated as errors, every feature at once, the
+# way the sdk-update workflow lints. Pass arguments to scope a leg, e.g.
+#   just lint -p polar-rsh --no-default-features --features usage-tracking
 lint *args:
-    cargo clippy --workspace --all-targets --locked "$@" -- -D warnings
+    cargo clippy --workspace --all-targets --locked --all-features "$@" -- -D warnings
 
 # Run workspace tests with nextest; accepts nextest arguments and test filters.
 test *args:
@@ -45,7 +47,7 @@ test *args:
 # pass (default features) does not compile.
 test-docs *args:
     cargo test --doc --workspace --locked "$@"
-    cargo test --doc --locked -p polar-rsh --no-default-features --features outpost,outpost-reqwest "$@"
+    cargo test --doc --locked -p polar-rsh --no-default-features --features usage-tracking,usage-tracking-reqwest "$@"
 
 # Build the SDK documentation the way docs.rs does (all features, docsrs cfg)
 # and open it in a browser; e.g. just docs --quiet.
